@@ -27,6 +27,7 @@ export default function RecordingInterface({
   onReportGenerated
 }: RecordingInterfaceProps) {
   const { toast } = useToast();
+  const audioRef = useRef<Blob | null>(null);
   const { 
     isRecording, 
     isPaused, 
@@ -73,9 +74,9 @@ export default function RecordingInterface({
       });
     },
     onError: (error) => {
-      // Fallback to separate processing
+      // Fallback to separate processing if combined fails
       console.log('Combined processing failed, falling back to separate steps');
-      transcribeMutation.mutate(audioBlob);
+      onStepChange("transcribing");
     },
   });
 
