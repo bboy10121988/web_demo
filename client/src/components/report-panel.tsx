@@ -1,8 +1,8 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Textarea } from "@/components/ui/textarea";
-import { Edit, RotateCcw, Download } from "lucide-react";
+import { Edit, RotateCcw, Download, Copy } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 
 interface ReportPanelProps {
@@ -15,6 +15,22 @@ export default function ReportPanel({ reportContent, currentStep }: ReportPanelP
   const [editedReport, setEditedReport] = useState(reportContent);
   const { toast } = useToast();
 
+  // Auto-copy to clipboard when report is generated
+  useEffect(() => {
+    if (reportContent && currentStep === "completed") {
+      const reportText = formatReportForExport(reportContent);
+      navigator.clipboard.writeText(reportText).then(() => {
+        toast({
+          title: "Report Copied",
+          description: "Medical report has been automatically copied to clipboard.",
+        });
+      }).catch(() => {
+        // Fallback for older browsers
+        console.log("Auto-copy failed, manual copy available");
+      });
+    }
+  }, [reportContent, currentStep]);
+
   const handleEdit = () => {
     if (isEditing) {
       // Save edited report
@@ -23,6 +39,22 @@ export default function ReportPanel({ reportContent, currentStep }: ReportPanelP
       setEditedReport(reportContent);
       setIsEditing(true);
     }
+  };
+
+  const handleCopy = () => {
+    const reportText = formatReportForExport(reportContent);
+    navigator.clipboard.writeText(reportText).then(() => {
+      toast({
+        title: "Report Copied",
+        description: "Medical report copied to clipboard.",
+      });
+    }).catch(() => {
+      toast({
+        title: "Copy Failed",
+        description: "Unable to copy to clipboard. Please copy manually.",
+        variant: "destructive",
+      });
+    });
   };
 
   const handleExport = () => {
@@ -147,12 +179,14 @@ Generated on: ${new Date().toLocaleDateString()}
               {isEditing ? "Save" : "Edit"}
             </Button>
             <Button
+              onClick={handleCopy}
               variant="outline"
               size="sm"
               disabled={!reportContent}
+              className="bg-blue-50 hover:bg-blue-100"
             >
-              <RotateCcw className="mr-1 h-4 w-4" />
-              Regenerate
+              <Copy className="mr-1 h-4 w-4" />
+              Copy
             </Button>
           </div>
           <Button
@@ -161,7 +195,7 @@ Generated on: ${new Date().toLocaleDateString()}
             disabled={!reportContent}
           >
             <Download className="mr-2 h-4 w-4" />
-            Export PDF
+            Export
           </Button>
         </div>
       </CardContent>

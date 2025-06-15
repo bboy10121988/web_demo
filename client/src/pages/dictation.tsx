@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import Sidebar from "@/components/sidebar";
+
 import WorkflowSteps from "@/components/workflow-steps";
 import RecordingInterface from "@/components/recording-interface";
 import TranscriptionPanel from "@/components/transcription-panel";
@@ -8,7 +8,6 @@ import ReportPanel from "@/components/report-panel";
 import PromptManagement from "@/components/prompt-management";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { Switch } from "@/components/ui/switch";
 import { StopCircle } from "lucide-react";
 import type { PromptTemplate } from "@shared/schema";
 
@@ -40,10 +39,9 @@ export default function DictationPage() {
   };
 
   return (
-    <div className="min-h-screen flex bg-medical-surface">
-      <Sidebar />
+    <div className="min-h-screen bg-medical-surface">
       
-      <div className="flex-1 flex flex-col overflow-hidden">
+      <div className="flex flex-col overflow-hidden">
         {/* Header */}
         <header className="bg-white border-b border-gray-200 px-6 py-4">
           <div className="flex items-center justify-between">
@@ -69,9 +67,9 @@ export default function DictationPage() {
           <div className="max-w-7xl mx-auto">
             <WorkflowSteps currentStep={currentStep} />
 
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
               {/* Recording Interface */}
-              <div className="lg:col-span-2">
+              <div className="lg:col-span-3">
                 <RecordingInterface 
                   currentStep={currentStep}
                   onStepChange={setCurrentStep}
@@ -85,7 +83,6 @@ export default function DictationPage() {
 
               {/* Control Panel */}
               <div className="space-y-6">
-
                 {/* Report Template */}
                 <Card>
                   <CardContent className="p-6">
@@ -112,27 +109,6 @@ export default function DictationPage() {
                           <span className="font-medium">{template.name}</span>
                         </label>
                       ))}
-                    </div>
-                  </CardContent>
-                </Card>
-
-                {/* Privacy Controls */}
-                <Card>
-                  <CardContent className="p-6">
-                    <h3 className="text-lg font-bold text-gray-900 mb-4">Privacy & Security</h3>
-                    <div className="space-y-3">
-                      <div className="flex items-center justify-between">
-                        <span className="text-sm font-medium text-gray-700">HIPAA Compliance</span>
-                        <div className="w-2 h-2 bg-medical-green rounded-full"></div>
-                      </div>
-                      <div className="flex items-center justify-between">
-                        <span className="text-sm font-medium text-gray-700">End-to-End Encryption</span>
-                        <div className="w-2 h-2 bg-medical-green rounded-full"></div>
-                      </div>
-                      <div className="flex items-center justify-between">
-                        <span className="text-sm font-medium text-gray-700">Auto-Delete (7 days)</span>
-                        <Switch checked={autoDelete} onCheckedChange={setAutoDelete} />
-                      </div>
                     </div>
                   </CardContent>
                 </Card>
