@@ -147,6 +147,9 @@ export default function DictationPage() {
               <ReportPanel 
                 reportContent={reportContent}
                 currentStep={currentStep}
+                selectedTemplate={selectedTemplate}
+                selectedModel={selectedModel}
+                transcription={transcription}
               />
             </div>
 

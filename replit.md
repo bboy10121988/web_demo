@@ -113,3 +113,5 @@ Changelog:
 - June 15, 2025: Fixed transcription system - removed emergency stop button, made all three recording buttons same size (32x32), tripled icon sizes (12x12), resolved audio processing issues
 - June 15, 2025: Removed predefined JSON report format - reports now generate as pure text without structured sections (clinical history, technique, findings, impression), allowing AI to determine format freely based on prompt templates
 - June 15, 2025: Converted report display to pure plain text format - removed all HTML formatting tags and special styling, reports now display as clean text without any visual markup or structure
+- June 15, 2025: Migrated prompt template storage from memory to cloud PostgreSQL database for persistence across sessions
+- June 15, 2025: Enhanced report functionality - removed timestamps from exported/copied reports, added AI Recheck feature that uses selected prompt template to review and improve manually edited reports with automatic clipboard copying

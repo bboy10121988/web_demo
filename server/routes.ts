@@ -301,6 +301,67 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // AI recheck endpoint
+  app.post("/api/ai-recheck", async (req, res) => {
+    try {
+      const { reportContent, templateId, model = "gpt-4o", originalTranscription } = req.body;
+      
+      if (!reportContent) {
+        return res.status(400).json({ message: "Report content is required" });
+      }
+
+      let promptTemplate = "Review and improve the following medical report, maintaining professional medical language and ensuring accuracy:";
+      
+      if (templateId) {
+        const template = await storage.getPromptTemplate(templateId);
+        if (template) {
+          promptTemplate = `Based on the following template guidelines, review and improve this medical report:
+
+Template Guidelines:
+${template.content}
+
+Please review the report below and improve it while maintaining the same format and structure. Focus on clarity, accuracy, and professional medical language:`;
+        }
+      }
+
+      const systemPrompt = promptTemplate;
+      const userContent = originalTranscription ? 
+        `Original Transcription: ${originalTranscription}
+
+Current Report to Review:
+${reportContent}` : 
+        `Report to Review:
+${reportContent}`;
+
+      const response = await openai.chat.completions.create({
+        model: model,
+        messages: [
+          {
+            role: "system",
+            content: systemPrompt
+          },
+          {
+            role: "user",
+            content: userContent
+          }
+        ],
+        temperature: 0.1,
+        max_tokens: 1000,
+        top_p: 0.9
+      });
+
+      const improvedReport = response.choices[0].message.content || reportContent;
+      
+      res.json({
+        improvedReport: improvedReport,
+        usage: response.usage
+      });
+    } catch (error) {
+      console.error("AI recheck error:", error);
+      res.status(500).json({ message: "Failed to recheck report" });
+    }
+  });
+
   // Prompt template routes
   app.get("/api/prompt-templates", async (req, res) => {
     try {
