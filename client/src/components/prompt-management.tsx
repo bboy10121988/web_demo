@@ -121,7 +121,7 @@ export default function PromptManagement() {
             <h3 className="text-xl font-bold text-gray-900">Prompt Management</h3>
             <Dialog open={isCreateOpen} onOpenChange={setIsCreateOpen}>
               <DialogTrigger asChild>
-                <Button className="bg-medical-blue hover:bg-medical-blue-dark">
+                <Button className="bg-green-600 hover:bg-green-700 text-white font-semibold shadow-lg">
                   <Plus className="mr-2 h-4 w-4" />
                   New Prompt
                 </Button>
@@ -135,16 +135,27 @@ export default function PromptManagement() {
             </Dialog>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div className="space-y-4">
             {templates.map((template) => (
-              <div key={template.id} className="border border-gray-200 rounded-lg p-4 hover:shadow-md transition-shadow">
-                <div className="flex items-center justify-between mb-3">
-                  <h4 className="font-medium text-gray-900">{template.name}</h4>
-                  <div className="flex items-center space-x-2">
+              <div key={template.id} className="border border-gray-200 rounded-lg p-6 hover:shadow-md transition-shadow bg-white">
+                <div className="flex items-start justify-between mb-4">
+                  <div className="flex-1">
+                    <h4 className="text-lg font-semibold text-gray-900 mb-2">{template.name}</h4>
+                    <p className="text-sm text-gray-600 mb-3">{template.description}</p>
+                    <div className="flex items-center space-x-4 text-xs text-gray-500">
+                      <span>Last used: {formatLastUsed(template.lastUsed)}</span>
+                      <span>Category: {template.category}</span>
+                      <Badge variant={template.isActive ? "default" : "secondary"}>
+                        {template.isActive ? "Active" : "Inactive"}
+                      </Badge>
+                    </div>
+                  </div>
+                  <div className="flex items-center space-x-2 ml-4">
                     <Dialog open={editingTemplate?.id === template.id} onOpenChange={(open) => setEditingTemplate(open ? template : null)}>
                       <DialogTrigger asChild>
-                        <Button variant="ghost" size="sm">
-                          <Edit className="h-4 w-4" />
+                        <Button variant="outline" size="sm" className="hover:bg-blue-50">
+                          <Edit className="h-4 w-4 mr-1" />
+                          Edit
                         </Button>
                       </DialogTrigger>
                       <DialogContent>
@@ -158,21 +169,20 @@ export default function PromptManagement() {
                       </DialogContent>
                     </Dialog>
                     <Button 
-                      variant="ghost" 
+                      variant="outline" 
                       size="sm" 
                       onClick={() => handleDelete(template.id)}
-                      className="text-red-500 hover:text-red-700"
+                      className="text-red-500 hover:text-red-700 hover:bg-red-50"
                     >
-                      <Trash2 className="h-4 w-4" />
+                      <Trash2 className="h-4 w-4 mr-1" />
+                      Delete
                     </Button>
                   </div>
                 </div>
-                <p className="text-sm text-gray-600 mb-3">{template.description}</p>
-                <div className="flex items-center justify-between text-xs text-gray-500">
-                  <span>Last used: {formatLastUsed(template.lastUsed)}</span>
-                  <Badge variant={template.isActive ? "default" : "secondary"}>
-                    {template.isActive ? "Active" : "Inactive"}
-                  </Badge>
+                <div className="bg-gray-50 rounded-md p-3 mt-3">
+                  <p className="text-xs text-gray-600 font-mono leading-relaxed line-clamp-3">
+                    {template.content.substring(0, 200)}...
+                  </p>
                 </div>
               </div>
             ))}
