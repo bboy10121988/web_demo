@@ -1,0 +1,106 @@
+# MedScribe - Medical Dictation Application
+
+## Overview
+
+MedScribe is a modern medical dictation application built with React (frontend) and Express.js (backend). The application enables healthcare professionals to record audio dictations, automatically transcribe them using AI, and generate structured medical reports using customizable prompt templates.
+
+## System Architecture
+
+### Frontend Architecture
+- **Framework**: React 18 with TypeScript
+- **Build Tool**: Vite for fast development and optimized builds
+- **UI Components**: Shadcn/ui component library built on Radix UI primitives
+- **Styling**: Tailwind CSS with custom medical theme colors
+- **State Management**: TanStack Query (React Query) for server state management
+- **Routing**: Wouter for lightweight client-side routing
+- **Audio Recording**: Custom hook (`useAudioRecorder`) using Web Audio API
+
+### Backend Architecture
+- **Framework**: Express.js with TypeScript
+- **Module System**: ES modules with Node.js 20
+- **API Design**: RESTful endpoints for dictations and prompt templates
+- **File Upload**: Multer for handling audio file uploads
+- **AI Integration**: OpenAI API for audio transcription and report generation
+
+### Database Design
+- **ORM**: Drizzle ORM with PostgreSQL
+- **Schema**: Two main entities:
+  - `dictations`: Stores audio files, transcriptions, and generated reports
+  - `promptTemplates`: Manages customizable AI prompt templates
+- **Database Provider**: Neon Database (serverless PostgreSQL)
+
+## Key Components
+
+### Audio Recording System
+- Real-time audio recording with pause/resume functionality
+- Audio format conversion and compression
+- Duration tracking and file size optimization
+- Support for multiple audio formats (WAV, MP3, WebM, OGG)
+
+### Transcription Pipeline
+- Automatic speech-to-text using OpenAI Whisper API
+- Editable transcription interface for manual corrections
+- Status tracking through workflow states (recording → transcribing → generating → completed)
+
+### Report Generation
+- AI-powered report generation using OpenAI GPT models
+- Customizable prompt templates for different medical specialties
+- Structured output with clinical history, technique, findings, and impression
+- Export functionality for generated reports
+
+### Template Management
+- CRUD operations for prompt templates
+- Template categorization (radiology, cardiology, etc.)
+- Active/inactive template states
+- Default templates for common medical procedures
+
+## Data Flow
+
+1. **Recording Phase**: User records audio using browser's microphone
+2. **Upload Phase**: Audio blob converted to file and uploaded to server
+3. **Transcription Phase**: Server sends audio to OpenAI Whisper API
+4. **Generation Phase**: Transcription combined with selected template sent to OpenAI GPT
+5. **Export Phase**: Generated report can be edited and exported
+
+## External Dependencies
+
+### Development Dependencies
+- **Vite**: Build tool and development server
+- **TypeScript**: Type safety and development experience
+- **ESBuild**: Production bundling for server code
+- **TSX**: TypeScript execution for development
+
+### Production Dependencies
+- **Audio Processing**: Browser Web Audio API, Multer for uploads
+- **AI Services**: OpenAI API (Whisper for transcription, GPT for generation)
+- **Database**: PostgreSQL via Neon Database, Drizzle ORM
+- **UI Library**: Comprehensive Shadcn/ui component collection
+- **Validation**: Zod for schema validation, Drizzle-Zod for type-safe database schemas
+
+## Deployment Strategy
+
+### Development Environment
+- Local development with hot module replacement
+- PostgreSQL database provisioned via Replit
+- Environment variables for API keys and database connection
+
+### Production Deployment
+- **Platform**: Replit with autoscale deployment target
+- **Build Process**: Vite builds client, ESBuild bundles server
+- **Static Assets**: Served from `dist/public` directory
+- **Port Configuration**: Internal port 5000, external port 80
+- **Database**: Neon Database serverless PostgreSQL
+
+### Environment Configuration
+- `DATABASE_URL`: PostgreSQL connection string
+- `OPENAI_API_KEY`: OpenAI API authentication
+- `NODE_ENV`: Environment-specific configurations
+
+## User Preferences
+
+Preferred communication style: Simple, everyday language.
+
+## Changelog
+
+Changelog:
+- June 15, 2025. Initial setup

@@ -1,0 +1,236 @@
+import type { Express } from "express";
+import { createServer, type Server } from "http";
+import { storage } from "./storage";
+import { insertDictationSchema, insertPromptTemplateSchema } from "@shared/schema";
+import multer from "multer";
+import OpenAI from "openai";
+import fs from "fs";
+import path from "path";
+
+// Configure multer for audio file uploads
+const upload = multer({ 
+  dest: 'uploads/',
+  fileFilter: (req, file, cb) => {
+    const allowedTypes = ['audio/wav', 'audio/mp3', 'audio/webm', 'audio/ogg'];
+    if (allowedTypes.includes(file.mimetype)) {
+      cb(null, true);
+    } else {
+      cb(new Error('Invalid file type. Only audio files are allowed.'));
+    }
+  },
+  limits: {
+    fileSize: 25 * 1024 * 1024 // 25MB limit
+  }
+});
+
+// Initialize OpenAI client
+const openai = new OpenAI({ 
+  apiKey: process.env.OPENAI_API_KEY || process.env.OPENAI_API_KEY_ENV_VAR || "your-openai-api-key-here"
+});
+
+export async function registerRoutes(app: Express): Promise<Server> {
+  
+  // Dictation routes
+  app.get("/api/dictations", async (req, res) => {
+    try {
+      const dictations = await storage.getDictations();
+      res.json(dictations);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch dictations" });
+    }
+  });
+
+  app.get("/api/dictations/:id", async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const dictation = await storage.getDictation(id);
+      if (!dictation) {
+        return res.status(404).json({ message: "Dictation not found" });
+      }
+      res.json(dictation);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch dictation" });
+    }
+  });
+
+  app.post("/api/dictations", async (req, res) => {
+    try {
+      const data = insertDictationSchema.parse(req.body);
+      const dictation = await storage.createDictation(data);
+      res.json(dictation);
+    } catch (error) {
+      res.status(400).json({ message: "Invalid dictation data" });
+    }
+  });
+
+  app.patch("/api/dictations/:id", async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const updates = req.body;
+      const dictation = await storage.updateDictation(id, updates);
+      if (!dictation) {
+        return res.status(404).json({ message: "Dictation not found" });
+      }
+      res.json(dictation);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to update dictation" });
+    }
+  });
+
+  app.delete("/api/dictations/:id", async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const deleted = await storage.deleteDictation(id);
+      if (!deleted) {
+        return res.status(404).json({ message: "Dictation not found" });
+      }
+      res.json({ message: "Dictation deleted successfully" });
+    } catch (error) {
+      res.status(500).json({ message: "Failed to delete dictation" });
+    }
+  });
+
+  // Transcription endpoint
+  app.post("/api/transcribe", upload.single('audio'), async (req, res) => {
+    try {
+      if (!req.file) {
+        return res.status(400).json({ message: "No audio file provided" });
+      }
+
+      // Use OpenAI Whisper for transcription
+      const audioReadStream = fs.createReadStream(req.file.path);
+      
+      const transcription = await openai.audio.transcriptions.create({
+        file: audioReadStream,
+        model: "whisper-1",
+      });
+
+      // Clean up uploaded file
+      fs.unlinkSync(req.file.path);
+
+      res.json({
+        text: transcription.text,
+        duration: 0 // Whisper doesn't return duration in current API
+      });
+    } catch (error) {
+      console.error("Transcription error:", error);
+      res.status(500).json({ message: "Failed to transcribe audio" });
+    }
+  });
+
+  // Report generation endpoint
+  app.post("/api/generate-report", async (req, res) => {
+    try {
+      const { transcription, templateId, patientInfo } = req.body;
+      
+      if (!transcription) {
+        return res.status(400).json({ message: "Transcription text is required" });
+      }
+
+      let promptTemplate = "Generate a professional medical report based on this transcription:";
+      
+      if (templateId) {
+        const template = await storage.getPromptTemplate(templateId);
+        if (template) {
+          promptTemplate = template.content;
+          // Update last used timestamp
+          await storage.updatePromptTemplate(templateId, { lastUsed: new Date() });
+        }
+      }
+
+      const systemPrompt = `${promptTemplate}\n\nPatient Information: ${JSON.stringify(patientInfo || {})}\n\nPlease generate a professional medical report in JSON format with the following structure:
+      {
+        "clinicalHistory": "string",
+        "technique": "string", 
+        "findings": "string",
+        "impression": "string"
+      }`;
+
+      // the newest OpenAI model is "gpt-4o" which was released May 13, 2024. do not change this unless explicitly requested by the user
+      const response = await openai.chat.completions.create({
+        model: "gpt-4o",
+        messages: [
+          {
+            role: "system",
+            content: systemPrompt
+          },
+          {
+            role: "user",
+            content: transcription
+          }
+        ],
+        response_format: { type: "json_object" },
+        temperature: 0.3 // Lower temperature for more consistent medical reports
+      });
+
+      const reportData = JSON.parse(response.choices[0].message.content || "{}");
+      
+      res.json({
+        report: reportData,
+        usage: response.usage
+      });
+    } catch (error) {
+      console.error("Report generation error:", error);
+      res.status(500).json({ message: "Failed to generate report" });
+    }
+  });
+
+  // Prompt template routes
+  app.get("/api/prompt-templates", async (req, res) => {
+    try {
+      const templates = await storage.getPromptTemplates();
+      res.json(templates);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch prompt templates" });
+    }
+  });
+
+  app.get("/api/prompt-templates/active", async (req, res) => {
+    try {
+      const templates = await storage.getActivePromptTemplates();
+      res.json(templates);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch active templates" });
+    }
+  });
+
+  app.post("/api/prompt-templates", async (req, res) => {
+    try {
+      const data = insertPromptTemplateSchema.parse(req.body);
+      const template = await storage.createPromptTemplate(data);
+      res.json(template);
+    } catch (error) {
+      res.status(400).json({ message: "Invalid template data" });
+    }
+  });
+
+  app.patch("/api/prompt-templates/:id", async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const updates = req.body;
+      const template = await storage.updatePromptTemplate(id, updates);
+      if (!template) {
+        return res.status(404).json({ message: "Template not found" });
+      }
+      res.json(template);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to update template" });
+    }
+  });
+
+  app.delete("/api/prompt-templates/:id", async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const deleted = await storage.deletePromptTemplate(id);
+      if (!deleted) {
+        return res.status(404).json({ message: "Template not found" });
+      }
+      res.json({ message: "Template deleted successfully" });
+    } catch (error) {
+      res.status(500).json({ message: "Failed to delete template" });
+    }
+  });
+
+  const httpServer = createServer(app);
+  return httpServer;
+}
