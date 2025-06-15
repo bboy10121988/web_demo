@@ -15,6 +15,7 @@ import type { PromptTemplate } from "@shared/schema";
 export default function DictationPage() {
   const [currentStep, setCurrentStep] = useState<"recording" | "transcribing" | "generating" | "completed">("recording");
   const [selectedTemplate, setSelectedTemplate] = useState<number | undefined>();
+  const [selectedModel, setSelectedModel] = useState<string>("gpt-4o");
   const [transcription, setTranscription] = useState("");
   const [reportContent, setReportContent] = useState<any>(null);
 
@@ -70,6 +71,7 @@ export default function DictationPage() {
                   onTranscriptionComplete={handleTranscriptionComplete}
                   patientInfo={{}}
                   selectedTemplate={selectedTemplate}
+                  selectedModel={selectedModel}
                   transcription={transcription}
                   onReportGenerated={handleReportGenerated}
                 />
@@ -103,6 +105,31 @@ export default function DictationPage() {
                             {template.name}
                           </SelectItem>
                         ))}
+                      </SelectContent>
+                    </Select>
+                  </CardContent>
+                </Card>
+
+                {/* AI Model Selection */}
+                <Card>
+                  <CardContent className="p-6">
+                    <div className="mb-4">
+                      <h3 className="text-lg font-bold text-gray-900">AI Model</h3>
+                      <p className="text-sm text-gray-600 mt-1">選擇用於生成報告的OpenAI模型</p>
+                    </div>
+                    <Select 
+                      value={selectedModel} 
+                      onValueChange={setSelectedModel}
+                    >
+                      <SelectTrigger className="w-full">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="gpt-4o">GPT-4o (推薦)</SelectItem>
+                        <SelectItem value="gpt-4o-mini">GPT-4o Mini (快速)</SelectItem>
+                        <SelectItem value="gpt-4-turbo">GPT-4 Turbo</SelectItem>
+                        <SelectItem value="gpt-4">GPT-4</SelectItem>
+                        <SelectItem value="gpt-3.5-turbo">GPT-3.5 Turbo (經濟)</SelectItem>
                       </SelectContent>
                     </Select>
                   </CardContent>

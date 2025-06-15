@@ -253,7 +253,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Report generation endpoint
   app.post("/api/generate-report", async (req, res) => {
     try {
-      const { transcription, templateId, patientInfo } = req.body;
+      const { transcription, templateId, patientInfo, model = "gpt-4o" } = req.body;
       
       if (!transcription) {
         return res.status(400).json({ message: "Transcription text is required" });
@@ -271,9 +271,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Optimized shorter system prompt for faster processing
       const systemPrompt = `${promptTemplate}\n\nGenerate JSON: {"clinicalHistory":"","technique":"","findings":"","impression":""}`;
 
-      // the newest OpenAI model is "gpt-4o" which was released May 13, 2024. do not change this unless explicitly requested by the user
+      // Use the selected model from the frontend, defaulting to gpt-4o
       const response = await openai.chat.completions.create({
-        model: "gpt-4o",
+        model: model,
         messages: [
           {
             role: "system",

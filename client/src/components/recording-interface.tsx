@@ -13,6 +13,7 @@ interface RecordingInterfaceProps {
   onTranscriptionComplete: (text: string) => void;
   patientInfo: any;
   selectedTemplate?: number;
+  selectedModel: string;
   transcription: string;
   onReportGenerated: (report: any) => void;
 }
@@ -23,6 +24,7 @@ export default function RecordingInterface({
   onTranscriptionComplete,
   patientInfo,
   selectedTemplate,
+  selectedModel,
   transcription,
   onReportGenerated
 }: RecordingInterfaceProps) {
@@ -136,7 +138,8 @@ export default function RecordingInterface({
       const response = await apiRequest("POST", "/api/generate-report", {
         transcription,
         templateId: selectedTemplate,
-        patientInfo
+        patientInfo,
+        model: selectedModel
       });
       return response.json();
     },
