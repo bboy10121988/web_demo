@@ -128,14 +128,43 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
       
       // Use OpenAI Whisper for transcription with optimizations
-      const audioReadStream = fs.createReadStream(finalAudioPath);
+      // Always force use of converted WAV file for better compatibility
+      if (req.file.originalname.includes('.webm')) {
+        if (!wavPath || !fs.existsSync(wavPath)) {
+          throw new Error('WAV conversion failed for webm file');
+        }
+        finalAudioPath = wavPath;
+      }
       
-      const transcription = await openai.audio.transcriptions.create({
-        file: audioReadStream,
-        model: "whisper-1",
-        language: "en", // Specify language to speed up processing
-        prompt: "Medical dictation, radiology report, clinical findings", // Context helps accuracy and speed
+      // Create a proper FormData with correct filename
+      const FormData = require('form-data');
+      const form = new FormData();
+      const audioBuffer = fs.readFileSync(finalAudioPath);
+      const filename = finalAudioPath.includes('.wav') ? 'audio.wav' : 'audio.webm';
+      
+      form.append('file', audioBuffer, {
+        filename: filename,
+        contentType: filename.includes('.wav') ? 'audio/wav' : 'audio/webm'
       });
+      form.append('model', 'whisper-1');
+      form.append('language', 'en');
+      form.append('prompt', 'Medical dictation, radiology report, clinical findings');
+      
+      // Make direct API call to OpenAI
+      const response = await fetch('https://api.openai.com/v1/audio/transcriptions', {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${process.env.OPENAI_API_KEY}`,
+          ...form.getHeaders()
+        },
+        body: form
+      });
+      
+      if (!response.ok) {
+        throw new Error(`OpenAI API error: ${response.status} ${response.statusText}`);
+      }
+      
+      const transcription = await response.json();
 
       // Clean up uploaded files
       fs.unlinkSync(req.file.path);
