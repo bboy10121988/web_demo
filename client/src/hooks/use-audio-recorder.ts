@@ -49,9 +49,17 @@ export function useAudioRecorder(): UseAudioRecorderReturn {
         } 
       });
 
-      const mediaRecorder = new MediaRecorder(stream, {
-        mimeType: 'audio/webm;codecs=opus',
-      });
+      // Try different audio formats in order of preference
+      let options = {};
+      if (MediaRecorder.isTypeSupported('audio/ogg; codecs=opus')) {
+        options = { mimeType: 'audio/ogg; codecs=opus' };
+      } else if (MediaRecorder.isTypeSupported('audio/webm; codecs=opus')) {
+        options = { mimeType: 'audio/webm; codecs=opus' };
+      } else if (MediaRecorder.isTypeSupported('audio/wav')) {
+        options = { mimeType: 'audio/wav' };
+      }
+      
+      const mediaRecorder = new MediaRecorder(stream, options);
 
       audioChunksRef.current = [];
 
@@ -61,8 +69,14 @@ export function useAudioRecorder(): UseAudioRecorderReturn {
         }
       };
 
-      mediaRecorder.onstop = () => {
-        const audioBlob = new Blob(audioChunksRef.current, { type: 'audio/webm' });
+      mediaRecorder.onstop = async () => {
+        // Use the same MIME type that was used for recording
+        const actualMimeType = mediaRecorder.mimeType || 'audio/webm';
+        console.log('MediaRecorder stopped, mimeType:', actualMimeType);
+        
+        const audioBlob = new Blob(audioChunksRef.current, { type: actualMimeType });
+        console.log('Created blob with type:', audioBlob.type, 'size:', audioBlob.size);
+        
         setAudioBlob(audioBlob);
         stream.getTracks().forEach(track => track.stop());
         

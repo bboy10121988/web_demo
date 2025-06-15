@@ -42,10 +42,21 @@ export default function RecordingInterface({
   const transcribeMutation = useMutation({
     mutationFn: async (audioBlob: Blob) => {
       console.log('Preparing to transcribe, blob size:', audioBlob.size, 'type:', audioBlob.type);
-      const formData = new FormData();
-      formData.append("audio", audioBlob, "recording.webm");
       
-      console.log('FormData created, sending to server...');
+      // Determine file extension based on MIME type
+      let filename = "recording.webm";
+      if (audioBlob.type.includes('ogg')) {
+        filename = "recording.ogg";
+      } else if (audioBlob.type.includes('wav')) {
+        filename = "recording.wav";
+      } else if (audioBlob.type.includes('mp3')) {
+        filename = "recording.mp3";
+      }
+      
+      const formData = new FormData();
+      formData.append("audio", audioBlob, filename);
+      
+      console.log('FormData created with filename:', filename, 'sending to server...');
       const response = await apiRequest("POST", "/api/transcribe", formData);
       return response.json();
     },
