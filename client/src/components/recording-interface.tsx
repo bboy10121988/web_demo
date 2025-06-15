@@ -217,11 +217,11 @@ export default function RecordingInterface({
   };
 
   const getRecordingStatus = () => {
-    if (transcribeMutation.isPending) return { text: "Transcribing", color: "text-yellow-600" };
+    if (transcribeMutation.isPending) return { text: "Transcribing audio", color: "text-yellow-600" };
     if (generateReportMutation.isPending) return { text: "Generating Report", color: "text-blue-600" };
     if (isRecording && !isPaused) return { text: "Recording", color: "text-red-600" };
     if (isPaused) return { text: "Paused", color: "text-yellow-600" };
-    return { text: "Ready", color: "text-green-600" };
+    return { text: "Ready to record audio", color: "text-green-600" };
   };
 
   const status = getRecordingStatus();
@@ -232,7 +232,6 @@ export default function RecordingInterface({
         <div className="flex items-center justify-between mb-6">
           <h3 className="text-xl font-bold text-gray-900">Audio Recording</h3>
           <div className="flex items-center space-x-2">
-            <div className={`w-2 h-2 rounded-full ${isRecording && !isPaused ? 'bg-red-500 animate-pulse' : 'bg-gray-300'}`}></div>
             <span className={`text-sm font-medium ${status.color}`}>{status.text}</span>
           </div>
         </div>
@@ -261,17 +260,17 @@ export default function RecordingInterface({
           {!isRecording ? (
             <Button
               onClick={handleStartRecording}
-              className="w-16 h-16 rounded-full bg-red-500 hover:bg-red-600 text-white shadow-lg"
+              className="w-32 h-32 rounded-full bg-red-500 hover:bg-red-600 text-white shadow-lg"
               disabled={transcribeMutation.isPending || generateReportMutation.isPending}
             >
-              <Mic className="h-6 w-6" />
+              <Mic className="h-12 w-12" />
             </Button>
           ) : (
             <Button
               onClick={handleStopRecording}
-              className="w-16 h-16 rounded-full bg-red-500 hover:bg-red-600 text-white shadow-lg animate-pulse"
+              className="w-32 h-32 rounded-full bg-red-500 hover:bg-red-600 text-white shadow-lg animate-pulse"
             >
-              <Square className="h-6 w-6" />
+              <Square className="h-12 w-12" />
             </Button>
           )}
           
