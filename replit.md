@@ -110,3 +110,4 @@ Changelog:
 - June 15, 2025: Implemented speed optimizations: combined transcription and report generation endpoint, optimized OpenAI parameters (language hint, medical context, reduced tokens), improved ffmpeg conversion, parallel template loading
 - June 15, 2025: Enhanced header design with "MedScribe" branding, gradient background, glassmorphism styling, and professional medical AI identity
 - June 15, 2025: UI improvements: full-width MedScribe title box, 20% larger fonts, doubled recording button size, removed green status indicator, green "Ready to record audio" text
+- June 15, 2025: Fixed transcription system - removed emergency stop button, made all three recording buttons same size (32x32), tripled icon sizes (12x12), resolved audio processing issues

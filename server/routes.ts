@@ -136,35 +136,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
         finalAudioPath = wavPath;
       }
       
-      // Create a temporary file with proper extension for OpenAI API
-      const timestamp = Date.now();
-      const tempFileName = `temp_${timestamp}.wav`;
-      const tempFilePath = `uploads/${tempFileName}`;
+      // Use the converted file directly with OpenAI
+      const audioReadStream = fs.createReadStream(finalAudioPath);
       
-      // Copy the audio file with proper extension
-      fs.copyFileSync(finalAudioPath, tempFilePath);
-      
-      try {
-        const audioReadStream = fs.createReadStream(tempFilePath);
-        
-        const transcription = await openai.audio.transcriptions.create({
-          file: audioReadStream,
-          model: "whisper-1",
-          language: "en",
-          prompt: "Medical dictation, radiology report, clinical findings",
-        });
-        
-        // Clean up temp file
-        fs.unlinkSync(tempFilePath);
-        
-        console.log('Transcription successful:', transcription.text);
-      } catch (transcriptionError) {
-        // Clean up temp file on error
-        if (fs.existsSync(tempFilePath)) {
-          fs.unlinkSync(tempFilePath);
-        }
-        throw transcriptionError;
-      }
+      const transcriptionResult = await openai.audio.transcriptions.create({
+        file: audioReadStream,
+        model: "whisper-1",
+      });
+
+      console.log('Transcription successful:', transcriptionResult.text);
 
       // Clean up uploaded files
       fs.unlinkSync(req.file.path);
@@ -173,7 +153,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
 
       res.json({
-        text: transcription.text,
+        text: transcriptionResult.text,
         duration: 0 // Whisper doesn't return duration in current API
       });
     } catch (error) {
