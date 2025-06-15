@@ -147,7 +147,7 @@ Generated on: ${new Date().toLocaleDateString()}
               {reportContent ? (
                 <div className="text-sm">
                   {typeof reportContent === 'string' ? (
-                    <pre className="text-gray-800 whitespace-pre-wrap">{reportContent}</pre>
+                    <div className="text-gray-800 whitespace-pre-wrap font-normal leading-relaxed">{reportContent}</div>
                   ) : (
                     // Legacy structured format
                     <div className="space-y-4">
