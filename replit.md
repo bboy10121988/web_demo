@@ -108,3 +108,4 @@ Changelog:
 - June 15, 2025: Updated UI design - green "New Prompt" button, vertical prompt template layout, persistent red recording button
 - June 15, 2025: Removed sidebar for cleaner single-column layout, implemented automatic clipboard copying for generated reports with manual copy button backup
 - June 15, 2025: Implemented speed optimizations: combined transcription and report generation endpoint, optimized OpenAI parameters (language hint, medical context, reduced tokens), improved ffmpeg conversion, parallel template loading
+- June 15, 2025: Enhanced header design with "MedScribe" branding, gradient background, glassmorphism styling, and professional medical AI identity

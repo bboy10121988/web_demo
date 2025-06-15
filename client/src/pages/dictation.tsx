@@ -42,18 +42,25 @@ export default function DictationPage() {
       
       <div className="flex flex-col overflow-hidden">
         {/* Header */}
-        <header className="bg-white border-b border-gray-200 px-6 py-4">
+        <header className="bg-gradient-to-r from-medical-blue to-blue-600 text-white px-6 py-8 shadow-lg">
           <div className="flex items-center justify-between">
-            <div>
-              <h2 className="text-2xl font-bold text-gray-900">Medical Dictation Workflow</h2>
-              <p className="text-sm text-gray-500 mt-1">Record, transcribe, and generate medical reports securely</p>
+            <div className="bg-white/10 backdrop-blur-sm rounded-xl px-8 py-6 border border-white/20">
+              <h1 className="text-4xl font-bold text-white mb-2">MedScribe</h1>
+              <p className="text-blue-100 text-lg">AI-Powered Medical Dictation System</p>
+              <div className="flex items-center mt-3 space-x-4">
+                <div className="flex items-center space-x-2">
+                  <div className="w-2 h-2 bg-green-400 rounded-full animate-pulse"></div>
+                  <span className="text-blue-100 text-sm">System Online</span>
+                </div>
+                <div className="text-blue-200 text-sm">OpenAI Whisper + GPT-4o</div>
+              </div>
             </div>
             <div className="flex items-center space-x-4">
-              <div className="flex items-center space-x-2">
-                <div className="w-3 h-3 bg-medical-green rounded-full"></div>
-                <span className="text-sm font-medium text-gray-700">System Ready</span>
-              </div>
-              <Button onClick={handleEmergencyStop} className="bg-medical-red hover:bg-red-600">
+              <Button 
+                onClick={handleEmergencyStop} 
+                className="bg-red-500 hover:bg-red-600 text-white border-red-400 shadow-lg"
+                variant="outline"
+              >
                 <StopCircle className="mr-2 h-4 w-4" />
                 Emergency Stop
               </Button>
