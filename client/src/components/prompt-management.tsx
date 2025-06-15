@@ -141,13 +141,8 @@ export default function PromptManagement() {
                 <div className="flex items-start justify-between mb-4">
                   <div className="flex-1">
                     <h4 className="text-lg font-semibold text-gray-900 mb-2">{template.name}</h4>
-                    <p className="text-sm text-gray-600 mb-3">{template.description}</p>
-                    <div className="flex items-center space-x-4 text-xs text-gray-500">
-                      <span>Last used: {formatLastUsed(template.lastUsed)}</span>
-                      <span>Category: {template.category}</span>
-                      <Badge variant={template.isActive ? "default" : "secondary"}>
-                        {template.isActive ? "Active" : "Inactive"}
-                      </Badge>
+                    <div className="text-xs text-gray-500 mb-3">
+                      Created: {new Date(template.createdAt!).toLocaleDateString()}
                     </div>
                   </div>
                   <div className="flex items-center space-x-2 ml-4">

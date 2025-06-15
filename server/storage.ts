@@ -35,24 +35,15 @@ export class MemStorage implements IStorage {
     const defaultTemplates: InsertPromptTemplate[] = [
       {
         name: "Standard Radiology",
-        description: "Standard radiology report template with clinical history, technique, findings, and impression",
-        content: "Generate a professional radiology report with the following sections:\n\nCLINICAL HISTORY:\n[Summarize the clinical history from the dictation]\n\nTECHNIQUE:\n[Describe the imaging technique used]\n\nFINDINGS:\n[Detail all radiological findings]\n\nIMPRESSION:\n[Provide clinical impression and recommendations]\n\nEnsure the report is medically accurate and follows standard radiology reporting conventions.",
-        category: "radiology",
-        isActive: true
+        content: "Generate a professional radiology report with the following sections:\n\nCLINICAL HISTORY:\n[Summarize the clinical history from the dictation]\n\nTECHNIQUE:\n[Describe the imaging technique used]\n\nFINDINGS:\n[Detail all radiological findings]\n\nIMPRESSION:\n[Provide clinical impression and recommendations]\n\nEnsure the report is medically accurate and follows standard radiology reporting conventions."
       },
       {
         name: "Chest CT Template",
-        description: "Specialized template for chest CT scans",
-        content: "Generate a chest CT report focusing on pulmonary and cardiac findings:\n\nCLINICAL HISTORY:\n[Patient presentation and clinical question]\n\nTECHNIQUE:\n[CT technique including contrast administration]\n\nFINDINGS:\n- Lungs: [Describe lung parenchyma, pleura]\n- Heart: [Cardiac size and contour]\n- Mediastinum: [Mediastinal structures]\n- Bones: [Visible osseous structures]\n\nIMPRESSION:\n[Clinical impression with specific recommendations]",
-        category: "radiology",
-        isActive: true
+        content: "Generate a chest CT report focusing on pulmonary and cardiac findings:\n\nCLINICAL HISTORY:\n[Patient presentation and clinical question]\n\nTECHNIQUE:\n[CT technique including contrast administration]\n\nFINDINGS:\n- Lungs: [Describe lung parenchyma, pleura]\n- Heart: [Cardiac size and contour]\n- Mediastinum: [Mediastinal structures]\n- Bones: [Visible osseous structures]\n\nIMPRESSION:\n[Clinical impression with specific recommendations]"
       },
       {
         name: "MRI Brain Template",
-        description: "Template for brain MRI reports with neurological focus",
-        content: "Generate a comprehensive brain MRI report:\n\nCLINICAL HISTORY:\n[Neurological symptoms and clinical question]\n\nTECHNIQUE:\n[MRI sequences and contrast information]\n\nFINDINGS:\n- Brain parenchyma: [White and gray matter assessment]\n- Ventricles: [Size and configuration]\n- Extra-axial spaces: [CSF spaces]\n- Vascular: [Major vessels if visible]\n\nIMPRESSION:\n[Neurological impression and follow-up recommendations]",
-        category: "radiology",
-        isActive: true
+        content: "Generate a comprehensive brain MRI report:\n\nCLINICAL HISTORY:\n[Neurological symptoms and clinical question]\n\nTECHNIQUE:\n[MRI sequences and contrast information]\n\nFINDINGS:\n- Brain parenchyma: [White and gray matter assessment]\n- Ventricles: [Size and configuration]\n- Extra-axial spaces: [CSF spaces]\n- Vascular: [Major vessels if visible]\n\nIMPRESSION:\n[Neurological impression and follow-up recommendations]"
       }
     ];
 
@@ -104,8 +95,7 @@ export class MemStorage implements IStorage {
     const template: PromptTemplate = {
       ...insertTemplate,
       id,
-      createdAt: new Date(),
-      lastUsed: null
+      createdAt: new Date()
     };
     this.promptTemplates.set(id, template);
     return template;
@@ -132,7 +122,6 @@ export class MemStorage implements IStorage {
 
   async getActivePromptTemplates(): Promise<PromptTemplate[]> {
     return Array.from(this.promptTemplates.values())
-      .filter(template => template.isActive)
       .sort((a, b) => new Date(b.createdAt!).getTime() - new Date(a.createdAt!).getTime());
   }
 }

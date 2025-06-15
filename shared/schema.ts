@@ -20,11 +20,7 @@ export const dictations = pgTable("dictations", {
 export const promptTemplates = pgTable("prompt_templates", {
   id: serial("id").primaryKey(),
   name: text("name").notNull(),
-  description: text("description"),
   content: text("content").notNull(),
-  category: text("category").default("radiology"),
-  isActive: boolean("is_active").default(true),
-  lastUsed: timestamp("last_used"),
   createdAt: timestamp("created_at").defaultNow()
 });
 
@@ -35,8 +31,7 @@ export const insertDictationSchema = createInsertSchema(dictations).omit({
 
 export const insertPromptTemplateSchema = createInsertSchema(promptTemplates).omit({
   id: true,
-  createdAt: true,
-  lastUsed: true
+  createdAt: true
 });
 
 export type InsertDictation = z.infer<typeof insertDictationSchema>;
