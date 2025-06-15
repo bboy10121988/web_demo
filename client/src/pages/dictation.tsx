@@ -42,23 +42,23 @@ export default function DictationPage() {
       
       <div className="flex flex-col overflow-hidden">
         {/* Header */}
-        <header className="bg-gradient-to-r from-medical-blue to-blue-600 text-white px-6 py-8 shadow-lg">
+        <header className="bg-gradient-to-r from-slate-800 to-slate-900 text-white px-6 py-8 shadow-lg">
           <div className="flex items-center justify-between">
-            <div className="bg-white/10 backdrop-blur-sm rounded-xl px-8 py-6 border border-white/20">
-              <h1 className="text-4xl font-bold text-white mb-2">MedScribe</h1>
-              <p className="text-blue-100 text-lg">AI-Powered Medical Dictation System</p>
+            <div className="bg-white/20 backdrop-blur-sm rounded-xl px-8 py-6 border border-white/30 shadow-xl">
+              <h1 className="text-4xl font-bold text-white mb-2 drop-shadow-sm">MedScribe</h1>
+              <p className="text-gray-100 text-lg font-medium">AI-Powered Medical Dictation System</p>
               <div className="flex items-center mt-3 space-x-4">
                 <div className="flex items-center space-x-2">
                   <div className="w-2 h-2 bg-green-400 rounded-full animate-pulse"></div>
-                  <span className="text-blue-100 text-sm">System Online</span>
+                  <span className="text-gray-100 text-sm font-medium">System Online</span>
                 </div>
-                <div className="text-blue-200 text-sm">OpenAI Whisper + GPT-4o</div>
+                <div className="text-gray-200 text-sm font-medium">OpenAI Whisper + GPT-4o</div>
               </div>
             </div>
             <div className="flex items-center space-x-4">
               <Button 
                 onClick={handleEmergencyStop} 
-                className="bg-red-500 hover:bg-red-600 text-white border-red-400 shadow-lg"
+                className="bg-red-600 hover:bg-red-700 text-white border-red-500 shadow-lg font-medium"
                 variant="outline"
               >
                 <StopCircle className="mr-2 h-4 w-4" />
