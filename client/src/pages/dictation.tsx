@@ -8,18 +8,12 @@ import ReportPanel from "@/components/report-panel";
 import PromptManagement from "@/components/prompt-management";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
-import { Shield, Stethoscope, StopCircle } from "lucide-react";
+import { StopCircle } from "lucide-react";
 import type { PromptTemplate } from "@shared/schema";
 
 export default function DictationPage() {
   const [currentStep, setCurrentStep] = useState<"recording" | "transcribing" | "generating" | "completed">("recording");
-  const [patientId, setPatientId] = useState("");
-  const [studyType, setStudyType] = useState("ct-scan");
-  const [priority, setPriority] = useState("routine");
   const [selectedTemplate, setSelectedTemplate] = useState<number | undefined>();
   const [transcription, setTranscription] = useState("");
   const [reportContent, setReportContent] = useState<any>(null);
@@ -82,7 +76,7 @@ export default function DictationPage() {
                   currentStep={currentStep}
                   onStepChange={setCurrentStep}
                   onTranscriptionComplete={handleTranscriptionComplete}
-                  patientInfo={{ patientId, studyType, priority }}
+                  patientInfo={{}}
                   selectedTemplate={selectedTemplate}
                   transcription={transcription}
                   onReportGenerated={handleReportGenerated}
@@ -91,50 +85,6 @@ export default function DictationPage() {
 
               {/* Control Panel */}
               <div className="space-y-6">
-                {/* Patient Information */}
-                <Card>
-                  <CardContent className="p-6">
-                    <h3 className="text-lg font-bold text-gray-900 mb-4">Patient Information</h3>
-                    <div className="space-y-4">
-                      <div>
-                        <Label htmlFor="patientId">Patient ID</Label>
-                        <Input
-                          id="patientId"
-                          placeholder="Enter patient ID"
-                          value={patientId}
-                          onChange={(e) => setPatientId(e.target.value)}
-                        />
-                      </div>
-                      <div>
-                        <Label htmlFor="studyType">Study Type</Label>
-                        <Select value={studyType} onValueChange={setStudyType}>
-                          <SelectTrigger>
-                            <SelectValue />
-                          </SelectTrigger>
-                          <SelectContent>
-                            <SelectItem value="ct-scan">CT Scan</SelectItem>
-                            <SelectItem value="mri">MRI</SelectItem>
-                            <SelectItem value="x-ray">X-Ray</SelectItem>
-                            <SelectItem value="ultrasound">Ultrasound</SelectItem>
-                          </SelectContent>
-                        </Select>
-                      </div>
-                      <div>
-                        <Label htmlFor="priority">Priority</Label>
-                        <Select value={priority} onValueChange={setPriority}>
-                          <SelectTrigger>
-                            <SelectValue />
-                          </SelectTrigger>
-                          <SelectContent>
-                            <SelectItem value="routine">Routine</SelectItem>
-                            <SelectItem value="urgent">Urgent</SelectItem>
-                            <SelectItem value="stat">STAT</SelectItem>
-                          </SelectContent>
-                        </Select>
-                      </div>
-                    </div>
-                  </CardContent>
-                </Card>
 
                 {/* Report Template */}
                 <Card>
