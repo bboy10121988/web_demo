@@ -127,8 +127,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
         }
       }
 
+      // Use the converted WAV file if available
+      const finalAudioPath = needsConversion ? audioPath + '.wav' : audioPath;
+      
       // Use OpenAI Whisper for transcription with optimizations
-      const audioReadStream = fs.createReadStream(audioPath);
+      const audioReadStream = fs.createReadStream(finalAudioPath);
       
       const transcription = await openai.audio.transcriptions.create({
         file: audioReadStream,
@@ -139,8 +142,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       // Clean up uploaded files
       fs.unlinkSync(req.file.path);
-      if (needsConversion && fs.existsSync(audioPath)) {
-        fs.unlinkSync(audioPath);
+      if (needsConversion && fs.existsSync(finalAudioPath)) {
+        fs.unlinkSync(finalAudioPath);
       }
 
       res.json({

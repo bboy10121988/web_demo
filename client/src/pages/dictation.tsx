@@ -49,16 +49,7 @@ export default function DictationPage() {
               <p className="text-gray-100 text-xl font-medium mb-4">AI-Powered Medical Dictation System</p>
               <div className="text-gray-200 text-base font-medium">OpenAI Whisper + GPT-4o</div>
             </div>
-            <div className="flex items-center space-x-4">
-              <Button 
-                onClick={handleEmergencyStop} 
-                className="bg-red-600 hover:bg-red-700 text-white border-red-500 shadow-lg font-medium"
-                variant="outline"
-              >
-                <StopCircle className="mr-2 h-4 w-4" />
-                Emergency Stop
-              </Button>
-            </div>
+
           </div>
         </header>
 

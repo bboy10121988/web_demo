@@ -276,17 +276,17 @@ export default function RecordingInterface({
           
           <Button
             onClick={handlePauseResume}
-            className="w-12 h-12 rounded-full bg-gray-300 hover:bg-gray-400 text-gray-700"
+            className="w-32 h-32 rounded-full bg-gray-300 hover:bg-gray-400 text-gray-700"
             disabled={!isRecording}
           >
-            <Pause className="h-4 w-4" />
+            <Pause className="h-12 w-12" />
           </Button>
           
           <Button
             onClick={handleRestart}
-            className="w-12 h-12 rounded-full bg-gray-300 hover:bg-gray-400 text-gray-700"
+            className="w-32 h-32 rounded-full bg-gray-300 hover:bg-gray-400 text-gray-700"
           >
-            <RotateCcw className="h-4 w-4" />
+            <RotateCcw className="h-12 w-12" />
           </Button>
         </div>
 
