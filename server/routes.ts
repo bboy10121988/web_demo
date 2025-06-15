@@ -268,8 +268,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
         }
       }
 
-      // Optimized shorter system prompt for faster processing
-      const systemPrompt = `${promptTemplate}\n\nGenerate JSON: {"clinicalHistory":"","technique":"","findings":"","impression":""}`;
+      // Use the template as-is without forcing any specific format
+      const systemPrompt = promptTemplate;
 
       // Use the selected model from the frontend, defaulting to gpt-4o
       const response = await openai.chat.completions.create({
@@ -284,16 +284,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
             content: transcription
           }
         ],
-        response_format: { type: "json_object" },
         temperature: 0.1, // Lower temperature for faster, more consistent responses
         max_tokens: 800, // Limit tokens to speed up generation
         top_p: 0.9 // Focus on most likely responses for speed
       });
 
-      const reportData = JSON.parse(response.choices[0].message.content || "{}");
+      const reportText = response.choices[0].message.content || "";
       
       res.json({
-        report: reportData,
+        report: reportText,
         usage: response.usage
       });
     } catch (error) {

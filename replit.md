@@ -111,3 +111,4 @@ Changelog:
 - June 15, 2025: Enhanced header design with "MedScribe" branding, gradient background, glassmorphism styling, and professional medical AI identity
 - June 15, 2025: UI improvements: full-width MedScribe title box, 20% larger fonts, doubled recording button size, removed green status indicator, green "Ready to record audio" text
 - June 15, 2025: Fixed transcription system - removed emergency stop button, made all three recording buttons same size (32x32), tripled icon sizes (12x12), resolved audio processing issues
+- June 15, 2025: Removed predefined JSON report format - reports now generate as pure text without structured sections (clinical history, technique, findings, impression), allowing AI to determine format freely based on prompt templates

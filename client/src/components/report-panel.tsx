@@ -77,6 +77,14 @@ export default function ReportPanel({ reportContent, currentStep }: ReportPanelP
   const formatReportForExport = (report: any) => {
     if (!report) return "";
     
+    // Handle both string (new format) and object (old format) reports
+    if (typeof report === 'string') {
+      return `${report}
+
+Generated on: ${new Date().toLocaleDateString()}`;
+    }
+    
+    // Legacy format handling
     return `MEDICAL REPORT
 
 CLINICAL HISTORY:
@@ -128,36 +136,39 @@ Generated on: ${new Date().toLocaleDateString()}
             </div>
           ) : isEditing ? (
             <Textarea
-              value={JSON.stringify(editedReport, null, 2)}
+              value={typeof editedReport === 'string' ? editedReport : JSON.stringify(editedReport, null, 2)}
               onChange={(e) => {
-                try {
-                  setEditedReport(JSON.parse(e.target.value));
-                } catch (error) {
-                  // Handle JSON parsing error
-                }
+                setEditedReport(e.target.value);
               }}
               className="h-full resize-none font-mono text-sm"
             />
           ) : (
             <div className="bg-gray-50 rounded-lg p-4 h-full">
               {reportContent ? (
-                <div className="space-y-4 text-sm">
-                  <div>
-                    <h4 className="font-bold text-gray-900 mb-2">CLINICAL HISTORY:</h4>
-                    <p className="text-gray-800">{reportContent.clinicalHistory}</p>
-                  </div>
-                  <div>
-                    <h4 className="font-bold text-gray-900 mb-2">TECHNIQUE:</h4>
-                    <p className="text-gray-800">{reportContent.technique}</p>
-                  </div>
-                  <div>
-                    <h4 className="font-bold text-gray-900 mb-2">FINDINGS:</h4>
-                    <p className="text-gray-800">{reportContent.findings}</p>
-                  </div>
-                  <div>
-                    <h4 className="font-bold text-gray-900 mb-2">IMPRESSION:</h4>
-                    <p className="text-gray-800">{reportContent.impression}</p>
-                  </div>
+                <div className="text-sm">
+                  {typeof reportContent === 'string' ? (
+                    <pre className="text-gray-800 whitespace-pre-wrap">{reportContent}</pre>
+                  ) : (
+                    // Legacy structured format
+                    <div className="space-y-4">
+                      <div>
+                        <h4 className="font-bold text-gray-900 mb-2">CLINICAL HISTORY:</h4>
+                        <p className="text-gray-800">{reportContent.clinicalHistory}</p>
+                      </div>
+                      <div>
+                        <h4 className="font-bold text-gray-900 mb-2">TECHNIQUE:</h4>
+                        <p className="text-gray-800">{reportContent.technique}</p>
+                      </div>
+                      <div>
+                        <h4 className="font-bold text-gray-900 mb-2">FINDINGS:</h4>
+                        <p className="text-gray-800">{reportContent.findings}</p>
+                      </div>
+                      <div>
+                        <h4 className="font-bold text-gray-900 mb-2">IMPRESSION:</h4>
+                        <p className="text-gray-800">{reportContent.impression}</p>
+                      </div>
+                    </div>
+                  )}
                 </div>
               ) : (
                 <p className="text-gray-500 italic">Generated report will appear here...</p>
