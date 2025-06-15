@@ -165,8 +165,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
         const template = await storage.getPromptTemplate(templateId);
         if (template) {
           promptTemplate = template.content;
-          // Update last used timestamp
-          await storage.updatePromptTemplate(templateId, { lastUsed: new Date() });
         }
       }
 

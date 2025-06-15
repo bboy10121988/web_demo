@@ -86,17 +86,7 @@ export default function PromptManagement() {
     }
   };
 
-  const formatLastUsed = (date: Date | null) => {
-    if (!date) return "Never used";
-    const now = new Date();
-    const diffInDays = Math.floor((now.getTime() - new Date(date).getTime()) / (1000 * 60 * 60 * 24));
-    
-    if (diffInDays === 0) return "Today";
-    if (diffInDays === 1) return "Yesterday";
-    if (diffInDays < 7) return `${diffInDays} days ago`;
-    if (diffInDays < 30) return `${Math.floor(diffInDays / 7)} weeks ago`;
-    return `${Math.floor(diffInDays / 30)} months ago`;
-  };
+
 
   if (isLoading) {
     return (
@@ -196,10 +186,7 @@ interface PromptFormProps {
 function PromptForm({ template, onSubmit }: PromptFormProps) {
   const [formData, setFormData] = useState({
     name: template?.name || "",
-    description: template?.description || "",
-    content: template?.content || "",
-    category: template?.category || "radiology",
-    isActive: template?.isActive ?? true,
+    content: template?.content || ""
   });
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -221,31 +208,6 @@ function PromptForm({ template, onSubmit }: PromptFormProps) {
       </div>
       
       <div>
-        <Label htmlFor="description">Description</Label>
-        <Input
-          id="description"
-          value={formData.description}
-          onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-          placeholder="Brief description"
-        />
-      </div>
-      
-      <div>
-        <Label htmlFor="category">Category</Label>
-        <Select value={formData.category} onValueChange={(value) => setFormData({ ...formData, category: value })}>
-          <SelectTrigger>
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="radiology">Radiology</SelectItem>
-            <SelectItem value="cardiology">Cardiology</SelectItem>
-            <SelectItem value="orthopedic">Orthopedic</SelectItem>
-            <SelectItem value="general">General</SelectItem>
-          </SelectContent>
-        </Select>
-      </div>
-      
-      <div>
         <Label htmlFor="content">Prompt Content</Label>
         <Textarea
           id="content"
@@ -255,17 +217,6 @@ function PromptForm({ template, onSubmit }: PromptFormProps) {
           rows={8}
           required
         />
-      </div>
-      
-      <div className="flex items-center space-x-2">
-        <input
-          type="checkbox"
-          id="isActive"
-          checked={formData.isActive}
-          onChange={(e) => setFormData({ ...formData, isActive: e.target.checked })}
-          className="rounded"
-        />
-        <Label htmlFor="isActive">Active</Label>
       </div>
       
       <Button type="submit" className="w-full">
