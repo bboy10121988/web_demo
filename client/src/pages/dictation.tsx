@@ -16,7 +16,6 @@ export default function DictationPage() {
   const [selectedTemplate, setSelectedTemplate] = useState<number | undefined>();
   const [transcription, setTranscription] = useState("");
   const [reportContent, setReportContent] = useState<any>(null);
-  const [autoDelete, setAutoDelete] = useState(true);
 
   const { data: templates = [] } = useQuery<PromptTemplate[]>({
     queryKey: ["/api/prompt-templates/active"]
