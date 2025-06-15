@@ -89,7 +89,16 @@ export default function DictationPage() {
                 {/* Report Template */}
                 <Card>
                   <CardContent className="p-6">
-                    <h3 className="text-lg font-bold text-gray-900 mb-4">Report Template</h3>
+                    <div className="flex items-center justify-between mb-4">
+                      <h3 className="text-lg font-bold text-gray-900">Report Template</h3>
+                      <Button 
+                        size="sm" 
+                        className="bg-medical-blue hover:bg-medical-blue-dark"
+                        onClick={() => document.getElementById('prompt-management')?.scrollIntoView({ behavior: 'smooth' })}
+                      >
+                        Manage Templates
+                      </Button>
+                    </div>
                     <div className="space-y-3">
                       {templates.map((template) => (
                         <label key={template.id} className="flex items-center space-x-3 p-3 border border-gray-200 rounded-lg hover:bg-gray-50 cursor-pointer">
@@ -144,7 +153,9 @@ export default function DictationPage() {
             </div>
 
             {/* Prompt Management */}
-            <PromptManagement />
+            <div id="prompt-management">
+              <PromptManagement />
+            </div>
           </div>
         </div>
       </div>
