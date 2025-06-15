@@ -223,7 +223,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         model: "gpt-4o",
         messages: [
           { role: "system", content: systemPrompt },
-          { role: "user", content: transcription }
+          { role: "user", content: transcriptionResult.text }
         ],
         response_format: { type: "json_object" },
         temperature: 0.1,
@@ -240,7 +240,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
 
       res.json({
-        transcription: transcription,
+        transcription: transcriptionResult.text,
         report: reportData,
         usage: response.usage
       });
