@@ -8,6 +8,7 @@ import ReportPanel from "@/components/report-panel";
 import PromptManagement from "@/components/prompt-management";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { StopCircle } from "lucide-react";
 import type { PromptTemplate } from "@shared/schema";
 
@@ -18,7 +19,9 @@ export default function DictationPage() {
   const [reportContent, setReportContent] = useState<any>(null);
 
   const { data: templates = [] } = useQuery<PromptTemplate[]>({
-    queryKey: ["/api/prompt-templates/active"]
+    queryKey: ["/api/prompt-templates/active"],
+    refetchOnWindowFocus: true,
+    refetchInterval: 2000 // Auto-refresh every 2 seconds to sync with template changes
   });
 
   const handleEmergencyStop = () => {
@@ -87,20 +90,21 @@ export default function DictationPage() {
                         Manage Templates
                       </Button>
                     </div>
-                    <div className="space-y-3">
-                      {templates.map((template) => (
-                        <label key={template.id} className="flex items-center space-x-3 p-3 border border-gray-200 rounded-lg hover:bg-gray-50 cursor-pointer">
-                          <input
-                            type="radio"
-                            name="template"
-                            className="text-medical-blue focus:ring-medical-blue"
-                            checked={selectedTemplate === template.id}
-                            onChange={() => setSelectedTemplate(template.id)}
-                          />
-                          <span className="font-medium">{template.name}</span>
-                        </label>
-                      ))}
-                    </div>
+                    <Select 
+                      value={selectedTemplate?.toString()} 
+                      onValueChange={(value) => setSelectedTemplate(parseInt(value))}
+                    >
+                      <SelectTrigger className="w-full">
+                        <SelectValue placeholder="選擇報告模板" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {templates.map((template) => (
+                          <SelectItem key={template.id} value={template.id.toString()}>
+                            {template.name}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
                   </CardContent>
                 </Card>
               </div>

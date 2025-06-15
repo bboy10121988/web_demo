@@ -29,6 +29,7 @@ export default function PromptManagement() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/prompt-templates"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/prompt-templates/active"] });
       setIsCreateOpen(false);
       toast({
         title: "Template Created",
@@ -51,6 +52,7 @@ export default function PromptManagement() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/prompt-templates"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/prompt-templates/active"] });
       setEditingTemplate(null);
       toast({
         title: "Template Updated",
@@ -65,6 +67,7 @@ export default function PromptManagement() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/prompt-templates"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/prompt-templates/active"] });
       toast({
         title: "Template Deleted",
         description: "Prompt template has been deleted successfully.",
