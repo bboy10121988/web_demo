@@ -103,4 +103,6 @@ Preferred communication style: Simple, everyday language.
 ## Changelog
 
 Changelog:
-- June 15, 2025. Initial setup
+- June 15, 2025: Initial setup
+- June 15, 2025: Fixed audio transcription with ffmpeg conversion for webm files
+- June 15, 2025: Updated UI design - green "New Prompt" button, vertical prompt template layout, persistent red recording button

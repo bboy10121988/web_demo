@@ -203,7 +203,7 @@ export default function RecordingInterface({
           {!isRecording ? (
             <Button
               onClick={handleStartRecording}
-              className="w-16 h-16 rounded-full bg-medical-red hover:bg-red-600 text-white"
+              className="w-16 h-16 rounded-full bg-red-500 hover:bg-red-600 text-white shadow-lg"
               disabled={transcribeMutation.isPending || generateReportMutation.isPending}
             >
               <Mic className="h-6 w-6" />
@@ -211,7 +211,7 @@ export default function RecordingInterface({
           ) : (
             <Button
               onClick={handleStopRecording}
-              className="w-16 h-16 rounded-full bg-gray-500 hover:bg-gray-600 text-white"
+              className="w-16 h-16 rounded-full bg-red-500 hover:bg-red-600 text-white shadow-lg animate-pulse"
             >
               <Square className="h-6 w-6" />
             </Button>
