@@ -116,7 +116,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
         const wavPath = audioPath + '.wav';
         
         try {
-          await execAsync(`ffmpeg -i "${audioPath}" -ar 16000 -ac 1 -c:a pcm_s16le "${wavPath}"`);
+          // Optimized ffmpeg for faster conversion
+          await execAsync(`ffmpeg -i "${audioPath}" -ar 16000 -ac 1 -c:a pcm_s16le -f wav "${wavPath}" -y`);
           audioPath = wavPath;
           console.log('Successfully converted webm to wav');
         } catch (conversionError) {
@@ -126,12 +127,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
         }
       }
 
-      // Use OpenAI Whisper for transcription
+      // Use OpenAI Whisper for transcription with optimizations
       const audioReadStream = fs.createReadStream(audioPath);
       
       const transcription = await openai.audio.transcriptions.create({
         file: audioReadStream,
         model: "whisper-1",
+        language: "en", // Specify language to speed up processing
+        prompt: "Medical dictation, radiology report, clinical findings", // Context helps accuracy and speed
       });
 
       // Clean up uploaded files
@@ -147,6 +150,89 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Transcription error:", error);
       res.status(500).json({ message: "Failed to transcribe audio" });
+    }
+  });
+
+  // Combined transcription and report generation for speed
+  app.post("/api/transcribe-and-generate", async (req, res) => {
+    try {
+      console.log('Combined transcribe and generate request received');
+      const { templateId, patientInfo } = req.body;
+      
+      if (!req.file) {
+        return res.status(400).json({ message: "No audio file provided" });
+      }
+
+      // Convert audio to WAV format if needed
+      let audioPath = req.file.path;
+      let needsConversion = false;
+      
+      if (req.file.mimetype.includes('webm') || req.file.originalname.includes('.webm')) {
+        needsConversion = true;
+        const wavPath = audioPath + '.wav';
+        
+        try {
+          await execAsync(`ffmpeg -i "${audioPath}" -ar 16000 -ac 1 -c:a pcm_s16le -f wav "${wavPath}" -y`);
+          audioPath = wavPath;
+          console.log('Successfully converted webm to wav');
+        } catch (conversionError) {
+          console.error('Audio conversion failed:', conversionError);
+          needsConversion = false;
+        }
+      }
+
+      // Get template in parallel with transcription
+      const [transcriptionResult, templateResult] = await Promise.all([
+        (async () => {
+          const audioReadStream = fs.createReadStream(audioPath);
+          return await openai.audio.transcriptions.create({
+            file: audioReadStream,
+            model: "whisper-1",
+            language: "en",
+            prompt: "Medical dictation, radiology report, clinical findings",
+          });
+        })(),
+        templateId ? storage.getPromptTemplate(templateId) : Promise.resolve(null)
+      ]);
+
+      const transcription = transcriptionResult.text;
+      let promptTemplate = "Generate a professional medical report based on this transcription:";
+      
+      if (templateResult) {
+        promptTemplate = templateResult.content;
+      }
+
+      // Generate report immediately after transcription
+      const systemPrompt = `${promptTemplate}\n\nGenerate JSON: {"clinicalHistory":"","technique":"","findings":"","impression":""}`;
+      
+      const response = await openai.chat.completions.create({
+        model: "gpt-4o",
+        messages: [
+          { role: "system", content: systemPrompt },
+          { role: "user", content: transcription }
+        ],
+        response_format: { type: "json_object" },
+        temperature: 0.1,
+        max_tokens: 800,
+        top_p: 0.9
+      });
+
+      const reportData = JSON.parse(response.choices[0].message.content || "{}");
+
+      // Clean up files
+      fs.unlinkSync(req.file.path);
+      if (needsConversion && fs.existsSync(audioPath)) {
+        fs.unlinkSync(audioPath);
+      }
+
+      res.json({
+        transcription: transcription,
+        report: reportData,
+        usage: response.usage
+      });
+    } catch (error) {
+      console.error("Combined processing error:", error);
+      res.status(500).json({ message: "Failed to process audio and generate report" });
     }
   });
 
@@ -168,13 +254,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
         }
       }
 
-      const systemPrompt = `${promptTemplate}\n\nPatient Information: ${JSON.stringify(patientInfo || {})}\n\nPlease generate a professional medical report in JSON format with the following structure:
-      {
-        "clinicalHistory": "string",
-        "technique": "string", 
-        "findings": "string",
-        "impression": "string"
-      }`;
+      // Optimized shorter system prompt for faster processing
+      const systemPrompt = `${promptTemplate}\n\nGenerate JSON: {"clinicalHistory":"","technique":"","findings":"","impression":""}`;
 
       // the newest OpenAI model is "gpt-4o" which was released May 13, 2024. do not change this unless explicitly requested by the user
       const response = await openai.chat.completions.create({
@@ -190,7 +271,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
           }
         ],
         response_format: { type: "json_object" },
-        temperature: 0.3 // Lower temperature for more consistent medical reports
+        temperature: 0.1, // Lower temperature for faster, more consistent responses
+        max_tokens: 800, // Limit tokens to speed up generation
+        top_p: 0.9 // Focus on most likely responses for speed
       });
 
       const reportData = JSON.parse(response.choices[0].message.content || "{}");

@@ -39,11 +39,50 @@ export default function RecordingInterface({
     reset 
   } = useAudioRecorder();
 
+  // Combined processing for faster results
+  const combinedProcessMutation = useMutation({
+    mutationFn: async (audioBlob: Blob) => {
+      console.log('Starting combined processing, blob size:', audioBlob.size, 'type:', audioBlob.type);
+      
+      let filename = "recording.webm";
+      if (audioBlob.type.includes('ogg')) {
+        filename = "recording.ogg";
+      } else if (audioBlob.type.includes('wav')) {
+        filename = "recording.wav";
+      } else if (audioBlob.type.includes('mp3')) {
+        filename = "recording.mp3";
+      }
+      
+      const formData = new FormData();
+      formData.append("audio", audioBlob, filename);
+      if (selectedTemplate) {
+        formData.append("templateId", selectedTemplate.toString());
+      }
+      formData.append("patientInfo", JSON.stringify(patientInfo || {}));
+      
+      console.log('FormData created for combined processing...');
+      const response = await apiRequest("POST", "/api/transcribe-and-generate", formData);
+      return response.json();
+    },
+    onSuccess: (data) => {
+      onTranscriptionComplete(data.transcription);
+      onReportGenerated(data.report);
+      toast({
+        title: "Processing Complete",
+        description: "Audio transcribed and report generated in one step.",
+      });
+    },
+    onError: (error) => {
+      // Fallback to separate processing
+      console.log('Combined processing failed, falling back to separate steps');
+      transcribeMutation.mutate(audioBlob);
+    },
+  });
+
   const transcribeMutation = useMutation({
     mutationFn: async (audioBlob: Blob) => {
       console.log('Preparing to transcribe, blob size:', audioBlob.size, 'type:', audioBlob.type);
       
-      // Determine file extension based on MIME type
       let filename = "recording.webm";
       if (audioBlob.type.includes('ogg')) {
         filename = "recording.ogg";
@@ -62,6 +101,11 @@ export default function RecordingInterface({
     },
     onSuccess: (data) => {
       onTranscriptionComplete(data.text);
+      // Auto-trigger report generation after transcription
+      setTimeout(() => {
+        onStepChange("generating");
+        generateReportMutation.mutate();
+      }, 500);
       toast({
         title: "Transcription Complete",
         description: "Audio has been successfully transcribed.",
@@ -123,7 +167,8 @@ export default function RecordingInterface({
       console.log('Recording stopped, audioBlob:', audioBlob, 'size:', audioBlob?.size);
       if (audioBlob && audioBlob.size > 0) {
         onStepChange("transcribing");
-        transcribeMutation.mutate(audioBlob);
+        // Use combined processing for faster results
+        combinedProcessMutation.mutate(audioBlob);
       } else {
         console.error('No valid audio blob received');
       }
@@ -131,7 +176,7 @@ export default function RecordingInterface({
 
     window.addEventListener('recordingStopped', handleRecordingStopped);
     return () => window.removeEventListener('recordingStopped', handleRecordingStopped);
-  }, [onStepChange, transcribeMutation]);
+  }, [onStepChange, combinedProcessMutation]);
 
   const handlePauseResume = () => {
     if (isPaused) {
