@@ -154,14 +154,19 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Combined transcription and report generation for speed
-  app.post("/api/transcribe-and-generate", async (req, res) => {
+  app.post("/api/transcribe-and-generate", upload.single("audio"), async (req, res) => {
     try {
       console.log('Combined transcribe and generate request received');
-      const { templateId, patientInfo } = req.body;
+      console.log('Body:', req.body);
+      console.log('File:', req.file);
       
       if (!req.file) {
+        console.log('No file found in combined request');
         return res.status(400).json({ message: "No audio file provided" });
       }
+      
+      const templateId = req.body.templateId ? parseInt(req.body.templateId) : undefined;
+      const patientInfo = req.body.patientInfo ? JSON.parse(req.body.patientInfo) : {};
 
       // Convert audio to WAV format if needed
       let audioPath = req.file.path;

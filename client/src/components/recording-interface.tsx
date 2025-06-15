@@ -76,7 +76,17 @@ export default function RecordingInterface({
     onError: (error) => {
       // Fallback to separate processing if combined fails
       console.log('Combined processing failed, falling back to separate steps');
-      onStepChange("transcribing");
+      const audioBlob = audioRef.current;
+      if (audioBlob) {
+        transcribeMutation.mutate(audioBlob);
+      } else {
+        onStepChange("recording");
+        toast({
+          title: "Processing Failed",
+          description: "Unable to process audio. Please try recording again.",
+          variant: "destructive",
+        });
+      }
     },
   });
 
@@ -168,8 +178,10 @@ export default function RecordingInterface({
       console.log('Recording stopped, audioBlob:', audioBlob, 'size:', audioBlob?.size);
       if (audioBlob && audioBlob.size > 0) {
         onStepChange("transcribing");
-        // Use combined processing for faster results
-        combinedProcessMutation.mutate(audioBlob);
+        // Store audioBlob for potential fallback
+        audioRef.current = audioBlob;
+        // Use regular transcription for now (combined processing has issues)
+        transcribeMutation.mutate(audioBlob);
       } else {
         console.error('No valid audio blob received');
       }
