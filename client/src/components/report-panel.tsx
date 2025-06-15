@@ -32,8 +32,7 @@ export default function ReportPanel({
       const response = await apiRequest("POST", "/api/ai-recheck", {
         reportContent: editedContent,
         templateId: selectedTemplate,
-        model: selectedModel,
-        originalTranscription: transcription
+        model: selectedModel
       });
       return response.json();
     },

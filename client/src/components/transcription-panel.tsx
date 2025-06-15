@@ -1,22 +1,60 @@
 import { useState } from "react";
+import { useMutation } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Textarea } from "@/components/ui/textarea";
-import { Edit, RotateCcw, Clock } from "lucide-react";
+import { Edit, RotateCcw, Clock, Wand2 } from "lucide-react";
+import { useToast } from "@/hooks/use-toast";
+import { apiRequest } from "@/lib/queryClient";
 
 interface TranscriptionPanelProps {
   transcription: string;
   currentStep: string;
   onTranscriptionChange: (text: string) => void;
+  selectedTemplate?: number;
+  selectedModel?: string;
+  onReportGenerated?: (report: any) => void;
 }
 
 export default function TranscriptionPanel({
   transcription,
   currentStep,
-  onTranscriptionChange
+  onTranscriptionChange,
+  selectedTemplate,
+  selectedModel = "gpt-4o",
+  onReportGenerated
 }: TranscriptionPanelProps) {
   const [isEditing, setIsEditing] = useState(false);
   const [editedText, setEditedText] = useState(transcription);
+  const { toast } = useToast();
+
+  // AI regenerate report mutation
+  const regenerateReportMutation = useMutation({
+    mutationFn: async (transcriptionText: string) => {
+      const response = await apiRequest("POST", "/api/generate-report", {
+        transcription: transcriptionText,
+        templateId: selectedTemplate,
+        model: selectedModel
+      });
+      return response.json();
+    },
+    onSuccess: (data) => {
+      if (onReportGenerated) {
+        onReportGenerated(data.report);
+      }
+      toast({
+        title: "Report Regenerated",
+        description: "New report generated from edited transcription.",
+      });
+    },
+    onError: (error) => {
+      toast({
+        title: "Generation Failed",
+        description: "Failed to regenerate report. Please try again.",
+        variant: "destructive",
+      });
+    },
+  });
 
   const handleEdit = () => {
     if (isEditing) {
@@ -25,6 +63,29 @@ export default function TranscriptionPanel({
       setEditedText(transcription);
     }
     setIsEditing(!isEditing);
+  };
+
+  const handleAiRegenerate = () => {
+    const textToUse = isEditing ? editedText : transcription;
+    if (!textToUse.trim()) {
+      toast({
+        title: "No Content",
+        description: "Please add transcription content first.",
+        variant: "destructive",
+      });
+      return;
+    }
+    
+    if (!selectedTemplate) {
+      toast({
+        title: "No Template Selected",
+        description: "Please select a template to regenerate report.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    regenerateReportMutation.mutate(textToUse);
   };
 
   const getStatus = () => {
@@ -90,6 +151,20 @@ export default function TranscriptionPanel({
             >
               <Edit className="mr-1 h-4 w-4" />
               {isEditing ? "Save" : "Edit"}
+            </Button>
+            <Button
+              onClick={handleAiRegenerate}
+              variant="outline"
+              size="sm"
+              disabled={!transcription || regenerateReportMutation.isPending}
+              className="bg-green-50 hover:bg-green-100"
+            >
+              {regenerateReportMutation.isPending ? (
+                <Wand2 className="mr-1 h-4 w-4 animate-spin" />
+              ) : (
+                <Wand2 className="mr-1 h-4 w-4" />
+              )}
+              AI
             </Button>
             <Button
               variant="outline"

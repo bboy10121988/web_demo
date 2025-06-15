@@ -325,12 +325,14 @@ Please review the report below and improve it while maintaining the same format 
       }
 
       const systemPrompt = promptTemplate;
-      const userContent = originalTranscription ? 
-        `Original Transcription: ${originalTranscription}
+      const userContent = `Please review and improve the following medical report. Focus on:
+- Medical accuracy and terminology
+- Grammar and clarity
+- Professional medical language
+- Proper structure and formatting
+- Consistency
 
-Current Report to Review:
-${reportContent}` : 
-        `Report to Review:
+Report to Review and Improve:
 ${reportContent}`;
 
       const response = await openai.chat.completions.create({

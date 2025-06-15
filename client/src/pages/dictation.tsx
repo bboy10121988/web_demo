@@ -143,6 +143,9 @@ export default function DictationPage() {
                 transcription={transcription}
                 currentStep={currentStep}
                 onTranscriptionChange={setTranscription}
+                selectedTemplate={selectedTemplate}
+                selectedModel={selectedModel}
+                onReportGenerated={handleReportGenerated}
               />
               <ReportPanel 
                 reportContent={reportContent}

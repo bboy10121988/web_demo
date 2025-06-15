@@ -115,3 +115,4 @@ Changelog:
 - June 15, 2025: Converted report display to pure plain text format - removed all HTML formatting tags and special styling, reports now display as clean text without any visual markup or structure
 - June 15, 2025: Migrated prompt template storage from memory to cloud PostgreSQL database for persistence across sessions
 - June 15, 2025: Enhanced report functionality - removed timestamps from exported/copied reports, added AI Recheck feature that uses selected prompt template to review and improve manually edited reports with automatic clipboard copying
+- June 15, 2025: Added AI regeneration button to transcription section - allows users to edit transcription content and regenerate reports using selected prompt template and AI model
