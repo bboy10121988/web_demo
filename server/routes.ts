@@ -6,6 +6,10 @@ import multer from "multer";
 import OpenAI from "openai";
 import fs from "fs";
 import path from "path";
+import { exec } from "child_process";
+import { promisify } from "util";
+
+const execAsync = promisify(exec);
 
 // Configure multer for audio file uploads
 const upload = multer({ 
@@ -103,16 +107,38 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ message: "No audio file provided" });
       }
 
+      // Convert audio to WAV format if needed
+      let audioPath = req.file.path;
+      let needsConversion = false;
+      
+      if (req.file.mimetype.includes('webm') || req.file.originalname.includes('.webm')) {
+        needsConversion = true;
+        const wavPath = audioPath + '.wav';
+        
+        try {
+          await execAsync(`ffmpeg -i "${audioPath}" -ar 16000 -ac 1 -c:a pcm_s16le "${wavPath}"`);
+          audioPath = wavPath;
+          console.log('Successfully converted webm to wav');
+        } catch (conversionError) {
+          console.error('Audio conversion failed:', conversionError);
+          // Try to use original file anyway
+          needsConversion = false;
+        }
+      }
+
       // Use OpenAI Whisper for transcription
-      const audioReadStream = fs.createReadStream(req.file.path);
+      const audioReadStream = fs.createReadStream(audioPath);
       
       const transcription = await openai.audio.transcriptions.create({
         file: audioReadStream,
         model: "whisper-1",
       });
 
-      // Clean up uploaded file
+      // Clean up uploaded files
       fs.unlinkSync(req.file.path);
+      if (needsConversion && fs.existsSync(audioPath)) {
+        fs.unlinkSync(audioPath);
+      }
 
       res.json({
         text: transcription.text,
