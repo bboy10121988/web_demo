@@ -15,12 +15,8 @@ const execAsync = promisify(exec);
 const upload = multer({ 
   dest: 'uploads/',
   fileFilter: (req, file, cb) => {
-    const allowedTypes = ['audio/wav', 'audio/mp3', 'audio/webm', 'audio/ogg', 'audio/mpeg', 'audio/x-wav'];
-    if (allowedTypes.includes(file.mimetype) || file.mimetype.startsWith('audio/')) {
-      cb(null, true);
-    } else {
-      cb(new Error('Invalid file type. Only audio files are allowed.'));
-    }
+    // Accept all files for now - we'll validate based on filename extension
+    cb(null, true);
   },
   limits: {
     fileSize: 25 * 1024 * 1024 // 25MB limit
@@ -124,6 +120,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
           // Use original file
           finalAudioPath = req.file.path;
         }
+      }
+      
+      // For webm files, always use the converted wav file for better compatibility
+      if (req.file.originalname.includes('.webm') && wavPath && fs.existsSync(wavPath)) {
+        finalAudioPath = wavPath;
       }
       
       // Use OpenAI Whisper for transcription with optimizations
