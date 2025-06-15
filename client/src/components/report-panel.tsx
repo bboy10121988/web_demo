@@ -1,11 +1,9 @@
 import { useState, useEffect } from "react";
-import { useMutation } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Textarea } from "@/components/ui/textarea";
-import { Edit, RotateCcw, Download, Copy, RefreshCw } from "lucide-react";
+import { Edit, Download, Copy } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
-import { apiRequest } from "@/lib/queryClient";
 
 interface ReportPanelProps {
   reportContent: any;
@@ -25,42 +23,6 @@ export default function ReportPanel({
   const [isEditing, setIsEditing] = useState(false);
   const [editedReport, setEditedReport] = useState(reportContent);
   const { toast } = useToast();
-
-  // AI recheck mutation
-  const aiRecheckMutation = useMutation({
-    mutationFn: async (editedContent: string) => {
-      const response = await apiRequest("POST", "/api/ai-recheck", {
-        reportContent: editedContent,
-        templateId: selectedTemplate,
-        model: selectedModel
-      });
-      return response.json();
-    },
-    onSuccess: (data) => {
-      setEditedReport(data.improvedReport);
-      setIsEditing(false);
-      
-      // Auto-copy the improved report
-      navigator.clipboard.writeText(data.improvedReport).then(() => {
-        toast({
-          title: "AI Recheck Complete",
-          description: "Report improved and copied to clipboard.",
-        });
-      }).catch(() => {
-        toast({
-          title: "AI Recheck Complete",
-          description: "Report improved. Please copy manually if needed.",
-        });
-      });
-    },
-    onError: (error) => {
-      toast({
-        title: "AI Recheck Failed",
-        description: "Unable to improve report. Please try again.",
-        variant: "destructive",
-      });
-    },
-  });
 
   // Auto-copy to clipboard when report is generated
   useEffect(() => {
@@ -86,20 +48,6 @@ export default function ReportPanel({
       setEditedReport(typeof reportContent === 'string' ? reportContent : JSON.stringify(reportContent, null, 2));
       setIsEditing(true);
     }
-  };
-
-  const handleAiRecheck = () => {
-    if (!selectedTemplate) {
-      toast({
-        title: "No Template Selected",
-        description: "Please select a template to use AI recheck.",
-        variant: "destructive",
-      });
-      return;
-    }
-    
-    const contentToRecheck = isEditing ? editedReport : (typeof reportContent === 'string' ? reportContent : JSON.stringify(reportContent, null, 2));
-    aiRecheckMutation.mutate(contentToRecheck);
   };
 
   const handleCopy = () => {
@@ -254,20 +202,6 @@ ${report.impression || "N/A"}`;
             >
               <Copy className="mr-1 h-4 w-4" />
               Copy
-            </Button>
-            <Button
-              onClick={handleAiRecheck}
-              variant="outline"
-              size="sm"
-              disabled={!reportContent || aiRecheckMutation.isPending}
-              className="bg-purple-50 hover:bg-purple-100"
-            >
-              {aiRecheckMutation.isPending ? (
-                <RefreshCw className="mr-1 h-4 w-4 animate-spin" />
-              ) : (
-                <RefreshCw className="mr-1 h-4 w-4" />
-              )}
-              AI Recheck
             </Button>
           </div>
           <Button
