@@ -102,11 +102,20 @@ export default function RecordingInterface({
 
   const handleStopRecording = () => {
     stopRecording();
-    if (audioBlob) {
-      onStepChange("transcribing");
-      transcribeMutation.mutate(audioBlob);
-    }
   };
+
+  useEffect(() => {
+    const handleRecordingStopped = (event: any) => {
+      const { audioBlob } = event.detail;
+      if (audioBlob && audioBlob.size > 0) {
+        onStepChange("transcribing");
+        transcribeMutation.mutate(audioBlob);
+      }
+    };
+
+    window.addEventListener('recordingStopped', handleRecordingStopped);
+    return () => window.removeEventListener('recordingStopped', handleRecordingStopped);
+  }, [onStepChange, transcribeMutation]);
 
   const handlePauseResume = () => {
     if (isPaused) {

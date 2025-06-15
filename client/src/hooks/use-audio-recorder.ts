@@ -65,6 +65,9 @@ export function useAudioRecorder(): UseAudioRecorderReturn {
         const audioBlob = new Blob(audioChunksRef.current, { type: 'audio/webm' });
         setAudioBlob(audioBlob);
         stream.getTracks().forEach(track => track.stop());
+        
+        // Trigger custom event when recording stops
+        window.dispatchEvent(new CustomEvent('recordingStopped', { detail: { audioBlob } }));
       };
 
       mediaRecorderRef.current = mediaRecorder;
