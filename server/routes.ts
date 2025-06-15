@@ -93,7 +93,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Transcription endpoint
   app.post("/api/transcribe", upload.single('audio'), async (req, res) => {
     try {
+      console.log('Transcribe request received');
+      console.log('Body:', req.body);
+      console.log('File:', req.file);
+      console.log('Files:', req.files);
+      
       if (!req.file) {
+        console.log('No file found in request');
         return res.status(400).json({ message: "No audio file provided" });
       }
 

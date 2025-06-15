@@ -41,9 +41,11 @@ export default function RecordingInterface({
 
   const transcribeMutation = useMutation({
     mutationFn: async (audioBlob: Blob) => {
+      console.log('Preparing to transcribe, blob size:', audioBlob.size, 'type:', audioBlob.type);
       const formData = new FormData();
-      formData.append("audio", audioBlob, "recording.wav");
+      formData.append("audio", audioBlob, "recording.webm");
       
+      console.log('FormData created, sending to server...');
       const response = await apiRequest("POST", "/api/transcribe", formData);
       return response.json();
     },
@@ -107,9 +109,12 @@ export default function RecordingInterface({
   useEffect(() => {
     const handleRecordingStopped = (event: any) => {
       const { audioBlob } = event.detail;
+      console.log('Recording stopped, audioBlob:', audioBlob, 'size:', audioBlob?.size);
       if (audioBlob && audioBlob.size > 0) {
         onStepChange("transcribing");
         transcribeMutation.mutate(audioBlob);
+      } else {
+        console.error('No valid audio blob received');
       }
     };
 
