@@ -136,35 +136,35 @@ export async function registerRoutes(app: Express): Promise<Server> {
         finalAudioPath = wavPath;
       }
       
-      // Create a proper FormData with correct filename
-      const FormData = require('form-data');
-      const form = new FormData();
-      const audioBuffer = fs.readFileSync(finalAudioPath);
-      const filename = finalAudioPath.includes('.wav') ? 'audio.wav' : 'audio.webm';
+      // Create a temporary file with proper extension for OpenAI API
+      const timestamp = Date.now();
+      const tempFileName = `temp_${timestamp}.wav`;
+      const tempFilePath = `uploads/${tempFileName}`;
       
-      form.append('file', audioBuffer, {
-        filename: filename,
-        contentType: filename.includes('.wav') ? 'audio/wav' : 'audio/webm'
-      });
-      form.append('model', 'whisper-1');
-      form.append('language', 'en');
-      form.append('prompt', 'Medical dictation, radiology report, clinical findings');
+      // Copy the audio file with proper extension
+      fs.copyFileSync(finalAudioPath, tempFilePath);
       
-      // Make direct API call to OpenAI
-      const response = await fetch('https://api.openai.com/v1/audio/transcriptions', {
-        method: 'POST',
-        headers: {
-          'Authorization': `Bearer ${process.env.OPENAI_API_KEY}`,
-          ...form.getHeaders()
-        },
-        body: form
-      });
-      
-      if (!response.ok) {
-        throw new Error(`OpenAI API error: ${response.status} ${response.statusText}`);
+      try {
+        const audioReadStream = fs.createReadStream(tempFilePath);
+        
+        const transcription = await openai.audio.transcriptions.create({
+          file: audioReadStream,
+          model: "whisper-1",
+          language: "en",
+          prompt: "Medical dictation, radiology report, clinical findings",
+        });
+        
+        // Clean up temp file
+        fs.unlinkSync(tempFilePath);
+        
+        console.log('Transcription successful:', transcription.text);
+      } catch (transcriptionError) {
+        // Clean up temp file on error
+        if (fs.existsSync(tempFilePath)) {
+          fs.unlinkSync(tempFilePath);
+        }
+        throw transcriptionError;
       }
-      
-      const transcription = await response.json();
 
       // Clean up uploaded files
       fs.unlinkSync(req.file.path);
