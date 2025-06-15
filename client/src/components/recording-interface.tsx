@@ -290,23 +290,7 @@ export default function RecordingInterface({
           </Button>
         </div>
 
-        {/* Recording Stats */}
-        <div className="grid grid-cols-3 gap-4 text-center">
-          <div className="bg-gray-50 rounded-lg p-3">
-            <p className="text-2xl font-bold text-gray-900">{formatDuration(duration)}</p>
-            <p className="text-sm text-gray-500">Duration</p>
-          </div>
-          <div className="bg-gray-50 rounded-lg p-3">
-            <p className="text-2xl font-bold text-gray-900">HD</p>
-            <p className="text-sm text-gray-500">Quality</p>
-          </div>
-          <div className="bg-gray-50 rounded-lg p-3">
-            <p className="text-2xl font-bold text-gray-900">
-              {audioBlob ? `${(audioBlob.size / 1024 / 1024).toFixed(1)}MB` : "0MB"}
-            </p>
-            <p className="text-sm text-gray-500">File Size</p>
-          </div>
-        </div>
+
       </CardContent>
     </Card>
   );

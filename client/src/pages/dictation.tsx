@@ -58,52 +58,17 @@ export default function DictationPage() {
           <div className="max-w-7xl mx-auto">
             <WorkflowSteps currentStep={currentStep} />
 
-            <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
+            <div className="max-w-4xl">
               {/* Recording Interface */}
-              <div className="lg:col-span-3">
-                <RecordingInterface 
-                  currentStep={currentStep}
-                  onStepChange={setCurrentStep}
-                  onTranscriptionComplete={handleTranscriptionComplete}
-                  patientInfo={{}}
-                  selectedTemplate={selectedTemplate}
-                  transcription={transcription}
-                  onReportGenerated={handleReportGenerated}
-                />
-              </div>
-
-              {/* Control Panel */}
-              <div className="space-y-6">
-                {/* Report Template */}
-                <Card>
-                  <CardContent className="p-6">
-                    <div className="flex items-center justify-between mb-4">
-                      <h3 className="text-lg font-bold text-gray-900">Report Template</h3>
-                      <Button 
-                        size="sm" 
-                        className="bg-medical-blue hover:bg-medical-blue-dark"
-                        onClick={() => document.getElementById('prompt-management')?.scrollIntoView({ behavior: 'smooth' })}
-                      >
-                        Manage Templates
-                      </Button>
-                    </div>
-                    <div className="space-y-3">
-                      {templates.map((template) => (
-                        <label key={template.id} className="flex items-center space-x-3 p-3 border border-gray-200 rounded-lg hover:bg-gray-50 cursor-pointer">
-                          <input
-                            type="radio"
-                            name="template"
-                            className="text-medical-blue focus:ring-medical-blue"
-                            checked={selectedTemplate === template.id}
-                            onChange={() => setSelectedTemplate(template.id)}
-                          />
-                          <span className="font-medium">{template.name}</span>
-                        </label>
-                      ))}
-                    </div>
-                  </CardContent>
-                </Card>
-              </div>
+              <RecordingInterface 
+                currentStep={currentStep}
+                onStepChange={setCurrentStep}
+                onTranscriptionComplete={handleTranscriptionComplete}
+                patientInfo={{}}
+                selectedTemplate={selectedTemplate}
+                transcription={transcription}
+                onReportGenerated={handleReportGenerated}
+              />
             </div>
 
             {/* Transcription & Report Generation */}
