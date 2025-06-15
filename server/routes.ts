@@ -15,8 +15,8 @@ const execAsync = promisify(exec);
 const upload = multer({ 
   dest: 'uploads/',
   fileFilter: (req, file, cb) => {
-    const allowedTypes = ['audio/wav', 'audio/mp3', 'audio/webm', 'audio/ogg'];
-    if (allowedTypes.includes(file.mimetype)) {
+    const allowedTypes = ['audio/wav', 'audio/mp3', 'audio/webm', 'audio/ogg', 'audio/mpeg', 'audio/x-wav'];
+    if (allowedTypes.includes(file.mimetype) || file.mimetype.startsWith('audio/')) {
       cb(null, true);
     } else {
       cb(new Error('Invalid file type. Only audio files are allowed.'));
@@ -108,27 +108,23 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
 
       // Convert audio to WAV format if needed
-      let audioPath = req.file.path;
-      let needsConversion = false;
+      let finalAudioPath = req.file.path;
+      let wavPath = null;
       
       if (req.file.mimetype.includes('webm') || req.file.originalname.includes('.webm')) {
-        needsConversion = true;
-        const wavPath = audioPath + '.wav';
+        wavPath = req.file.path + '.wav';
         
         try {
           // Optimized ffmpeg for faster conversion
-          await execAsync(`ffmpeg -i "${audioPath}" -ar 16000 -ac 1 -c:a pcm_s16le -f wav "${wavPath}" -y`);
-          audioPath = wavPath;
+          await execAsync(`ffmpeg -i "${req.file.path}" -ar 16000 -ac 1 -c:a pcm_s16le -f wav "${wavPath}" -y`);
+          finalAudioPath = wavPath;
           console.log('Successfully converted webm to wav');
         } catch (conversionError) {
           console.error('Audio conversion failed:', conversionError);
-          // Try to use original file anyway
-          needsConversion = false;
+          // Use original file
+          finalAudioPath = req.file.path;
         }
       }
-
-      // Use the converted WAV file if available
-      const finalAudioPath = needsConversion ? audioPath + '.wav' : audioPath;
       
       // Use OpenAI Whisper for transcription with optimizations
       const audioReadStream = fs.createReadStream(finalAudioPath);
@@ -142,8 +138,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       // Clean up uploaded files
       fs.unlinkSync(req.file.path);
-      if (needsConversion && fs.existsSync(finalAudioPath)) {
-        fs.unlinkSync(finalAudioPath);
+      if (wavPath && fs.existsSync(wavPath)) {
+        fs.unlinkSync(wavPath);
       }
 
       res.json({
