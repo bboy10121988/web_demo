@@ -21,7 +21,9 @@ export const promptTemplates = pgTable("prompt_templates", {
   id: serial("id").primaryKey(),
   name: text("name").notNull(),
   content: text("content").notNull(),
-  createdAt: timestamp("created_at").defaultNow()
+  isActive: boolean("is_active").default(true),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow()
 });
 
 export const insertDictationSchema = createInsertSchema(dictations).omit({
