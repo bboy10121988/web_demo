@@ -246,7 +246,7 @@ export default function RecordingInterface({
     <Card className="hover:shadow-md transition-shadow">
       <CardContent className="p-6">
         <div className="flex items-center justify-between mb-6">
-          <h3 className="text-xl font-bold text-gray-900">Audio Recording</h3>
+          <h3 className="text-xl font-extrabold text-slate-800 tracking-tight">Audio Recording</h3>
           <div className="flex items-center space-x-2">
             <span className={`text-sm font-medium ${status.color}`}>{status.text}</span>
           </div>

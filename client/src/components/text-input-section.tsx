@@ -103,7 +103,7 @@ export default function TextInputSection({
     <Card className="hover:shadow-md transition-shadow">
       <CardContent className="p-6">
         <div className="flex items-center justify-between mb-6">
-          <h3 className="text-xl font-bold text-gray-900">Text Input</h3>
+          <h3 className="text-xl font-extrabold text-slate-800 tracking-tight">Text Input</h3>
           <div className="flex items-center space-x-2">
             <Keyboard className="h-4 w-4 text-blue-600" />
           </div>

@@ -145,7 +145,7 @@ export default function DictationPage() {
                 <Card className="hover:shadow-md transition-shadow">
                   <CardContent className="p-6">
                     <div className="mb-4 flex items-center justify-between">
-                      <h3 className="text-lg font-bold text-gray-900">Report Template</h3>
+                      <h3 className="text-xl font-extrabold text-slate-800 tracking-tight">Report Template</h3>
                       <Dialog open={isWizardOpen} onOpenChange={setIsWizardOpen}>
                         <DialogTrigger asChild>
                           <Button className="bg-purple-600 hover:bg-purple-700 text-white font-semibold shadow-lg ml-2" size="sm">
@@ -184,7 +184,7 @@ export default function DictationPage() {
                 <Card className="hover:shadow-md transition-shadow">
                   <CardContent className="p-6">
                     <div className="mb-4">
-                      <h3 className="text-lg font-bold text-gray-900">AI Model</h3>
+                      <h3 className="text-xl font-extrabold text-slate-800 tracking-tight">AI Model</h3>
                       <p className="text-sm text-gray-600 mt-1">選擇用於生成報告的OpenAI模型</p>
                     </div>
                     <Select 

@@ -137,7 +137,7 @@ export default function AIFeedbackSection({
       <CardContent className="p-4">
         <div className="flex items-center mb-3">
           <MessageSquare className="mr-2 h-4 w-4 text-purple-600" />
-          <h3 className="text-base font-medium text-gray-900">AI Feedback</h3>
+          <h3 className="text-xl font-extrabold text-slate-800 tracking-tight">AI Feedback</h3>
         </div>
         
         <div className="space-y-3">
