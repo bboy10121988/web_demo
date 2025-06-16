@@ -22,7 +22,7 @@ import type { PromptTemplate, InsertPromptTemplate } from "@shared/schema";
 
 export default function DictationPage() {
   const [currentStep, setCurrentStep] = useState<"recording" | "transcribing" | "generating" | "completed">("recording");
-  const [selectedTemplate, setSelectedTemplate] = useState<string | undefined>("AI Selection");
+  const [selectedTemplate, setSelectedTemplate] = useState<string | undefined>("ai-selection");
   const [selectedModel, setSelectedModel] = useState<string>("gpt-4o");
   const [transcription, setTranscription] = useState("");
   const [reportContent, setReportContent] = useState<any>(null);
@@ -56,6 +56,10 @@ export default function DictationPage() {
     refetchOnWindowFocus: true,
     refetchInterval: 2000 // Auto-refresh every 2 seconds to sync with template changes
   });
+
+  // Debug log to check the current state
+  console.log("Selected template:", selectedTemplate);
+  console.log("Templates loaded:", templates?.length || 0);
 
   const createMutation = useMutation({
     mutationFn: async (data: InsertPromptTemplate) => {
