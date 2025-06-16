@@ -119,7 +119,7 @@ ${report.impression || "N/A"}`;
     <Card className="hover:shadow-md transition-shadow">
       <CardContent className="p-6">
         <div className="flex items-center justify-between mb-4">
-          <h3 className="text-xl font-extrabold text-slate-800 tracking-tight">AI生成報告 將自動複製</h3>
+          <h3 className="text-xl font-extrabold text-slate-800 tracking-tight">步驟4 AI生成報告於此區 已複製於剪貼簿 若有錯誤可編輯</h3>
           <div className="flex items-center space-x-2">
             <div className={`w-2 h-2 rounded-full ${
               status.color === 'text-blue-600' ? 'bg-blue-500' : 
