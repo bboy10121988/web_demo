@@ -758,9 +758,9 @@ Make the prompt professional, medically accurate, and suitable for AI-assisted r
     }
   });
 
-  app.post("/api/prompt-templates", isAuthenticated, async (req: any, res) => {
+  app.post("/api/prompt-templates", async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user?.claims?.sub || 'system';
       const data = insertPromptTemplateSchema.parse(req.body);
       const template = await storage.createPromptTemplate(data, userId);
       res.json(template);
@@ -769,11 +769,12 @@ Make the prompt professional, medically accurate, and suitable for AI-assisted r
     }
   });
 
-  app.patch("/api/prompt-templates/:id", async (req, res) => {
+  app.patch("/api/prompt-templates/:id", async (req: any, res) => {
     try {
       const id = parseInt(req.params.id);
       const updates = req.body;
-      const template = await storage.updatePromptTemplate(id, updates);
+      const userId = req.user?.claims?.sub || 'system';
+      const template = await storage.updatePromptTemplate(id, updates, userId);
       if (!template) {
         return res.status(404).json({ message: "Template not found" });
       }
@@ -783,10 +784,11 @@ Make the prompt professional, medically accurate, and suitable for AI-assisted r
     }
   });
 
-  app.delete("/api/prompt-templates/:id", async (req, res) => {
+  app.delete("/api/prompt-templates/:id", async (req: any, res) => {
     try {
       const id = parseInt(req.params.id);
-      const deleted = await storage.deletePromptTemplate(id);
+      const userId = req.user?.claims?.sub || 'system';
+      const deleted = await storage.deletePromptTemplate(id, userId);
       if (!deleted) {
         return res.status(404).json({ message: "Template not found" });
       }

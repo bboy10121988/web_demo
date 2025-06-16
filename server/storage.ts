@@ -28,9 +28,9 @@ export interface IStorage {
   // Prompt template methods
   getPromptTemplate(id: number, userId?: string): Promise<PromptTemplate | undefined>;
   createPromptTemplate(template: InsertPromptTemplate, userId: string): Promise<PromptTemplate>;
-  updatePromptTemplate(id: number, updates: Partial<PromptTemplate>, userId: string): Promise<PromptTemplate | undefined>;
+  updatePromptTemplate(id: number, updates: Partial<PromptTemplate>, userId?: string): Promise<PromptTemplate | undefined>;
   getPromptTemplates(userId: string): Promise<PromptTemplate[]>;
-  deletePromptTemplate(id: number, userId: string): Promise<boolean>;
+  deletePromptTemplate(id: number, userId?: string): Promise<boolean>;
   getActivePromptTemplates(userId: string): Promise<PromptTemplate[]>;
 }
 
@@ -157,14 +157,18 @@ export class DatabaseStorage implements IStorage {
     return template;
   }
 
-  async updatePromptTemplate(id: number, updates: Partial<PromptTemplate>, userId: string): Promise<PromptTemplate | undefined> {
+  async updatePromptTemplate(id: number, updates: Partial<PromptTemplate>, userId?: string): Promise<PromptTemplate | undefined> {
+    const conditions = userId 
+      ? and(eq(promptTemplates.id, id), eq(promptTemplates.userId, userId))
+      : eq(promptTemplates.id, id);
+    
     const [template] = await db
       .update(promptTemplates)
       .set({
         ...updates,
         updatedAt: new Date()
       })
-      .where(and(eq(promptTemplates.id, id), eq(promptTemplates.userId, userId)))
+      .where(conditions)
       .returning();
     return template;
   }
@@ -175,9 +179,13 @@ export class DatabaseStorage implements IStorage {
       .orderBy(promptTemplates.createdAt);
   }
 
-  async deletePromptTemplate(id: number, userId: string): Promise<boolean> {
+  async deletePromptTemplate(id: number, userId?: string): Promise<boolean> {
+    const conditions = userId 
+      ? and(eq(promptTemplates.id, id), eq(promptTemplates.userId, userId))
+      : eq(promptTemplates.id, id);
+    
     const result = await db.delete(promptTemplates)
-      .where(and(eq(promptTemplates.id, id), eq(promptTemplates.userId, userId)));
+      .where(conditions);
     return result.rowCount! > 0;
   }
 
