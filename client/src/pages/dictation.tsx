@@ -35,14 +35,18 @@ export default function DictationPage() {
 
   useEffect(() => {
     onUpdate((data) => {
+      console.log('Desktop received sync data:', data);
       if (data.transcription) {
         setTranscription(data.transcription);
+        console.log('Updated transcription:', data.transcription);
       }
       if (data.report) {
         setReportContent(data.report);
+        console.log('Updated report:', data.report);
       }
       if (data.step) {
         setCurrentStep(data.step as "recording" | "transcribing" | "generating" | "completed");
+        console.log('Updated step:', data.step);
       }
     });
   }, [onUpdate]);

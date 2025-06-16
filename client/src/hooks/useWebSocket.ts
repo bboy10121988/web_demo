@@ -25,12 +25,13 @@ export function useWebSocket(sessionId: string): UseSyncReturn {
 
     eventSource.onopen = () => {
       setIsConnected(true);
-      console.log('SSE connected');
+      console.log(`SSE connected to session: ${sessionId}`);
     };
 
     eventSource.onmessage = (event) => {
       try {
         const data = JSON.parse(event.data);
+        console.log('Received SSE data:', data);
         if (updateHandlerRef.current) {
           updateHandlerRef.current(data);
         }
@@ -39,9 +40,9 @@ export function useWebSocket(sessionId: string): UseSyncReturn {
       }
     };
 
-    eventSource.onerror = () => {
+    eventSource.onerror = (error) => {
       setIsConnected(false);
-      console.log('SSE disconnected');
+      console.log('SSE disconnected/error:', error);
     };
 
     return () => {

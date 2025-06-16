@@ -53,15 +53,9 @@ export default function MobileDictationPage() {
       const convertedBlob = await AudioUtils.convertBlobToWav(audioBlob);
       formData.append('audio', convertedBlob, 'recording.wav');
       
-      if (selectedTemplate && selectedTemplate !== "ai-selection") {
-        formData.append('templateId', selectedTemplate);
-      } else if (selectedTemplate === "ai-selection") {
-        formData.append('templateId', 'ai-selection');
-      }
-      
-      if (selectedModel) {
-        formData.append('model', selectedModel);
-      }
+      // Use default template for mobile recordings
+      formData.append('templateId', 'ai-selection');
+      formData.append('model', 'gpt-4o');
 
       const response = await fetch('/api/transcribe-and-generate', {
         method: 'POST',
@@ -79,18 +73,23 @@ export default function MobileDictationPage() {
       setReportContent(data.report);
       setCurrentStep("completed");
       
-      // Sync with desktop
+      // Sync with desktop immediately
       if (sessionId) {
-        await sendSync({
-          transcription: data.transcription,
-          report: data.report,
-          step: "completed"
-        });
+        try {
+          await sendSync({
+            transcription: data.transcription,
+            report: data.report,
+            step: "completed"
+          });
+          console.log('Successfully synced to desktop:', { transcription: data.transcription, report: data.report });
+        } catch (error) {
+          console.error('Sync error:', error);
+        }
       }
       
       toast({
-        title: "Success",
-        description: "Audio transcribed and report generated successfully.",
+        title: "Recording Sent to Desktop",
+        description: "Audio processed and sent to desktop successfully.",
       });
     },
     onError: (error) => {
@@ -234,25 +233,7 @@ export default function MobileDictationPage() {
           </Badge>
         </div>
 
-        {/* Template Selection */}
-        <Card>
-          <CardContent className="p-4">
-            <h3 className="text-lg font-semibold mb-3">Report Template</h3>
-            <Select value={selectedTemplate} onValueChange={setSelectedTemplate}>
-              <SelectTrigger>
-                <SelectValue placeholder="Select template" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="ai-selection">🤖 AI Selection</SelectItem>
-                {templates.map((template) => (
-                  <SelectItem key={template.id} value={template.id.toString()}>
-                    {template.name}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </CardContent>
-        </Card>
+
 
         {/* Recording Controls */}
         <Card>
@@ -340,51 +321,7 @@ export default function MobileDictationPage() {
           </CardContent>
         </Card>
 
-        {/* Transcription */}
-        {transcription && (
-          <Card>
-            <CardContent className="p-4">
-              <div className="flex justify-between items-center mb-3">
-                <h3 className="text-lg font-semibold">Transcription</h3>
-                <Button
-                  onClick={() => copyToClipboard(transcription)}
-                  size="sm"
-                  variant="outline"
-                >
-                  Copy
-                </Button>
-              </div>
-              <Textarea
-                value={transcription}
-                readOnly
-                className="min-h-[100px] text-sm"
-              />
-            </CardContent>
-          </Card>
-        )}
 
-        {/* Generated Report */}
-        {reportContent && (
-          <Card>
-            <CardContent className="p-4">
-              <div className="flex justify-between items-center mb-3">
-                <h3 className="text-lg font-semibold">Generated Report</h3>
-                <Button
-                  onClick={() => copyToClipboard(reportContent)}
-                  size="sm"
-                  variant="outline"
-                >
-                  Copy
-                </Button>
-              </div>
-              <Textarea
-                value={reportContent}
-                readOnly
-                className="min-h-[200px] text-sm"
-              />
-            </CardContent>
-          </Card>
-        )}
       </div>
     </div>
   );
