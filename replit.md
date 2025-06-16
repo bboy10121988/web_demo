@@ -162,4 +162,5 @@ Changelog:
 - June 16, 2025: Updated prompt management section title - changed from "模板建立小幫手" to "模板列表管理區" to better reflect the comprehensive template management functionality including viewing, editing, and organizing templates
 - June 16, 2025: Updated manual prompt creation button text - changed from "New Prompt" to "手動新增模板" for complete Chinese interface localization and clearer functionality description
 - June 16, 2025: Implemented multi-user authentication system using Replit Auth - added user database tables, session management, Google login support, and user-isolated template/dictation storage to ensure each user has their own private workspace and mobile connections
+- June 16, 2025: Added automatic template distribution system - new users receive copy of original creator's templates upon first login, ensuring all users start with quality medical report templates
 - June 16, 2025: Updated AI feedback section title with step numbering and detailed usage examples - changed from "AI優化建議" to "步驟5 請AI修正報告(更詳細、更簡明、去除第2點...) 或修改目前模板以符合需求" to provide clear step guidance and practical examples of AI assistance capabilities

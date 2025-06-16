@@ -61,7 +61,42 @@ export class DatabaseStorage implements IStorage {
         },
       })
       .returning();
+    
+    // Check if this is a new user (first time login)
+    const existingTemplates = await db.select().from(promptTemplates)
+      .where(eq(promptTemplates.userId, userData.id))
+      .limit(1);
+    
+    if (existingTemplates.length === 0) {
+      // New user - copy system templates to their account
+      await this.copySystemTemplatesToUser(userData.id);
+    }
+    
     return user;
+  }
+
+  private async copySystemTemplatesToUser(userId: string): Promise<void> {
+    try {
+      // Get all active system templates
+      const systemTemplates = await db.select().from(promptTemplates)
+        .where(eq(promptTemplates.userId, 'system'));
+      
+      // Copy each template to the new user
+      for (const template of systemTemplates) {
+        await db.insert(promptTemplates).values({
+          name: template.name,
+          content: template.content,
+          userId: userId,
+          isActive: template.isActive,
+          createdAt: new Date(),
+          updatedAt: new Date()
+        });
+      }
+      
+      console.log(`Copied ${systemTemplates.length} system templates to user ${userId}`);
+    } catch (error) {
+      console.error('Error copying system templates to new user:', error);
+    }
   }
 
   async getDictation(id: number, userId?: string): Promise<Dictation | undefined> {
@@ -149,6 +184,46 @@ export class DatabaseStorage implements IStorage {
   async getActivePromptTemplates(userId: string): Promise<PromptTemplate[]> {
     return await db.select().from(promptTemplates)
       .where(and(eq(promptTemplates.isActive, true), eq(promptTemplates.userId, userId)));
+  }
+
+  // Admin function to copy system templates to all existing users
+  async copySystemTemplatesToAllUsers(): Promise<void> {
+    try {
+      // Get all users
+      const allUsers = await db.select().from(users);
+      
+      // Get system templates
+      const systemTemplates = await db.select().from(promptTemplates)
+        .where(eq(promptTemplates.userId, 'system'));
+      
+      let copiedCount = 0;
+      
+      for (const user of allUsers) {
+        // Check if user already has templates
+        const existingTemplates = await db.select().from(promptTemplates)
+          .where(eq(promptTemplates.userId, user.id))
+          .limit(1);
+        
+        if (existingTemplates.length === 0) {
+          // Copy templates to this user
+          for (const template of systemTemplates) {
+            await db.insert(promptTemplates).values({
+              name: template.name,
+              content: template.content,
+              userId: user.id,
+              isActive: template.isActive,
+              createdAt: new Date(),
+              updatedAt: new Date()
+            });
+          }
+          copiedCount++;
+        }
+      }
+      
+      console.log(`Copied system templates to ${copiedCount} existing users`);
+    } catch (error) {
+      console.error('Error copying system templates to all users:', error);
+    }
   }
 }
 

@@ -786,6 +786,17 @@ Make the prompt professional, medically accurate, and suitable for AI-assisted r
     }
   });
 
+  // Admin endpoint to distribute system templates to all users
+  app.post("/api/admin/distribute-templates", async (req, res) => {
+    try {
+      await storage.copySystemTemplatesToAllUsers();
+      res.json({ message: "System templates distributed to all users successfully" });
+    } catch (error) {
+      console.error("Error distributing templates:", error);
+      res.status(500).json({ message: "Failed to distribute templates" });
+    }
+  });
+
   const httpServer = createServer(app);
   
   // Store session data for synchronization
