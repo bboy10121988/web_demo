@@ -335,15 +335,15 @@ function PromptWizard({ onComplete, onClose }: PromptWizardProps) {
       case 4:
         return (
           <div className="space-y-4">
-            <Label>Findings 詳細程度 (Detail Level)</Label>
+            <Label>Findings Detail Level</Label>
             <Select value={wizardData.findingsDetail} onValueChange={(value) => updateWizardData("findingsDetail", value)}>
               <SelectTrigger>
                 <SelectValue placeholder="Select findings detail level" />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="簡略">簡略 - 只針對重要異常或臨床相關 findings</SelectItem>
-                <SelectItem value="中等">中等 - 包含部分正常構造與異常</SelectItem>
-                <SelectItem value="詳盡">詳盡 - 依序描述所有可見解剖構造</SelectItem>
+                <SelectItem value="Brief">Brief - Focus only on significant abnormalities or clinically relevant findings</SelectItem>
+                <SelectItem value="Moderate">Moderate - Include some normal structures and abnormalities</SelectItem>
+                <SelectItem value="Comprehensive">Comprehensive - Systematically describe all visible anatomical structures</SelectItem>
               </SelectContent>
             </Select>
           </div>
@@ -352,15 +352,15 @@ function PromptWizard({ onComplete, onClose }: PromptWizardProps) {
       case 5:
         return (
           <div className="space-y-4">
-            <Label>Impression 風格 (Impression Style)</Label>
+            <Label>Impression Style</Label>
             <Select value={wizardData.impressionStyle} onValueChange={(value) => updateWizardData("impressionStyle", value)}>
               <SelectTrigger>
                 <SelectValue placeholder="Select impression style" />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="診斷">僅列出診斷</SelectItem>
-                <SelectItem value="診斷+根據">包含診斷與其根據（如描述與診斷之對應關係）</SelectItem>
-                <SelectItem value="包含建議">包含建議（例如追蹤、其他檢查建議）</SelectItem>
+                <SelectItem value="Diagnosis Only">Diagnosis Only - List diagnoses without supporting rationale</SelectItem>
+                <SelectItem value="Diagnosis with Rationale">Diagnosis with Rationale - Include diagnosis and supporting evidence</SelectItem>
+                <SelectItem value="Include Recommendations">Include Recommendations - Add follow-up or additional imaging suggestions</SelectItem>
               </SelectContent>
             </Select>
           </div>
@@ -369,20 +369,20 @@ function PromptWizard({ onComplete, onClose }: PromptWizardProps) {
       case 6:
         return (
           <div className="space-y-4">
-            <Label>結構格式 (Structure Format)</Label>
+            <Label>Structure Format</Label>
             <Select value={wizardData.structureFormat} onValueChange={(value) => updateWizardData("structureFormat", value)}>
               <SelectTrigger>
                 <SelectValue placeholder="Select structure format" />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="prose">主述式段落 (Prose)</SelectItem>
-                <SelectItem value="列表">條列式 findings 與 impression</SelectItem>
-                <SelectItem value="ACR">模板格式 - ACR template</SelectItem>
-                <SelectItem value="institutional">模板格式 - Institutional</SelectItem>
-                <SelectItem value="自訂">模板格式 - 自訂</SelectItem>
+                <SelectItem value="prose">Prose - Narrative paragraph format</SelectItem>
+                <SelectItem value="bulleted">Bulleted List - Structured findings and impression</SelectItem>
+                <SelectItem value="ACR">Template Format - ACR standard template</SelectItem>
+                <SelectItem value="institutional">Template Format - Institutional template</SelectItem>
+                <SelectItem value="custom">Template Format - Custom template</SelectItem>
               </SelectContent>
             </Select>
-            {wizardData.structureFormat === "自訂" && (
+            {wizardData.structureFormat === "custom" && (
               <div className="mt-4">
                 <Label>Custom Template Type</Label>
                 <Input
@@ -407,7 +407,7 @@ function PromptWizard({ onComplete, onClose }: PromptWizardProps) {
       case 3: return wizardData.clinicalHistory !== "";
       case 4: return wizardData.findingsDetail !== "";
       case 5: return wizardData.impressionStyle !== "";
-      case 6: return wizardData.structureFormat !== "" && (wizardData.structureFormat !== "自訂" || wizardData.templateType !== "");
+      case 6: return wizardData.structureFormat !== "" && (wizardData.structureFormat !== "custom" || wizardData.templateType !== "");
       default: return false;
     }
   };
