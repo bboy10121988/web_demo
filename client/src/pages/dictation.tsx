@@ -74,10 +74,9 @@ export default function DictationPage() {
           <div className="max-w-7xl mx-auto">
             <WorkflowSteps currentStep={currentStep} />
 
-            {/* Top Row: Control Panel, Audio Recording, Text Input */}
-            <div className="grid grid-cols-1 lg:grid-cols-4 gap-6 mb-8">
-              {/* Left Column: Control Panel */}
-              <div className="space-y-6">
+            {/* Control Panel Row */}
+            <div className="mb-6">
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
                 {/* Report Template */}
                 <Card>
                   <CardContent className="p-6">
@@ -127,31 +126,30 @@ export default function DictationPage() {
                   </CardContent>
                 </Card>
               </div>
+            </div>
 
-              {/* Middle Column: Audio Recording */}
-              <div className="lg:col-span-1">
-                <RecordingInterface 
-                  currentStep={currentStep}
-                  onStepChange={setCurrentStep}
-                  onTranscriptionComplete={handleTranscriptionComplete}
-                  patientInfo={{}}
-                  selectedTemplate={selectedTemplate}
-                  selectedModel={selectedModel}
-                  transcription={transcription}
-                  onReportGenerated={handleReportGenerated}
-                  onClearContent={handleClearContent}
-                />
-              </div>
+            {/* Input Methods Row */}
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+              {/* Audio Recording */}
+              <RecordingInterface 
+                currentStep={currentStep}
+                onStepChange={setCurrentStep}
+                onTranscriptionComplete={handleTranscriptionComplete}
+                patientInfo={{}}
+                selectedTemplate={selectedTemplate}
+                selectedModel={selectedModel}
+                transcription={transcription}
+                onReportGenerated={handleReportGenerated}
+                onClearContent={handleClearContent}
+              />
 
-              {/* Right Column: Text Input */}
-              <div className="lg:col-span-1">
-                <TextInputSection 
-                  selectedTemplate={selectedTemplate}
-                  selectedModel={selectedModel}
-                  onReportGenerated={handleReportGenerated}
-                  onClearContent={handleClearContent}
-                />
-              </div>
+              {/* Text Input */}
+              <TextInputSection 
+                selectedTemplate={selectedTemplate}
+                selectedModel={selectedModel}
+                onReportGenerated={handleReportGenerated}
+                onClearContent={handleClearContent}
+              />
             </div>
 
             {/* Transcription, Report & AI Feedback - Vertical Layout */}

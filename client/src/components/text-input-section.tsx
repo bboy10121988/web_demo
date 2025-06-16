@@ -100,23 +100,31 @@ export default function TextInputSection({
           <Textarea
             value={keyboardInput}
             onChange={(e) => handleKeyboardInputChange(e.target.value)}
-            className="resize-none h-32"
+            className="resize-none min-h-[200px] overflow-y-auto"
+            style={{
+              height: Math.max(200, Math.min(600, keyboardInput.split('\n').length * 24 + 50)) + 'px'
+            }}
             placeholder="Type your medical notes directly here..."
           />
           
-          <Button
-            onClick={handleKeyboardSubmit}
-            disabled={generateReportMutation.isPending || !keyboardInput.trim()}
-            className="w-full bg-blue-600 hover:bg-blue-700"
-            size="sm"
-          >
-            {generateReportMutation.isPending ? (
-              <Send className="mr-2 h-4 w-4 animate-pulse" />
-            ) : (
-              <Send className="mr-2 h-4 w-4" />
-            )}
-            Generate Report
-          </Button>
+          <div className="flex items-center justify-between">
+            <div className="text-sm text-gray-500">
+              {keyboardInput.length} characters
+            </div>
+            <Button
+              onClick={handleKeyboardSubmit}
+              disabled={generateReportMutation.isPending || !keyboardInput.trim()}
+              className="bg-blue-600 hover:bg-blue-700"
+              size="sm"
+            >
+              {generateReportMutation.isPending ? (
+                <Send className="mr-2 h-4 w-4 animate-pulse" />
+              ) : (
+                <Send className="mr-2 h-4 w-4" />
+              )}
+              Generate Report
+            </Button>
+          </div>
         </div>
       </CardContent>
     </Card>
