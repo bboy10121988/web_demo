@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import QRCode from "qrcode";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogDescription } from "@/components/ui/dialog";
@@ -9,35 +9,34 @@ interface QRCodeGeneratorProps {
   size?: number;
 }
 
-export default function QRCodeGenerator({ url, size = 150 }: QRCodeGeneratorProps) {
-  const canvasRef = useRef<HTMLCanvasElement>(null);
+export default function QRCodeGenerator({ url, size = 200 }: QRCodeGeneratorProps) {
   const [isOpen, setIsOpen] = useState(false);
-  const [qrGenerated, setQrGenerated] = useState(false);
+  const [qrDataUrl, setQrDataUrl] = useState<string>("");
 
   useEffect(() => {
-    if (canvasRef.current && isOpen && !qrGenerated) {
+    if (isOpen && !qrDataUrl) {
       console.log("Generating QR code for URL:", url);
-      QRCode.toCanvas(canvasRef.current, url, {
+      QRCode.toDataURL(url, {
         width: size,
         margin: 2,
         color: {
           dark: '#000000',
           light: '#FFFFFF'
         },
-        errorCorrectionLevel: 'M'
-      }).then(() => {
+        errorCorrectionLevel: 'H'
+      }).then((dataUrl) => {
         console.log("QR code generated successfully");
-        setQrGenerated(true);
+        setQrDataUrl(dataUrl);
       }).catch((error) => {
         console.error("QR code generation error:", error);
       });
     }
-  }, [url, size, isOpen, qrGenerated]);
+  }, [url, size, isOpen, qrDataUrl]);
 
   const handleOpenChange = (open: boolean) => {
     setIsOpen(open);
     if (!open) {
-      setQrGenerated(false);
+      setQrDataUrl("");
     }
   };
 
@@ -60,13 +59,26 @@ export default function QRCodeGenerator({ url, size = 150 }: QRCodeGeneratorProp
           </DialogDescription>
         </DialogHeader>
         <div className="flex flex-col items-center space-y-4 p-4">
-          <div className="bg-white p-4 rounded-lg border">
-            <canvas 
-              ref={canvasRef} 
-              width={size} 
-              height={size}
-              className="block"
-            />
+          <div className="bg-white p-4 rounded-lg border shadow-lg">
+            {qrDataUrl ? (
+              <img 
+                src={qrDataUrl} 
+                alt="QR Code for Mobile Access"
+                width={size} 
+                height={size}
+                className="block"
+              />
+            ) : (
+              <div 
+                className="flex items-center justify-center bg-gray-100 border-2 border-dashed border-gray-300"
+                style={{ width: size, height: size }}
+              >
+                <div className="text-center">
+                  <QrCode className="h-8 w-8 mx-auto mb-2 text-gray-400" />
+                  <p className="text-xs text-gray-500">Generating QR Code...</p>
+                </div>
+              </div>
+            )}
           </div>
           <div className="text-center text-sm text-gray-600 max-w-xs">
             <p className="font-medium mb-1">Use your phone to record audio</p>
