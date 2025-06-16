@@ -120,3 +120,5 @@ Changelog:
 - June 16, 2025: Redesigned layout with vertical stacking - changed from side-by-side layout to three horizontal strips: Transcription (200px), Generated Report (200px), and AI Feedback sections stacked vertically for better workflow and screen utilization
 - June 16, 2025: Increased Generated Report section height to 300px (50% increase) and implemented auto-height system (200px min, 600px max) to display entire content without scrolling
 - June 16, 2025: Added Prompt Wizard feature - AI-guided template creation with 6-question workflow: imaging modality, body part, clinical history inclusion, findings detail level, impression style, and structure format selection
+- June 16, 2025: Converted all Prompt Wizard questions to English for international accessibility
+- June 16, 2025: Implemented auto-height textarea for Generated Report editing mode - eliminates scrolling with dynamic height adjustment (200px min, 600px max)
