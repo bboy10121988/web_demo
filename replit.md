@@ -133,3 +133,4 @@ Changelog:
 - June 16, 2025: Enhanced layout optimization - moved control panel to top row, expanded audio recording and text input to full-width equal columns for better space utilization, implemented auto-height text area (200px-600px) with character counter
 - June 16, 2025: Removed workflow steps navigation ("Record", "Transcribe", "Generate", "Export") for cleaner interface design
 - June 16, 2025: Added "New Text" button in text input section alongside "Generate Report" button, implemented comprehensive content clearing functionality that clears all sections (text input, transcription, generated report, AI feedback) when either record button or new text button is pressed
+- June 16, 2025: Implemented AI Selection feature in report template dropdown - AI automatically analyzes transcription content and selects the most appropriate prompt template from available options, with backend API endpoint for intelligent template matching

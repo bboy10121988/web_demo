@@ -84,8 +84,8 @@ export default function DictationPage() {
                       <h3 className="text-lg font-bold text-gray-900">Report Template</h3>
                     </div>
                     <Select 
-                      value={selectedTemplate?.toString()} 
-                      onValueChange={(value) => setSelectedTemplate(parseInt(value))}
+                      value={selectedTemplate} 
+                      onValueChange={(value) => setSelectedTemplate(value)}
                     >
                       <SelectTrigger className="w-full">
                         <SelectValue placeholder="選擇報告模板" />

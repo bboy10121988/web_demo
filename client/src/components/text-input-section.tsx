@@ -27,7 +27,7 @@ export default function TextInputSection({
   // AI generate report mutation
   const generateReportMutation = useMutation({
     mutationFn: async (transcriptionText: string) => {
-      const templateId = selectedTemplate === "ai-selection" ? "ai-selection" : selectedTemplate;
+      const templateId = selectedTemplate === "ai-selection" ? "ai-selection" : (selectedTemplate || undefined);
       const response = await apiRequest("POST", "/api/generate-report", {
         transcription: transcriptionText,
         templateId: templateId,
