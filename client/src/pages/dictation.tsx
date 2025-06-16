@@ -142,7 +142,7 @@ export default function DictationPage() {
             <div className="mb-6">
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
                 {/* Report Template */}
-                <Card>
+                <Card className="hover:shadow-md transition-shadow">
                   <CardContent className="p-6">
                     <div className="mb-4 flex items-center justify-between">
                       <h3 className="text-lg font-bold text-gray-900">Report Template</h3>
@@ -181,7 +181,7 @@ export default function DictationPage() {
                 </Card>
 
                 {/* AI Model Selection */}
-                <Card>
+                <Card className="hover:shadow-md transition-shadow">
                   <CardContent className="p-6">
                     <div className="mb-4">
                       <h3 className="text-lg font-bold text-gray-900">AI Model</h3>

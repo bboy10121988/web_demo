@@ -133,7 +133,7 @@ export default function AIFeedbackSection({
   };
 
   return (
-    <Card className="w-full">
+    <Card className="w-full hover:shadow-md transition-shadow">
       <CardContent className="p-4">
         <div className="flex items-center mb-3">
           <MessageSquare className="mr-2 h-4 w-4 text-purple-600" />

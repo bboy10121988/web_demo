@@ -116,7 +116,7 @@ ${report.impression || "N/A"}`;
   const status = getStatus();
 
   return (
-    <Card>
+    <Card className="hover:shadow-md transition-shadow">
       <CardContent className="p-6">
         <div className="flex items-center justify-between mb-4">
           <h3 className="text-lg font-bold text-gray-900">Generated Report</h3>
