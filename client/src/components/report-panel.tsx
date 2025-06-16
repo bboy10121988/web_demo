@@ -130,7 +130,7 @@ ${report.impression || "N/A"}`;
         </div>
         
         {/* Report Content */}
-        <div className="mb-4" style={{ minHeight: '200px', maxHeight: '600px' }}>
+        <div className="mb-4" style={{ minHeight: '200px' }}>
           {currentStep === "generating" ? (
             <div className="bg-gray-50 rounded-lg p-4 h-full flex items-center justify-center">
               <div className="text-center">
@@ -151,13 +151,12 @@ ${report.impression || "N/A"}`;
               className="w-full resize-none font-mono text-sm border border-gray-300 rounded-lg p-4 focus:outline-none focus:ring-2 focus:ring-medical-blue"
               style={{
                 minHeight: '200px',
-                maxHeight: '600px',
                 overflow: 'hidden'
               }}
               onInput={(e) => {
                 const target = e.target as HTMLTextAreaElement;
                 target.style.height = 'auto';
-                target.style.height = Math.max(200, Math.min(600, target.scrollHeight)) + 'px';
+                target.style.height = Math.max(200, target.scrollHeight) + 'px';
               }}
             />
           ) : (
