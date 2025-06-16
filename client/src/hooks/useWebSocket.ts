@@ -1,74 +1,69 @@
 import { useEffect, useRef, useState } from 'react';
 
-interface WebSocketMessage {
-  type: 'update';
+interface SyncMessage {
   transcription?: string;
   report?: string;
   step?: string;
 }
 
-interface UseWebSocketReturn {
+interface UseSyncReturn {
   isConnected: boolean;
-  sendSync: (data: { transcription?: string; report?: string; step?: string }) => void;
-  onUpdate: (handler: (data: WebSocketMessage) => void) => void;
+  sendSync: (data: SyncMessage) => Promise<void>;
+  onUpdate: (handler: (data: SyncMessage) => void) => void;
 }
 
-export function useWebSocket(sessionId: string): UseWebSocketReturn {
+export function useWebSocket(sessionId: string): UseSyncReturn {
   const [isConnected, setIsConnected] = useState(false);
-  const wsRef = useRef<WebSocket | null>(null);
-  const updateHandlerRef = useRef<((data: WebSocketMessage) => void) | null>(null);
+  const eventSourceRef = useRef<EventSource | null>(null);
+  const updateHandlerRef = useRef<((data: SyncMessage) => void) | null>(null);
 
   useEffect(() => {
     if (!sessionId) return;
 
-    const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
-    const wsUrl = `${protocol}//${window.location.hostname}:8080`;
-    
-    const ws = new WebSocket(wsUrl);
-    wsRef.current = ws;
+    const eventSource = new EventSource(`/api/sync/${sessionId}`);
+    eventSourceRef.current = eventSource;
 
-    ws.onopen = () => {
+    eventSource.onopen = () => {
       setIsConnected(true);
-      ws.send(JSON.stringify({ type: 'join', sessionId }));
-      console.log('WebSocket connected');
+      console.log('SSE connected');
     };
 
-    ws.onmessage = (event) => {
+    eventSource.onmessage = (event) => {
       try {
         const data = JSON.parse(event.data);
-        if (data.type === 'update' && updateHandlerRef.current) {
+        if (updateHandlerRef.current) {
           updateHandlerRef.current(data);
         }
       } catch (error) {
-        console.error('WebSocket message error:', error);
+        console.error('SSE message error:', error);
       }
     };
 
-    ws.onclose = () => {
+    eventSource.onerror = () => {
       setIsConnected(false);
-      console.log('WebSocket disconnected');
-    };
-
-    ws.onerror = (error) => {
-      console.error('WebSocket error:', error);
-      setIsConnected(false);
+      console.log('SSE disconnected');
     };
 
     return () => {
-      ws.close();
+      eventSource.close();
     };
   }, [sessionId]);
 
-  const sendSync = (data: { transcription?: string; report?: string; step?: string }) => {
-    if (wsRef.current && wsRef.current.readyState === WebSocket.OPEN) {
-      wsRef.current.send(JSON.stringify({
-        type: 'sync',
-        ...data
-      }));
+  const sendSync = async (data: SyncMessage) => {
+    try {
+      await fetch(`/api/sync/${sessionId}`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(data),
+      });
+    } catch (error) {
+      console.error('Sync error:', error);
     }
   };
 
-  const onUpdate = (handler: (data: WebSocketMessage) => void) => {
+  const onUpdate = (handler: (data: SyncMessage) => void) => {
     updateHandlerRef.current = handler;
   };
 

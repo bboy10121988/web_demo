@@ -107,8 +107,8 @@ export default function DictationPage() {
     // This will also clear the text input and AI feedback sections
   };
 
-  // Get the current URL for QR code generation
-  const mobileUrl = `${window.location.origin}/mobile`;
+  // Get the current URL for QR code generation with session ID
+  const mobileUrl = `${window.location.origin}/mobile?session=${sessionId}`;
 
   return (
     <div className="min-h-screen bg-medical-surface">

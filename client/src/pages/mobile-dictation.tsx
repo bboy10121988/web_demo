@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { useToast } from "@/hooks/use-toast";
 import { useAudioRecorder } from "@/hooks/use-audio-recorder";
+import { useWebSocket } from "@/hooks/useWebSocket";
 
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -21,6 +22,13 @@ export default function MobileDictationPage() {
   const [currentStep, setCurrentStep] = useState<"recording" | "transcribing" | "generating" | "completed">("recording");
   const [pendingSubmission, setPendingSubmission] = useState(false);
   const { toast } = useToast();
+  
+  // Extract session ID from URL for desktop synchronization
+  const urlParams = new URLSearchParams(window.location.search);
+  const sessionId = urlParams.get('session') || '';
+  
+  // Sync hook for desktop communication
+  const { sendSync } = useWebSocket(sessionId);
 
   const {
     isRecording,

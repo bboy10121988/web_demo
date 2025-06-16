@@ -759,60 +759,70 @@ Make the prompt professional, medically accurate, and suitable for AI-assisted r
 
   const httpServer = createServer(app);
   
-  // Set up WebSocket server for real-time sync between desktop and mobile
-  const wss = new WebSocketServer({ port: 8080 });
-  
-  // Store connected clients by session ID
-  const clients = new Map<string, Set<any>>();
-  
-  wss.on('connection', (ws, req) => {
-    console.log('WebSocket client connected');
+  // Store session data for synchronization
+  const sessionData = new Map<string, { transcription: string; report: any; step: string }>();
+  const sessionClients = new Map<string, Set<any>>();
+
+  // SSE endpoint for desktop to receive updates
+  app.get('/api/sync/:sessionId', (req, res) => {
+    const sessionId = req.params.sessionId;
     
-    let sessionId: string | null = null;
-    
-    ws.on('message', (message) => {
-      try {
-        const data = JSON.parse(message.toString());
-        
-        if (data.type === 'join') {
-          sessionId = data.sessionId;
-          if (!clients.has(sessionId)) {
-            clients.set(sessionId, new Set());
-          }
-          clients.get(sessionId)!.add(ws);
-          console.log(`Client joined session: ${sessionId}`);
+    res.writeHead(200, {
+      'Content-Type': 'text/event-stream',
+      'Cache-Control': 'no-cache',
+      'Connection': 'keep-alive',
+      'Access-Control-Allow-Origin': '*',
+      'Access-Control-Allow-Headers': 'Cache-Control'
+    });
+
+    // Add client to session
+    if (!sessionClients.has(sessionId)) {
+      sessionClients.set(sessionId, new Set());
+    }
+    sessionClients.get(sessionId)!.add(res);
+
+    // Send initial data if available
+    if (sessionData.has(sessionId)) {
+      const data = sessionData.get(sessionId)!;
+      res.write(`data: ${JSON.stringify(data)}\n\n`);
+    }
+
+    // Handle client disconnect
+    req.on('close', () => {
+      if (sessionClients.has(sessionId)) {
+        sessionClients.get(sessionId)!.delete(res);
+        if (sessionClients.get(sessionId)!.size === 0) {
+          sessionClients.delete(sessionId);
+          sessionData.delete(sessionId);
         }
-        
-        if (data.type === 'sync') {
-          // Broadcast to all clients in the same session
-          if (sessionId && clients.has(sessionId)) {
-            const sessionClients = clients.get(sessionId)!;
-            sessionClients.forEach(client => {
-              if (client !== ws && client.readyState === 1) {
-                client.send(JSON.stringify({
-                  type: 'update',
-                  transcription: data.transcription,
-                  report: data.report,
-                  step: data.step
-                }));
-              }
-            });
-          }
-        }
-      } catch (error) {
-        console.error('WebSocket message error:', error);
       }
     });
-    
-    ws.on('close', () => {
-      if (sessionId && clients.has(sessionId)) {
-        clients.get(sessionId)!.delete(ws);
-        if (clients.get(sessionId)!.size === 0) {
-          clients.delete(sessionId);
+  });
+
+  // Sync endpoint for mobile to send updates
+  app.post('/api/sync/:sessionId', (req, res) => {
+    const sessionId = req.params.sessionId;
+    const { transcription, report, step } = req.body;
+
+    // Store session data
+    sessionData.set(sessionId, { transcription, report, step });
+
+    // Broadcast to all connected clients in this session
+    if (sessionClients.has(sessionId)) {
+      const clients = sessionClients.get(sessionId)!;
+      const message = `data: ${JSON.stringify({ transcription, report, step })}\n\n`;
+      
+      clients.forEach(client => {
+        try {
+          client.write(message);
+        } catch (error) {
+          console.error('SSE write error:', error);
+          clients.delete(client);
         }
-      }
-      console.log('WebSocket client disconnected');
-    });
+      });
+    }
+
+    res.json({ success: true });
   });
   
   return httpServer;
