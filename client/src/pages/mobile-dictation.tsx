@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { useToast } from "@/hooks/use-toast";
 import { useAudioRecorder } from "@/hooks/use-audio-recorder";
@@ -19,6 +19,7 @@ export default function MobileDictationPage() {
   const [transcription, setTranscription] = useState("");
   const [reportContent, setReportContent] = useState<any>(null);
   const [currentStep, setCurrentStep] = useState<"recording" | "transcribing" | "generating" | "completed">("recording");
+  const [pendingSubmission, setPendingSubmission] = useState(false);
   const { toast } = useToast();
 
   const {
@@ -32,6 +33,31 @@ export default function MobileDictationPage() {
     resumeRecording,
     reset
   } = useAudioRecorder();
+
+  // Listen for recording stopped event to submit audio
+  useEffect(() => {
+    const handleRecordingStopped = (event: CustomEvent) => {
+      if (pendingSubmission && event.detail.audioBlob) {
+        setCurrentStep("transcribing");
+        transcribeAndGenerateMutation.mutate(event.detail.audioBlob);
+        setPendingSubmission(false);
+      }
+    };
+
+    window.addEventListener('recordingStopped', handleRecordingStopped as EventListener);
+    return () => {
+      window.removeEventListener('recordingStopped', handleRecordingStopped as EventListener);
+    };
+  }, [pendingSubmission, transcribeAndGenerateMutation]);
+
+  // Also handle when audioBlob becomes available
+  useEffect(() => {
+    if (audioBlob && pendingSubmission) {
+      setCurrentStep("transcribing");
+      transcribeAndGenerateMutation.mutate(audioBlob);
+      setPendingSubmission(false);
+    }
+  }, [audioBlob, pendingSubmission, transcribeAndGenerateMutation]);
 
   const { data: templates = [] } = useQuery<PromptTemplate[]>({
     queryKey: ["/api/prompt-templates/active"],
@@ -101,8 +127,11 @@ export default function MobileDictationPage() {
   };
 
   const handleStopAndSubmit = () => {
-    if (audioBlob) {
+    if (isRecording) {
+      setPendingSubmission(true);
       stopRecording();
+    } else if (audioBlob) {
+      // If already stopped and we have audio, submit directly
       setCurrentStep("transcribing");
       transcribeAndGenerateMutation.mutate(audioBlob);
     }
