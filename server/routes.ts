@@ -431,6 +431,79 @@ Return only the improved report without any additional commentary.`;
     }
   });
 
+  // AI modify prompt endpoint
+  app.post("/api/ai-modify-prompt", async (req, res) => {
+    try {
+      const { templateId, instructions, model = "gpt-4o" } = req.body;
+
+      if (!templateId || !instructions) {
+        return res.status(400).json({ message: "Template ID and instructions are required" });
+      }
+
+      const template = await storage.getPromptTemplate(templateId);
+      if (!template) {
+        return res.status(404).json({ message: "Template not found" });
+      }
+
+      const systemPrompt = `You are a medical AI assistant specializing in medical report prompt templates. Your task is to modify existing medical prompt templates based on user instructions while maintaining medical accuracy and professional standards.
+
+Guidelines:
+- Keep the template focused on medical report generation
+- Maintain professional medical terminology
+- Ensure the template structure is clear and actionable
+- Preserve essential medical reporting elements unless specifically asked to remove them
+- Make the template suitable for AI-generated medical reports`;
+
+      const userContent = `Please modify the following medical report prompt template based on the user's instructions:
+
+CURRENT TEMPLATE:
+Name: ${template.name}
+Content: ${template.content}
+
+USER INSTRUCTIONS:
+${instructions}
+
+Please provide a modified template that incorporates the user's instructions while maintaining medical reporting standards. Return only the modified template content without any additional commentary.`;
+
+      const response = await openai.chat.completions.create({
+        model: model,
+        messages: [
+          {
+            role: "system",
+            content: systemPrompt
+          },
+          {
+            role: "user",
+            content: userContent
+          }
+        ],
+        temperature: 0.3,
+        max_tokens: 1500,
+        top_p: 0.9
+      });
+
+      const modifiedContent = response.choices[0].message.content || template.content;
+      
+      // Update the template in the database
+      const updatedTemplate = await storage.updatePromptTemplate(templateId, {
+        content: modifiedContent
+      });
+
+      if (!updatedTemplate) {
+        return res.status(500).json({ message: "Failed to update template" });
+      }
+
+      res.json({
+        templateName: template.name,
+        modifiedContent: modifiedContent,
+        usage: response.usage
+      });
+    } catch (error) {
+      console.error("AI modify prompt error:", error);
+      res.status(500).json({ message: "Failed to modify prompt template" });
+    }
+  });
+
   // Wizard prompt generation endpoint
   app.post('/api/generate-wizard-prompt', async (req, res) => {
     try {
