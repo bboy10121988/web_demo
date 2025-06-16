@@ -112,7 +112,7 @@ export default function PromptManagement() {
       <Card className="hover:shadow-md transition-shadow">
         <CardContent className="p-6">
           <div className="flex items-center justify-between mb-6">
-            <h3 className="text-xl font-bold text-gray-900">Prompt Management</h3>
+            <h3 className="text-xl font-extrabold text-slate-800 tracking-tight">Prompt Management</h3>
             <div className="flex space-x-3">
               <Dialog open={isWizardOpen} onOpenChange={setIsWizardOpen}>
                 <DialogTrigger asChild>
