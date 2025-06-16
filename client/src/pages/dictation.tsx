@@ -147,9 +147,9 @@ export default function DictationPage() {
                       <h3 className="text-lg font-bold text-gray-900">Report Template</h3>
                       <Dialog open={isWizardOpen} onOpenChange={setIsWizardOpen}>
                         <DialogTrigger asChild>
-                          <Button variant="outline" size="sm" className="ml-2">
+                          <Button className="bg-purple-600 hover:bg-purple-700 text-white font-semibold shadow-lg ml-2" size="sm">
                             <Wand2 className="mr-2 h-4 w-4" />
-                            Wizard
+                            Prompt Wizard
                           </Button>
                         </DialogTrigger>
                         <DialogContent className="max-w-2xl">
