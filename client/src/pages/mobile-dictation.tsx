@@ -34,31 +34,6 @@ export default function MobileDictationPage() {
     reset
   } = useAudioRecorder();
 
-  // Listen for recording stopped event to submit audio
-  useEffect(() => {
-    const handleRecordingStopped = (event: CustomEvent) => {
-      if (pendingSubmission && event.detail.audioBlob) {
-        setCurrentStep("transcribing");
-        transcribeAndGenerateMutation.mutate(event.detail.audioBlob);
-        setPendingSubmission(false);
-      }
-    };
-
-    window.addEventListener('recordingStopped', handleRecordingStopped as EventListener);
-    return () => {
-      window.removeEventListener('recordingStopped', handleRecordingStopped as EventListener);
-    };
-  }, [pendingSubmission, transcribeAndGenerateMutation]);
-
-  // Also handle when audioBlob becomes available
-  useEffect(() => {
-    if (audioBlob && pendingSubmission) {
-      setCurrentStep("transcribing");
-      transcribeAndGenerateMutation.mutate(audioBlob);
-      setPendingSubmission(false);
-    }
-  }, [audioBlob, pendingSubmission, transcribeAndGenerateMutation]);
-
   const { data: templates = [] } = useQuery<PromptTemplate[]>({
     queryKey: ["/api/prompt-templates/active"],
     refetchOnWindowFocus: true,
@@ -110,6 +85,31 @@ export default function MobileDictationPage() {
       setCurrentStep("recording");
     },
   });
+
+  // Listen for recording stopped event to submit audio
+  useEffect(() => {
+    const handleRecordingStopped = (event: CustomEvent) => {
+      if (pendingSubmission && event.detail.audioBlob) {
+        setCurrentStep("transcribing");
+        transcribeAndGenerateMutation.mutate(event.detail.audioBlob);
+        setPendingSubmission(false);
+      }
+    };
+
+    window.addEventListener('recordingStopped', handleRecordingStopped as EventListener);
+    return () => {
+      window.removeEventListener('recordingStopped', handleRecordingStopped as EventListener);
+    };
+  }, [pendingSubmission, transcribeAndGenerateMutation]);
+
+  // Also handle when audioBlob becomes available
+  useEffect(() => {
+    if (audioBlob && pendingSubmission) {
+      setCurrentStep("transcribing");
+      transcribeAndGenerateMutation.mutate(audioBlob);
+      setPendingSubmission(false);
+    }
+  }, [audioBlob, pendingSubmission, transcribeAndGenerateMutation]);
 
   const handleStartRecording = async () => {
     try {
