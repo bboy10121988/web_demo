@@ -139,7 +139,7 @@ ${report.impression || "N/A"}`;
               </div>
             </div>
           ) : isEditing ? (
-            <div className="bg-gray-50 rounded-lg p-4 min-h-full">
+            <div className="bg-gray-50 rounded-lg p-4">
               <textarea
                 value={typeof editedReport === 'string' ? editedReport : JSON.stringify(editedReport, null, 2)}
                 onChange={(e) => {
@@ -147,14 +147,21 @@ ${report.impression || "N/A"}`;
                 }}
                 className="w-full resize-none bg-transparent border-none outline-none text-sm text-gray-800 whitespace-pre-wrap font-normal leading-relaxed"
                 style={{
-                  minHeight: '100%',
+                  minHeight: '300px',
+                  height: 'auto',
                   overflow: 'hidden',
                   fontFamily: 'inherit'
+                }}
+                ref={(el) => {
+                  if (el) {
+                    el.style.height = 'auto';
+                    el.style.height = Math.max(300, el.scrollHeight) + 'px';
+                  }
                 }}
                 onInput={(e) => {
                   const target = e.target as HTMLTextAreaElement;
                   target.style.height = 'auto';
-                  target.style.height = target.scrollHeight + 'px';
+                  target.style.height = Math.max(300, target.scrollHeight) + 'px';
                 }}
               />
             </div>

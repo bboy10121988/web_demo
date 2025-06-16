@@ -124,3 +124,4 @@ Changelog:
 - June 16, 2025: Implemented auto-height textarea for Generated Report editing mode - eliminates scrolling with dynamic height adjustment (200px min, 600px max)
 - June 16, 2025: Enhanced Generated Report auto-height system for both viewing and editing modes - removes all height restrictions to display complete content without scrolling
 - June 16, 2025: Fixed editing mode visual consistency - maintains identical font, spacing, and background appearance when switching between view and edit modes
+- June 16, 2025: Resolved editing mode height issue - ensures full report content is visible with proper auto-height adjustment (300px minimum) instead of showing only one line
