@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 
-import WorkflowSteps from "@/components/workflow-steps";
+
 import RecordingInterface from "@/components/recording-interface";
 import TranscriptionPanel from "@/components/transcription-panel";
 import ReportPanel from "@/components/report-panel";
@@ -72,7 +72,6 @@ export default function DictationPage() {
         {/* Workflow Content */}
         <div className="flex-1 p-6 overflow-y-auto">
           <div className="max-w-7xl mx-auto">
-            <WorkflowSteps currentStep={currentStep} />
 
             {/* Control Panel Row */}
             <div className="mb-6">

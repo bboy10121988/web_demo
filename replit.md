@@ -131,3 +131,4 @@ Changelog:
 - June 16, 2025: Added keyboard text input area to transcription section - implemented left-right split layout with audio transcription on left and direct text input on right, includes auto-clear functionality when typing begins and immediate AI report generation capability
 - June 16, 2025: Redesigned top layout - moved text input to top-right corner with control panel (left), audio recording (center), text input (right) in symmetrical columns, removed green "New Prompt" button from template section, matched text input title font with audio recording title
 - June 16, 2025: Enhanced layout optimization - moved control panel to top row, expanded audio recording and text input to full-width equal columns for better space utilization, implemented auto-height text area (200px-600px) with character counter
+- June 16, 2025: Removed workflow steps navigation ("Record", "Transcribe", "Generate", "Export") for cleaner interface design
