@@ -8,7 +8,7 @@ import { useToast } from "@/hooks/use-toast";
 interface ReportPanelProps {
   reportContent: any;
   currentStep: string;
-  selectedTemplate?: number;
+  selectedTemplate?: string;
   selectedModel?: string;
   transcription?: string;
 }

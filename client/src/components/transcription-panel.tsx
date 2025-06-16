@@ -11,7 +11,7 @@ interface TranscriptionPanelProps {
   transcription: string;
   currentStep: string;
   onTranscriptionChange: (text: string) => void;
-  selectedTemplate?: number;
+  selectedTemplate?: string;
   selectedModel?: string;
   onReportGenerated?: (report: any) => void;
   onClearContent?: () => void;
@@ -41,7 +41,7 @@ export default function TranscriptionPanel({
   // AI regenerate report mutation
   const regenerateReportMutation = useMutation({
     mutationFn: async (transcriptionText: string) => {
-      const templateId = selectedTemplate === "ai-selection" ? "ai-selection" : parseInt(selectedTemplate);
+      const templateId = selectedTemplate === "ai-selection" ? "ai-selection" : selectedTemplate;
       const response = await apiRequest("POST", "/api/generate-report", {
         transcription: transcriptionText,
         templateId: templateId,

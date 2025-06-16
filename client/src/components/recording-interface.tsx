@@ -12,7 +12,7 @@ interface RecordingInterfaceProps {
   onStepChange: (step: "recording" | "transcribing" | "generating" | "completed") => void;
   onTranscriptionComplete: (text: string) => void;
   patientInfo: any;
-  selectedTemplate?: number;
+  selectedTemplate?: string;
   selectedModel: string;
   transcription: string;
   onReportGenerated: (report: any) => void;

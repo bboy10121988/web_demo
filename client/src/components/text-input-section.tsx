@@ -8,7 +8,7 @@ import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
 
 interface TextInputSectionProps {
-  selectedTemplate?: number;
+  selectedTemplate?: string;
   selectedModel?: string;
   onReportGenerated?: (report: any) => void;
   onClearContent?: () => void;
@@ -27,7 +27,7 @@ export default function TextInputSection({
   // AI generate report mutation
   const generateReportMutation = useMutation({
     mutationFn: async (transcriptionText: string) => {
-      const templateId = selectedTemplate === "ai-selection" ? "ai-selection" : parseInt(selectedTemplate);
+      const templateId = selectedTemplate === "ai-selection" ? "ai-selection" : selectedTemplate;
       const response = await apiRequest("POST", "/api/generate-report", {
         transcription: transcriptionText,
         templateId: templateId,

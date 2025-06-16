@@ -11,7 +11,7 @@ import type { PromptTemplate } from "@shared/schema";
 
 interface AIFeedbackSectionProps {
   reportContent: any;
-  selectedTemplate?: number;
+  selectedTemplate?: string;
   selectedModel?: string;
   onReportImproved: (improvedReport: string) => void;
 }
