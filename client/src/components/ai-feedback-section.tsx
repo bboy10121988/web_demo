@@ -136,7 +136,7 @@ export default function AIFeedbackSection({
     <Card className="w-full hover:shadow-md transition-shadow">
       <CardContent className="p-4">
         <div className="flex items-center mb-3">
-          <h3 className="text-xl font-extrabold text-slate-800 tracking-tight">AI優化建議</h3>
+          <h3 className="text-xl font-extrabold text-slate-800 tracking-tight">步驟5 請AI修正報告(更詳細、更簡明、去除第2點...) 或修改目前模板以符合需求</h3>
         </div>
         
         <div className="space-y-3">
