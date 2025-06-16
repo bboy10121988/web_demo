@@ -130,7 +130,7 @@ ${report.impression || "N/A"}`;
         </div>
         
         {/* Report Content */}
-        <div className="mb-4 overflow-y-auto" style={{ height: '300px' }}>
+        <div className="mb-4" style={{ minHeight: '200px', maxHeight: '600px' }}>
           {currentStep === "generating" ? (
             <div className="bg-gray-50 rounded-lg p-4 h-full flex items-center justify-center">
               <div className="text-center">
@@ -147,7 +147,7 @@ ${report.impression || "N/A"}`;
               className="h-full resize-none font-mono text-sm"
             />
           ) : (
-            <div className="bg-gray-50 rounded-lg p-4 h-full">
+            <div className="bg-gray-50 rounded-lg p-4 min-h-full overflow-y-auto">
               {reportContent ? (
                 <div className="text-sm">
                   {typeof reportContent === 'string' ? (
@@ -175,7 +175,9 @@ ${report.impression || "N/A"}`;
                   )}
                 </div>
               ) : (
-                <p className="text-gray-500 italic">Generated report will appear here...</p>
+                <div className="flex items-center justify-center h-full">
+                  <p className="text-gray-500 italic">Generated report will appear here...</p>
+                </div>
               )}
             </div>
           )}
