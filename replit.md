@@ -128,3 +128,4 @@ Changelog:
 - June 16, 2025: Added automatic content clearing when starting new recording - clears transcription and generated report sections for fresh workflow start
 - June 16, 2025: Fixed recording interface rightmost button functionality - changes to green "Send" button during recording to stop and submit audio for transcription, preventing errors
 - June 16, 2025: Enhanced AI Feedback functionality - added dual mode support for both improving generated reports and modifying prompt templates based on user instructions, with new backend API endpoint for AI-powered template modification
+- June 16, 2025: Added keyboard text input area to transcription section - implemented left-right split layout with audio transcription on left and direct text input on right, includes auto-clear functionality when typing begins and immediate AI report generation capability
