@@ -97,9 +97,9 @@ export default function AIFeedbackSection({
     },
   });
 
-  const handleFeedbackSubmit = () => {
+  const handleAction = (action: "improve-report" | "modify-prompt") => {
     if (!feedback.trim()) {
-      const actionName = actionType === "improve-report" ? "feedback" : "instructions";
+      const actionName = action === "improve-report" ? "feedback" : "instructions";
       toast({
         title: `No ${actionName}`,
         description: `Please provide ${actionName} for the AI to process.`,
@@ -117,7 +117,7 @@ export default function AIFeedbackSection({
       return;
     }
 
-    if (actionType === "improve-report") {
+    if (action === "improve-report") {
       if (!reportContent) {
         toast({
           title: "No Report",
@@ -135,63 +135,53 @@ export default function AIFeedbackSection({
   return (
     <Card className="w-full">
       <CardContent className="p-4">
-        <div className="flex items-center justify-between mb-3">
-          <div className="flex items-center">
-            <MessageSquare className="mr-2 h-4 w-4 text-purple-600" />
-            <h3 className="text-base font-medium text-gray-900">AI Feedback</h3>
-          </div>
-          
-          <Select value={actionType} onValueChange={(value: "improve-report" | "modify-prompt") => setActionType(value)}>
-            <SelectTrigger className="w-40">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="improve-report">
-                <div className="flex items-center">
-                  <MessageSquare className="mr-2 h-3 w-3" />
-                  Improve Report
-                </div>
-              </SelectItem>
-              <SelectItem value="modify-prompt">
-                <div className="flex items-center">
-                  <FileText className="mr-2 h-3 w-3" />
-                  Modify Prompt
-                </div>
-              </SelectItem>
-            </SelectContent>
-          </Select>
+        <div className="flex items-center mb-3">
+          <MessageSquare className="mr-2 h-4 w-4 text-purple-600" />
+          <h3 className="text-base font-medium text-gray-900">AI Feedback</h3>
         </div>
         
         <div className="space-y-3">
           <Textarea
             value={feedback}
             onChange={(e) => setFeedback(e.target.value)}
-            placeholder={
-              actionType === "improve-report" 
-                ? "Tell AI how to improve: make it more concise, add technical details, change tone..."
-                : "Tell AI how to modify prompt: add more structure, change style, include specific fields..."
-            }
+            placeholder="Tell AI how to improve or modify..."
             className="text-sm h-16 resize-none"
-            disabled={actionType === "improve-report" && !reportContent}
           />
           
-          <div className="flex justify-end">
+          <div className="flex justify-end gap-2">
             <Button
-              onClick={handleFeedbackSubmit}
+              onClick={() => handleAction("modify-prompt")}
+              disabled={
+                (feedbackMutation.isPending || promptModifyMutation.isPending) || 
+                !feedback.trim()
+              }
+              className="bg-blue-600 hover:bg-blue-700"
+              size="sm"
+            >
+              {promptModifyMutation.isPending ? (
+                <FileText className="mr-1 h-3 w-3 animate-pulse" />
+              ) : (
+                <FileText className="mr-1 h-3 w-3" />
+              )}
+              Modify Prompt
+            </Button>
+            
+            <Button
+              onClick={() => handleAction("improve-report")}
               disabled={
                 (feedbackMutation.isPending || promptModifyMutation.isPending) || 
                 !feedback.trim() || 
-                (actionType === "improve-report" && !reportContent)
+                !reportContent
               }
               className="bg-purple-600 hover:bg-purple-700"
               size="sm"
             >
-              {(feedbackMutation.isPending || promptModifyMutation.isPending) ? (
-                <Send className="mr-1 h-3 w-3 animate-pulse" />
+              {feedbackMutation.isPending ? (
+                <MessageSquare className="mr-1 h-3 w-3 animate-pulse" />
               ) : (
-                <Send className="mr-1 h-3 w-3" />
+                <MessageSquare className="mr-1 h-3 w-3" />
               )}
-              {actionType === "improve-report" ? "Improve Report" : "Modify Prompt"}
+              Improve Report
             </Button>
           </div>
         </div>
