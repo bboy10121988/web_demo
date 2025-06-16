@@ -24,8 +24,6 @@ export default function ReportPanel({
   const [editedReport, setEditedReport] = useState(reportContent);
   const { toast } = useToast();
 
-
-
   // Auto-copy to clipboard when report is generated
   useEffect(() => {
     if (reportContent && currentStep === "completed") {
@@ -84,8 +82,6 @@ export default function ReportPanel({
       description: "Medical report has been exported successfully.",
     });
   };
-
-
 
   const formatReportForExport = (report: any) => {
     if (!report) return "";
@@ -185,8 +181,6 @@ ${report.impression || "N/A"}`;
           )}
         </div>
         
-
-
         {/* Report Controls */}
         <div className="flex items-center justify-between">
           <div className="flex items-center space-x-2">
@@ -209,7 +203,6 @@ ${report.impression || "N/A"}`;
               <Copy className="mr-1 h-4 w-4" />
               Copy
             </Button>
-
           </div>
           <Button
             onClick={handleExport}
