@@ -117,3 +117,4 @@ Changelog:
 - June 15, 2025: Enhanced report functionality - removed timestamps from exported/copied reports, added AI Recheck feature that uses selected prompt template to review and improve manually edited reports with automatic clipboard copying
 - June 15, 2025: Added AI regeneration button to transcription section - allows users to edit transcription content and regenerate reports using selected prompt template and AI model
 - June 15, 2025: Removed AI recheck button from generated report section - simplified report panel to only include Edit, Copy, and Export functionality
+- June 16, 2025: Redesigned layout with vertical stacking - changed from side-by-side layout to three horizontal strips: Transcription (200px), Generated Report (200px), and AI Feedback sections stacked vertically for better workflow and screen utilization

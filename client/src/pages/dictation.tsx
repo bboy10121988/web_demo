@@ -164,14 +164,12 @@ export default function DictationPage() {
               />
               
               {/* AI Feedback Section */}
-              {reportContent && (
-                <AIFeedbackSection
-                  reportContent={reportContent}
-                  selectedTemplate={selectedTemplate}
-                  selectedModel={selectedModel}
-                  onReportImproved={handleReportImproved}
-                />
-              )}
+              <AIFeedbackSection
+                reportContent={reportContent}
+                selectedTemplate={selectedTemplate}
+                selectedModel={selectedModel}
+                onReportImproved={handleReportImproved}
+              />
             </div>
 
             {/* Prompt Management */}
