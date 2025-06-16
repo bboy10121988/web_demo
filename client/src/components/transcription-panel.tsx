@@ -113,7 +113,7 @@ export default function TranscriptionPanel({
     <Card className="hover:shadow-md transition-shadow">
       <CardContent className="p-6">
         <div className="flex items-center justify-between mb-4">
-          <h3 className="text-xl font-extrabold text-slate-800 tracking-tight">Transcription</h3>
+          <h3 className="text-xl font-extrabold text-slate-800 tracking-tight">語音轉譯結果</h3>
           <div className="flex items-center space-x-2">
             <div className={`w-2 h-2 rounded-full ${status.color === 'text-yellow-600' ? 'bg-yellow-500' : status.color === 'text-medical-green' ? 'bg-medical-green' : 'bg-gray-300'}`}></div>
             <span className={`text-sm font-medium ${status.color}`}>{status.text}</span>

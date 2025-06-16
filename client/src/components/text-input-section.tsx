@@ -103,7 +103,7 @@ export default function TextInputSection({
     <Card className="hover:shadow-md transition-shadow">
       <CardContent className="p-6">
         <div className="flex items-center justify-between mb-6">
-          <h3 className="text-xl font-extrabold text-slate-800 tracking-tight">Text Input</h3>
+          <h3 className="text-xl font-extrabold text-slate-800 tracking-tight">手動輸入關鍵字 自動完成報告</h3>
         </div>
         
         <div className="space-y-4">
@@ -128,7 +128,7 @@ export default function TextInputSection({
                 size="sm"
               >
                 <RotateCcw className="mr-2 h-4 w-4" />
-                New Text
+                重新輸入
               </Button>
               <Button
                 onClick={handleKeyboardSubmit}
@@ -141,7 +141,7 @@ export default function TextInputSection({
                 ) : (
                   <Send className="mr-2 h-4 w-4" />
                 )}
-                Generate Report
+                輸入完成 生成報告
               </Button>
             </div>
           </div>
