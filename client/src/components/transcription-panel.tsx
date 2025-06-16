@@ -163,7 +163,7 @@ export default function TranscriptionPanel({
               disabled={!transcription}
             >
               <Edit className="mr-1 h-4 w-4" />
-              {isEditing ? "Save" : "Edit"}
+              {isEditing ? "Save" : "編輯"}
             </Button>
             <Button
               onClick={handleAiRegenerate}
@@ -177,16 +177,9 @@ export default function TranscriptionPanel({
               ) : (
                 <Wand2 className="mr-1 h-4 w-4" />
               )}
-              AI
+              生成報告
             </Button>
-            <Button
-              variant="outline"
-              size="sm"
-              disabled={!transcription}
-            >
-              <RotateCcw className="mr-1 h-4 w-4" />
-              Retry
-            </Button>
+
           </div>
           {transcription && (
             <div className="text-sm text-gray-500">
