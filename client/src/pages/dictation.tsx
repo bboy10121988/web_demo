@@ -144,34 +144,35 @@ export default function DictationPage() {
 
             {/* Transcription & Report Generation */}
             <div className="mt-8 grid grid-cols-1 lg:grid-cols-2 gap-6">
-              <TranscriptionPanel 
-                transcription={transcription}
-                currentStep={currentStep}
-                onTranscriptionChange={setTranscription}
-                selectedTemplate={selectedTemplate}
-                selectedModel={selectedModel}
-                onReportGenerated={handleReportGenerated}
-              />
-              <ReportPanel 
-                reportContent={reportContent}
-                currentStep={currentStep}
-                selectedTemplate={selectedTemplate}
-                selectedModel={selectedModel}
-                transcription={transcription}
-              />
-            </div>
-
-            {/* AI Feedback Section */}
-            {reportContent && (
-              <div className="mt-6">
-                <AIFeedbackSection
-                  reportContent={reportContent}
+              <div>
+                <TranscriptionPanel 
+                  transcription={transcription}
+                  currentStep={currentStep}
+                  onTranscriptionChange={setTranscription}
                   selectedTemplate={selectedTemplate}
                   selectedModel={selectedModel}
-                  onReportImproved={handleReportImproved}
+                  onReportGenerated={handleReportGenerated}
                 />
               </div>
-            )}
+              <div className="space-y-6">
+                <ReportPanel 
+                  reportContent={reportContent}
+                  currentStep={currentStep}
+                  selectedTemplate={selectedTemplate}
+                  selectedModel={selectedModel}
+                  transcription={transcription}
+                />
+                {/* AI Feedback Section */}
+                {reportContent && (
+                  <AIFeedbackSection
+                    reportContent={reportContent}
+                    selectedTemplate={selectedTemplate}
+                    selectedModel={selectedModel}
+                    onReportImproved={handleReportImproved}
+                  />
+                )}
+              </div>
+            </div>
 
             {/* Prompt Management */}
             <div id="prompt-management">

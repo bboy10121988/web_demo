@@ -108,7 +108,7 @@ export default function TranscriptionPanel({
         </div>
         
         {/* Transcription Content */}
-        <div className="mb-4 overflow-y-auto" style={{ height: '500px' }}>
+        <div className="mb-4 overflow-y-auto" style={{ height: '650px' }}>
           {currentStep === "transcribing" ? (
             <div className="bg-gray-50 rounded-lg p-4 h-full flex items-center justify-center">
               <div className="text-center">

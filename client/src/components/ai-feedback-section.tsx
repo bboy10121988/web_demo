@@ -93,22 +93,18 @@ export default function AIFeedbackSection({
 
   return (
     <Card className="w-full">
-      <CardContent className="p-6">
-        <div className="flex items-center mb-4">
-          <MessageSquare className="mr-2 h-5 w-5 text-purple-600" />
-          <h3 className="text-lg font-medium text-gray-900">AI Feedback</h3>
+      <CardContent className="p-4">
+        <div className="flex items-center mb-3">
+          <MessageSquare className="mr-2 h-4 w-4 text-purple-600" />
+          <h3 className="text-base font-medium text-gray-900">AI Feedback</h3>
         </div>
         
-        <p className="text-sm text-gray-600 mb-4">
-          Tell the AI how to improve the generated report:
-        </p>
-        
-        <div className="space-y-4">
+        <div className="space-y-3">
           <Textarea
             value={feedback}
             onChange={(e) => setFeedback(e.target.value)}
-            placeholder="Example: Make it more concise, add more technical details, change the tone to be more formal, include more specific measurements..."
-            className="text-sm h-24 resize-none"
+            placeholder="Tell AI how to improve: make it more concise, add technical details, change tone..."
+            className="text-sm h-16 resize-none"
             disabled={!reportContent}
           />
           
@@ -117,11 +113,12 @@ export default function AIFeedbackSection({
               onClick={handleFeedbackSubmit}
               disabled={feedbackMutation.isPending || !reportContent || !feedback.trim()}
               className="bg-purple-600 hover:bg-purple-700"
+              size="sm"
             >
               {feedbackMutation.isPending ? (
-                <Send className="mr-2 h-4 w-4 animate-pulse" />
+                <Send className="mr-1 h-3 w-3 animate-pulse" />
               ) : (
-                <Send className="mr-2 h-4 w-4" />
+                <Send className="mr-1 h-3 w-3" />
               )}
               Improve Report
             </Button>
