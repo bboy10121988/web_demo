@@ -126,3 +126,4 @@ Changelog:
 - June 16, 2025: Fixed editing mode visual consistency - maintains identical font, spacing, and background appearance when switching between view and edit modes
 - June 16, 2025: Resolved editing mode height issue - ensures full report content is visible with proper auto-height adjustment (300px minimum) instead of showing only one line
 - June 16, 2025: Added automatic content clearing when starting new recording - clears transcription and generated report sections for fresh workflow start
+- June 16, 2025: Fixed recording interface rightmost button functionality - changes to green "Send" button during recording to stop and submit audio for transcription, preventing errors

@@ -5,7 +5,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { useToast } from "@/hooks/use-toast";
 import { useAudioRecorder } from "@/hooks/use-audio-recorder";
 import { apiRequest } from "@/lib/queryClient";
-import { Mic, Square, Pause, RotateCcw } from "lucide-react";
+import { Mic, Square, Pause, RotateCcw, Send } from "lucide-react";
 
 interface RecordingInterfaceProps {
   currentStep: string;
@@ -213,6 +213,11 @@ export default function RecordingInterface({
     onStepChange("recording");
   };
 
+  const handleStopAndSubmit = () => {
+    handleStopRecording();
+    // The audio processing will be triggered automatically via the useEffect
+  };
+
   useEffect(() => {
     if (transcription && currentStep === "generating") {
       generateReportMutation.mutate();
@@ -291,12 +296,22 @@ export default function RecordingInterface({
             <Pause className="h-12 w-12" />
           </Button>
           
-          <Button
-            onClick={handleRestart}
-            className="w-32 h-32 rounded-full bg-gray-300 hover:bg-gray-400 text-gray-700"
-          >
-            <RotateCcw className="h-12 w-12" />
-          </Button>
+          {isRecording ? (
+            <Button
+              onClick={handleStopAndSubmit}
+              className="w-32 h-32 rounded-full bg-green-500 hover:bg-green-600 text-white"
+              disabled={transcribeMutation.isPending || generateReportMutation.isPending}
+            >
+              <Send className="h-12 w-12" />
+            </Button>
+          ) : (
+            <Button
+              onClick={handleRestart}
+              className="w-32 h-32 rounded-full bg-gray-300 hover:bg-gray-400 text-gray-700"
+            >
+              <RotateCcw className="h-12 w-12" />
+            </Button>
+          )}
         </div>
 
 
