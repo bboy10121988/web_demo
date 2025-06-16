@@ -431,6 +431,74 @@ Return only the improved report without any additional commentary.`;
     }
   });
 
+  // Wizard prompt generation endpoint
+  app.post('/api/generate-wizard-prompt', async (req, res) => {
+    try {
+      const { modality, bodyPart, clinicalHistory, findingsDetail, impressionStyle, structureFormat, templateType } = req.body;
+
+      if (!modality || !bodyPart || !clinicalHistory || !findingsDetail || !impressionStyle || !structureFormat) {
+        return res.status(400).json({ message: "All wizard fields are required" });
+      }
+
+      const prompt = `Create a medical report prompt template based on these specifications:
+
+Imaging Modality: ${modality}
+Body Part: ${bodyPart}
+Clinical History: ${clinicalHistory}
+Findings Detail Level: ${findingsDetail}
+Impression Style: ${impressionStyle}
+Structure Format: ${structureFormat}
+${templateType ? `Custom Template Type: ${templateType}` : ''}
+
+Please generate:
+1. A descriptive name for this template (format: "${modality} ${bodyPart} Report Template")
+2. A comprehensive prompt template that medical professionals can use to generate consistent, high-quality reports
+
+The prompt should include clear instructions for:
+- How to handle clinical history based on the selected preference
+- The appropriate level of detail for findings
+- The preferred impression style
+- The structural format requirements
+
+Make the prompt professional, medically accurate, and suitable for AI-assisted report generation.`;
+
+      const response = await openai.chat.completions.create({
+        model: "gpt-4o", // the newest OpenAI model is "gpt-4o" which was released May 13, 2024. do not change this unless explicitly requested by the user
+        messages: [
+          {
+            role: "system",
+            content: "You are a medical template creation specialist. Generate professional prompt templates for medical report generation based on user specifications. Respond with JSON containing 'name' and 'content' fields."
+          },
+          {
+            role: "user",
+            content: prompt
+          }
+        ],
+        response_format: { type: "json_object" },
+        max_tokens: 1500,
+        temperature: 0.3
+      });
+
+      const result = JSON.parse(response.choices[0].message.content || '{}');
+
+      if (!result.name || !result.content) {
+        throw new Error("Invalid response format from AI");
+      }
+
+      res.json({
+        name: result.name,
+        content: result.content
+      });
+
+    } catch (error) {
+      console.error("Wizard prompt generation error:", error);
+      res.status(500).json({ 
+        message: "Failed to generate prompt template",
+        error: error instanceof Error ? error.message : "Unknown error"
+      });
+    }
+  });
+
   // Prompt template routes
   app.get("/api/prompt-templates", async (req, res) => {
     try {

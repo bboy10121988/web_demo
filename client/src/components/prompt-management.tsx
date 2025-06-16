@@ -10,11 +10,12 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Badge } from "@/components/ui/badge";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
-import { Plus, Edit, Trash2 } from "lucide-react";
+import { Plus, Edit, Trash2, Wand2 } from "lucide-react";
 import type { PromptTemplate, InsertPromptTemplate } from "@shared/schema";
 
 export default function PromptManagement() {
   const [isCreateOpen, setIsCreateOpen] = useState(false);
+  const [isWizardOpen, setIsWizardOpen] = useState(false);
   const [editingTemplate, setEditingTemplate] = useState<PromptTemplate | null>(null);
   const { toast } = useToast();
 
@@ -112,20 +113,36 @@ export default function PromptManagement() {
         <CardContent className="p-6">
           <div className="flex items-center justify-between mb-6">
             <h3 className="text-xl font-bold text-gray-900">Prompt Management</h3>
-            <Dialog open={isCreateOpen} onOpenChange={setIsCreateOpen}>
-              <DialogTrigger asChild>
-                <Button className="bg-green-600 hover:bg-green-700 text-white font-semibold shadow-lg">
-                  <Plus className="mr-2 h-4 w-4" />
-                  New Prompt
-                </Button>
-              </DialogTrigger>
-              <DialogContent>
-                <DialogHeader>
-                  <DialogTitle>Create New Prompt Template</DialogTitle>
-                </DialogHeader>
-                <PromptForm onSubmit={handleCreate} />
-              </DialogContent>
-            </Dialog>
+            <div className="flex space-x-3">
+              <Dialog open={isWizardOpen} onOpenChange={setIsWizardOpen}>
+                <DialogTrigger asChild>
+                  <Button className="bg-purple-600 hover:bg-purple-700 text-white font-semibold shadow-lg">
+                    <Wand2 className="mr-2 h-4 w-4" />
+                    Prompt Wizard
+                  </Button>
+                </DialogTrigger>
+                <DialogContent className="max-w-2xl">
+                  <DialogHeader>
+                    <DialogTitle>AI Prompt Wizard</DialogTitle>
+                  </DialogHeader>
+                  <PromptWizard onComplete={handleCreate} onClose={() => setIsWizardOpen(false)} />
+                </DialogContent>
+              </Dialog>
+              <Dialog open={isCreateOpen} onOpenChange={setIsCreateOpen}>
+                <DialogTrigger asChild>
+                  <Button className="bg-green-600 hover:bg-green-700 text-white font-semibold shadow-lg">
+                    <Plus className="mr-2 h-4 w-4" />
+                    New Prompt
+                  </Button>
+                </DialogTrigger>
+                <DialogContent>
+                  <DialogHeader>
+                    <DialogTitle>Create New Prompt Template</DialogTitle>
+                  </DialogHeader>
+                  <PromptForm onSubmit={handleCreate} />
+                </DialogContent>
+              </Dialog>
+            </div>
           </div>
 
           <div className="space-y-4">
@@ -184,6 +201,262 @@ export default function PromptManagement() {
 interface PromptFormProps {
   template?: PromptTemplate;
   onSubmit: (data: any) => void;
+}
+
+interface PromptWizardProps {
+  onComplete: (data: InsertPromptTemplate) => void;
+  onClose: () => void;
+}
+
+function PromptWizard({ onComplete, onClose }: PromptWizardProps) {
+  const [currentStep, setCurrentStep] = useState(1);
+  const [isGenerating, setIsGenerating] = useState(false);
+  const [wizardData, setWizardData] = useState({
+    modality: "",
+    bodyPart: "",
+    clinicalHistory: "",
+    findingsDetail: "",
+    impressionStyle: "",
+    structureFormat: "",
+    templateType: ""
+  });
+  const { toast } = useToast();
+
+  const generatePromptMutation = useMutation({
+    mutationFn: async (data: typeof wizardData) => {
+      const response = await apiRequest("POST", "/api/generate-wizard-prompt", data);
+      return response.json();
+    },
+    onSuccess: (result) => {
+      onComplete({
+        name: result.name,
+        content: result.content
+      });
+      onClose();
+      toast({
+        title: "Prompt Created",
+        description: "AI-generated prompt template has been created successfully.",
+      });
+    },
+    onError: () => {
+      toast({
+        title: "Generation Failed",
+        description: "Failed to generate prompt template. Please try again.",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const handleNext = () => {
+    if (currentStep < 6) {
+      setCurrentStep(currentStep + 1);
+    } else {
+      setIsGenerating(true);
+      generatePromptMutation.mutate(wizardData);
+    }
+  };
+
+  const handleBack = () => {
+    if (currentStep > 1) {
+      setCurrentStep(currentStep - 1);
+    }
+  };
+
+  const updateWizardData = (key: string, value: string) => {
+    setWizardData({ ...wizardData, [key]: value });
+  };
+
+  const renderStep = () => {
+    switch (currentStep) {
+      case 1:
+        return (
+          <div className="space-y-4">
+            <Label>What imaging modality?</Label>
+            <Select value={wizardData.modality} onValueChange={(value) => updateWizardData("modality", value)}>
+              <SelectTrigger>
+                <SelectValue placeholder="Select imaging modality" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="CT">CT Scan</SelectItem>
+                <SelectItem value="MRI">MRI</SelectItem>
+                <SelectItem value="X-ray">X-ray</SelectItem>
+                <SelectItem value="Ultrasound">Ultrasound</SelectItem>
+                <SelectItem value="Nuclear Medicine">Nuclear Medicine</SelectItem>
+                <SelectItem value="Mammography">Mammography</SelectItem>
+                <SelectItem value="Fluoroscopy">Fluoroscopy</SelectItem>
+                <SelectItem value="PET/CT">PET/CT</SelectItem>
+                <SelectItem value="Other">Other</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+        );
+      
+      case 2:
+        return (
+          <div className="space-y-4">
+            <Label>What body part?</Label>
+            <Select value={wizardData.bodyPart} onValueChange={(value) => updateWizardData("bodyPart", value)}>
+              <SelectTrigger>
+                <SelectValue placeholder="Select body part" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="Head/Brain">Head/Brain</SelectItem>
+                <SelectItem value="Neck">Neck</SelectItem>
+                <SelectItem value="Chest">Chest</SelectItem>
+                <SelectItem value="Abdomen">Abdomen</SelectItem>
+                <SelectItem value="Pelvis">Pelvis</SelectItem>
+                <SelectItem value="Spine">Spine</SelectItem>
+                <SelectItem value="Extremities">Extremities</SelectItem>
+                <SelectItem value="Musculoskeletal">Musculoskeletal</SelectItem>
+                <SelectItem value="Cardiovascular">Cardiovascular</SelectItem>
+                <SelectItem value="Whole Body">Whole Body</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+        );
+      
+      case 3:
+        return (
+          <div className="space-y-4">
+            <Label>Include clinical history in report?</Label>
+            <Select value={wizardData.clinicalHistory} onValueChange={(value) => updateWizardData("clinicalHistory", value)}>
+              <SelectTrigger>
+                <SelectValue placeholder="Select clinical history inclusion" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="Yes">Yes - Include clinical history</SelectItem>
+                <SelectItem value="No">No - Skip clinical history</SelectItem>
+                <SelectItem value="Brief">Brief - Summary only</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+        );
+      
+      case 4:
+        return (
+          <div className="space-y-4">
+            <Label>Findings 詳細程度 (Detail Level)</Label>
+            <Select value={wizardData.findingsDetail} onValueChange={(value) => updateWizardData("findingsDetail", value)}>
+              <SelectTrigger>
+                <SelectValue placeholder="Select findings detail level" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="簡略">簡略 - 只針對重要異常或臨床相關 findings</SelectItem>
+                <SelectItem value="中等">中等 - 包含部分正常構造與異常</SelectItem>
+                <SelectItem value="詳盡">詳盡 - 依序描述所有可見解剖構造</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+        );
+      
+      case 5:
+        return (
+          <div className="space-y-4">
+            <Label>Impression 風格 (Impression Style)</Label>
+            <Select value={wizardData.impressionStyle} onValueChange={(value) => updateWizardData("impressionStyle", value)}>
+              <SelectTrigger>
+                <SelectValue placeholder="Select impression style" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="診斷">僅列出診斷</SelectItem>
+                <SelectItem value="診斷+根據">包含診斷與其根據（如描述與診斷之對應關係）</SelectItem>
+                <SelectItem value="包含建議">包含建議（例如追蹤、其他檢查建議）</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+        );
+      
+      case 6:
+        return (
+          <div className="space-y-4">
+            <Label>結構格式 (Structure Format)</Label>
+            <Select value={wizardData.structureFormat} onValueChange={(value) => updateWizardData("structureFormat", value)}>
+              <SelectTrigger>
+                <SelectValue placeholder="Select structure format" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="prose">主述式段落 (Prose)</SelectItem>
+                <SelectItem value="列表">條列式 findings 與 impression</SelectItem>
+                <SelectItem value="ACR">模板格式 - ACR template</SelectItem>
+                <SelectItem value="institutional">模板格式 - Institutional</SelectItem>
+                <SelectItem value="自訂">模板格式 - 自訂</SelectItem>
+              </SelectContent>
+            </Select>
+            {wizardData.structureFormat === "自訂" && (
+              <div className="mt-4">
+                <Label>Custom Template Type</Label>
+                <Input
+                  value={wizardData.templateType}
+                  onChange={(e) => updateWizardData("templateType", e.target.value)}
+                  placeholder="Describe your custom template format"
+                />
+              </div>
+            )}
+          </div>
+        );
+      
+      default:
+        return null;
+    }
+  };
+
+  const isStepValid = () => {
+    switch (currentStep) {
+      case 1: return wizardData.modality !== "";
+      case 2: return wizardData.bodyPart !== "";
+      case 3: return wizardData.clinicalHistory !== "";
+      case 4: return wizardData.findingsDetail !== "";
+      case 5: return wizardData.impressionStyle !== "";
+      case 6: return wizardData.structureFormat !== "" && (wizardData.structureFormat !== "自訂" || wizardData.templateType !== "");
+      default: return false;
+    }
+  };
+
+  return (
+    <div className="space-y-6">
+      <div className="flex items-center justify-between">
+        <div className="text-sm text-gray-500">
+          Step {currentStep} of 6
+        </div>
+        <div className="w-full max-w-xs bg-gray-200 rounded-full h-2 ml-4">
+          <div 
+            className="bg-purple-600 h-2 rounded-full transition-all duration-300"
+            style={{ width: `${(currentStep / 6) * 100}%` }}
+          ></div>
+        </div>
+      </div>
+      
+      <div className="min-h-[120px]">
+        {renderStep()}
+      </div>
+      
+      <div className="flex justify-between">
+        <Button 
+          variant="outline" 
+          onClick={handleBack}
+          disabled={currentStep === 1}
+        >
+          Back
+        </Button>
+        <Button 
+          onClick={handleNext}
+          disabled={!isStepValid() || generatePromptMutation.isPending}
+          className="bg-purple-600 hover:bg-purple-700"
+        >
+          {generatePromptMutation.isPending ? (
+            <>
+              <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2"></div>
+              Generating...
+            </>
+          ) : currentStep === 6 ? (
+            "Generate Prompt"
+          ) : (
+            "Next"
+          )}
+        </Button>
+      </div>
+    </div>
+  );
 }
 
 function PromptForm({ template, onSubmit }: PromptFormProps) {
