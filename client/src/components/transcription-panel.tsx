@@ -28,8 +28,6 @@ export default function TranscriptionPanel({
 }: TranscriptionPanelProps) {
   const [isEditing, setIsEditing] = useState(false);
   const [editedText, setEditedText] = useState(transcription);
-  const [keyboardInput, setKeyboardInput] = useState("");
-  const [isUsingKeyboard, setIsUsingKeyboard] = useState(false);
   const { toast } = useToast();
 
   // AI regenerate report mutation
@@ -92,41 +90,7 @@ export default function TranscriptionPanel({
     regenerateReportMutation.mutate(textToUse);
   };
 
-  const handleKeyboardInputChange = (text: string) => {
-    setKeyboardInput(text);
-    
-    // Clear content when user starts typing
-    if (text.trim() && !isUsingKeyboard) {
-      setIsUsingKeyboard(true);
-      if (onClearContent) {
-        onClearContent();
-      }
-    }
-  };
 
-  const handleKeyboardSubmit = () => {
-    if (!keyboardInput.trim()) {
-      toast({
-        title: "No Text",
-        description: "Please enter some text first.",
-        variant: "destructive",
-      });
-      return;
-    }
-
-    if (!selectedTemplate) {
-      toast({
-        title: "No Template Selected",
-        description: "Please select a template to generate the report.",
-        variant: "destructive",
-      });
-      return;
-    }
-
-    // Update transcription with keyboard input
-    onTranscriptionChange(keyboardInput);
-    regenerateReportMutation.mutate(keyboardInput);
-  };
 
   const getStatus = () => {
     if (currentStep === "transcribing") return { text: "Processing", color: "text-yellow-600" };
