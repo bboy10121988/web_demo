@@ -159,6 +159,7 @@ export default function DictationPage() {
                 selectedTemplate={selectedTemplate}
                 selectedModel={selectedModel}
                 onReportGenerated={handleReportGenerated}
+                onClearContent={handleClearContent}
               />
               
               {/* Generated Report Section */}
