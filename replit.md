@@ -154,3 +154,4 @@ Changelog:
 - June 16, 2025: Updated control panel section title to include step numbering - changed from "選擇或建立報告模板" to "步驟1 選擇或建立報告模板" to provide clear workflow guidance for users
 - June 16, 2025: Updated audio recording section title with step numbering - changed from "按下錄音鍵自動完成報告" to "步驟2 按下錄音鍵 進行語音轉譯" to clarify workflow sequence and focus on transcription rather than full report completion
 - June 16, 2025: Updated text input section title to emphasize AI assistance - changed from "手動輸入關鍵字 自動完成報告" to "或者你也可以手動輸入關鍵字 由AI完成報告" to better communicate the alternative input method and clarify AI's role in report generation
+- June 16, 2025: Updated transcription section title with step numbering and detailed guidance - changed from "語音轉譯結果" to "步驟3 確認語音轉譯結果 若有錯誤 可編輯並重新生成報告" to provide clear step-by-step workflow guidance and emphasize error correction capability
