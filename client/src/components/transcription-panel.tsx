@@ -3,7 +3,7 @@ import { useMutation } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Textarea } from "@/components/ui/textarea";
-import { Edit, RotateCcw, Clock, Wand2, Keyboard, Send } from "lucide-react";
+import { Edit, RotateCcw, Clock, Wand2 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
 
@@ -147,78 +147,37 @@ export default function TranscriptionPanel({
           </div>
         </div>
         
-        <div className="grid grid-cols-2 gap-4 mb-4">
-          {/* Left Side: Audio Transcription */}
-          <div className="space-y-3">
-            <div className="flex items-center space-x-2">
-              <Clock className="h-4 w-4 text-gray-600" />
-              <span className="text-sm font-medium text-gray-700">Audio Transcription</span>
+        {/* Transcription Content */}
+        <div className="mb-4 overflow-y-auto" style={{ height: '200px' }}>
+          {currentStep === "transcribing" ? (
+            <div className="bg-gray-50 rounded-lg p-4 h-full flex items-center justify-center">
+              <div className="text-center">
+                <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-medical-blue mx-auto mb-2"></div>
+                <p className="text-gray-600">Transcribing audio...</p>
+              </div>
             </div>
-            
-            <div className="overflow-y-auto" style={{ height: '200px' }}>
-              {currentStep === "transcribing" ? (
-                <div className="bg-gray-50 rounded-lg p-4 h-full flex items-center justify-center">
-                  <div className="text-center">
-                    <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-medical-blue mx-auto mb-2"></div>
-                    <p className="text-gray-600">Transcribing audio...</p>
+          ) : isEditing ? (
+            <Textarea
+              value={editedText}
+              onChange={(e) => setEditedText(e.target.value)}
+              className="h-full resize-none"
+              placeholder="Transcription will appear here..."
+            />
+          ) : (
+            <div className="bg-gray-50 rounded-lg p-4 h-full">
+              {transcription ? (
+                <div className="space-y-2">
+                  <p className="text-gray-800 leading-relaxed">{transcription}</p>
+                  <div className="flex items-center space-x-2 text-sm text-gray-500 mt-2">
+                    <Clock className="h-4 w-4" />
+                    <span>Transcribed successfully</span>
                   </div>
                 </div>
-              ) : isEditing ? (
-                <Textarea
-                  value={editedText}
-                  onChange={(e) => setEditedText(e.target.value)}
-                  className="h-full resize-none"
-                  placeholder="Transcription will appear here..."
-                />
               ) : (
-                <div className="bg-gray-50 rounded-lg p-4 h-full">
-                  {transcription ? (
-                    <div className="space-y-2">
-                      <p className="text-gray-800 leading-relaxed">{transcription}</p>
-                      <div className="flex items-center space-x-2 text-sm text-gray-500 mt-2">
-                        <Clock className="h-4 w-4" />
-                        <span>Transcribed successfully</span>
-                      </div>
-                    </div>
-                  ) : (
-                    <p className="text-gray-500 italic">Transcription will appear here after recording...</p>
-                  )}
-                </div>
+                <p className="text-gray-500 italic">Transcription will appear here after recording...</p>
               )}
             </div>
-          </div>
-
-          {/* Right Side: Keyboard Input */}
-          <div className="space-y-3">
-            <div className="flex items-center space-x-2">
-              <Keyboard className="h-4 w-4 text-blue-600" />
-              <span className="text-sm font-medium text-gray-700">Text Input</span>
-            </div>
-            
-            <div className="space-y-3">
-              <Textarea
-                value={keyboardInput}
-                onChange={(e) => handleKeyboardInputChange(e.target.value)}
-                className="resize-none"
-                style={{ height: '150px' }}
-                placeholder="Type your medical notes directly here..."
-              />
-              
-              <Button
-                onClick={handleKeyboardSubmit}
-                disabled={regenerateReportMutation.isPending || !keyboardInput.trim()}
-                className="w-full bg-blue-600 hover:bg-blue-700"
-                size="sm"
-              >
-                {regenerateReportMutation.isPending ? (
-                  <Send className="mr-2 h-4 w-4 animate-pulse" />
-                ) : (
-                  <Send className="mr-2 h-4 w-4" />
-                )}
-                Generate Report
-              </Button>
-            </div>
-          </div>
+          )}
         </div>
         
         {/* Transcription Controls */}

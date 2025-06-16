@@ -1,0 +1,122 @@
+import { useState } from "react";
+import { useMutation } from "@tanstack/react-query";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+import { Textarea } from "@/components/ui/textarea";
+import { Keyboard, Send } from "lucide-react";
+import { useToast } from "@/hooks/use-toast";
+import { apiRequest } from "@/lib/queryClient";
+
+interface TextInputSectionProps {
+  selectedTemplate?: number;
+  selectedModel?: string;
+  onReportGenerated?: (report: any) => void;
+  onClearContent?: () => void;
+}
+
+export default function TextInputSection({
+  selectedTemplate,
+  selectedModel = "gpt-4o",
+  onReportGenerated,
+  onClearContent
+}: TextInputSectionProps) {
+  const [keyboardInput, setKeyboardInput] = useState("");
+  const [isUsingKeyboard, setIsUsingKeyboard] = useState(false);
+  const { toast } = useToast();
+
+  // AI generate report mutation
+  const generateReportMutation = useMutation({
+    mutationFn: async (transcriptionText: string) => {
+      const response = await apiRequest("POST", "/api/generate-report", {
+        transcription: transcriptionText,
+        templateId: selectedTemplate,
+        model: selectedModel
+      });
+      return response.json();
+    },
+    onSuccess: (data) => {
+      if (onReportGenerated) {
+        onReportGenerated(data.report);
+      }
+      toast({
+        title: "Report Generated",
+        description: "New report generated from text input.",
+      });
+    },
+    onError: (error) => {
+      toast({
+        title: "Generation Failed",
+        description: "Failed to generate report. Please try again.",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const handleKeyboardInputChange = (text: string) => {
+    setKeyboardInput(text);
+    
+    // Clear content when user starts typing
+    if (text.trim() && !isUsingKeyboard) {
+      setIsUsingKeyboard(true);
+      if (onClearContent) {
+        onClearContent();
+      }
+    }
+  };
+
+  const handleKeyboardSubmit = () => {
+    if (!keyboardInput.trim()) {
+      toast({
+        title: "No Text",
+        description: "Please enter some text first.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    if (!selectedTemplate) {
+      toast({
+        title: "No Template Selected",
+        description: "Please select a template to generate the report.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    generateReportMutation.mutate(keyboardInput);
+  };
+
+  return (
+    <Card>
+      <CardContent className="p-6">
+        <div className="flex items-center space-x-2 mb-4">
+          <Keyboard className="h-4 w-4 text-blue-600" />
+          <h3 className="text-lg font-bold text-gray-900">Text Input</h3>
+        </div>
+        
+        <div className="space-y-4">
+          <Textarea
+            value={keyboardInput}
+            onChange={(e) => handleKeyboardInputChange(e.target.value)}
+            className="resize-none h-32"
+            placeholder="Type your medical notes directly here..."
+          />
+          
+          <Button
+            onClick={handleKeyboardSubmit}
+            disabled={generateReportMutation.isPending || !keyboardInput.trim()}
+            className="w-full bg-blue-600 hover:bg-blue-700"
+            size="sm"
+          >
+            {generateReportMutation.isPending ? (
+              <Send className="mr-2 h-4 w-4 animate-pulse" />
+            ) : (
+              <Send className="mr-2 h-4 w-4" />
+            )}
+            Generate Report
+          </Button>
+        </div>
+      </CardContent>
+    </Card>
+  );
+}

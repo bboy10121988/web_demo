@@ -7,6 +7,7 @@ import TranscriptionPanel from "@/components/transcription-panel";
 import ReportPanel from "@/components/report-panel";
 import AIFeedbackSection from "@/components/ai-feedback-section";
 import PromptManagement from "@/components/prompt-management";
+import TextInputSection from "@/components/text-input-section";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -73,23 +74,9 @@ export default function DictationPage() {
           <div className="max-w-7xl mx-auto">
             <WorkflowSteps currentStep={currentStep} />
 
-            <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
-              {/* Recording Interface */}
-              <div className="lg:col-span-3">
-                <RecordingInterface 
-                  currentStep={currentStep}
-                  onStepChange={setCurrentStep}
-                  onTranscriptionComplete={handleTranscriptionComplete}
-                  patientInfo={{}}
-                  selectedTemplate={selectedTemplate}
-                  selectedModel={selectedModel}
-                  transcription={transcription}
-                  onReportGenerated={handleReportGenerated}
-                  onClearContent={handleClearContent}
-                />
-              </div>
-
-              {/* Control Panel */}
+            {/* Top Row: Control Panel, Audio Recording, Text Input */}
+            <div className="grid grid-cols-1 lg:grid-cols-4 gap-6 mb-8">
+              {/* Left Column: Control Panel */}
               <div className="space-y-6">
                 {/* Report Template */}
                 <Card>
@@ -98,10 +85,10 @@ export default function DictationPage() {
                       <h3 className="text-lg font-bold text-gray-900">Report Template</h3>
                       <Button 
                         size="sm" 
-                        className="bg-medical-blue hover:bg-medical-blue-dark"
+                        className="bg-green-600 hover:bg-green-700"
                         onClick={() => document.getElementById('prompt-management')?.scrollIntoView({ behavior: 'smooth' })}
                       >
-                        Manage Templates
+                        New Prompt
                       </Button>
                     </div>
                     <Select 
@@ -146,6 +133,31 @@ export default function DictationPage() {
                     </Select>
                   </CardContent>
                 </Card>
+              </div>
+
+              {/* Middle Column: Audio Recording */}
+              <div className="lg:col-span-2">
+                <RecordingInterface 
+                  currentStep={currentStep}
+                  onStepChange={setCurrentStep}
+                  onTranscriptionComplete={handleTranscriptionComplete}
+                  patientInfo={{}}
+                  selectedTemplate={selectedTemplate}
+                  selectedModel={selectedModel}
+                  transcription={transcription}
+                  onReportGenerated={handleReportGenerated}
+                  onClearContent={handleClearContent}
+                />
+              </div>
+
+              {/* Right Column: Text Input */}
+              <div>
+                <TextInputSection 
+                  selectedTemplate={selectedTemplate}
+                  selectedModel={selectedModel}
+                  onReportGenerated={handleReportGenerated}
+                  onClearContent={handleClearContent}
+                />
               </div>
             </div>
 
