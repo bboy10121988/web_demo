@@ -212,7 +212,6 @@ export default function MobileDictationPage() {
         {/* Header */}
         <div className="text-center">
           <h1 className="text-2xl font-bold text-gray-900 mb-2">MedScribe Mobile</h1>
-          <p className="text-sm text-gray-600 mb-3">Remote Microphone for Desktop</p>
           
           {/* Connection Status */}
           {sessionId && (
@@ -222,10 +221,6 @@ export default function MobileDictationPage() {
               </Badge>
             </div>
           )}
-          
-          <Badge className={`${getStatusColor()} text-white px-3 py-1`}>
-            {getStatusText()}
-          </Badge>
         </div>
 
 
