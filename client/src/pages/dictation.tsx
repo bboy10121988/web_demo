@@ -88,6 +88,9 @@ export default function DictationPage() {
     // This will also clear the text input and AI feedback sections
   };
 
+  // Get the current URL for QR code generation
+  const mobileUrl = `${window.location.origin}/mobile`;
+
   return (
     <div className="min-h-screen bg-medical-surface">
       
@@ -100,7 +103,10 @@ export default function DictationPage() {
               <p className="text-gray-100 text-xl font-medium mb-4">AI-Powered Medical Dictation System</p>
               <div className="text-gray-200 text-base font-medium">OpenAI Whisper + GPT-4o</div>
             </div>
-
+            
+            <div className="flex items-center space-x-4">
+              <QRCodeGenerator url={mobileUrl} size={150} />
+            </div>
           </div>
         </header>
 

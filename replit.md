@@ -134,3 +134,4 @@ Changelog:
 - June 16, 2025: Removed workflow steps navigation ("Record", "Transcribe", "Generate", "Export") for cleaner interface design
 - June 16, 2025: Added "New Text" button in text input section alongside "Generate Report" button, implemented comprehensive content clearing functionality that clears all sections (text input, transcription, generated report, AI feedback) when either record button or new text button is pressed
 - June 16, 2025: Implemented AI Selection feature in report template dropdown - AI automatically analyzes transcription content and selects the most appropriate prompt template from available options, with backend API endpoint for intelligent template matching
+- June 16, 2025: Created mobile dictation interface accessible via QR code - added QR code generator in header that links to /mobile route with touch-optimized recording interface, same backend API integration for transcription and report generation
