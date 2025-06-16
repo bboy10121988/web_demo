@@ -81,15 +81,8 @@ export default function DictationPage() {
                 {/* Report Template */}
                 <Card>
                   <CardContent className="p-6">
-                    <div className="flex items-center justify-between mb-4">
+                    <div className="mb-4">
                       <h3 className="text-lg font-bold text-gray-900">Report Template</h3>
-                      <Button 
-                        size="sm" 
-                        className="bg-green-600 hover:bg-green-700"
-                        onClick={() => document.getElementById('prompt-management')?.scrollIntoView({ behavior: 'smooth' })}
-                      >
-                        New Prompt
-                      </Button>
                     </div>
                     <Select 
                       value={selectedTemplate?.toString()} 
@@ -136,7 +129,7 @@ export default function DictationPage() {
               </div>
 
               {/* Middle Column: Audio Recording */}
-              <div className="lg:col-span-2">
+              <div className="lg:col-span-1">
                 <RecordingInterface 
                   currentStep={currentStep}
                   onStepChange={setCurrentStep}
@@ -151,7 +144,7 @@ export default function DictationPage() {
               </div>
 
               {/* Right Column: Text Input */}
-              <div>
+              <div className="lg:col-span-1">
                 <TextInputSection 
                   selectedTemplate={selectedTemplate}
                   selectedModel={selectedModel}

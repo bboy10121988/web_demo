@@ -89,9 +89,11 @@ export default function TextInputSection({
   return (
     <Card>
       <CardContent className="p-6">
-        <div className="flex items-center space-x-2 mb-4">
-          <Keyboard className="h-4 w-4 text-blue-600" />
-          <h3 className="text-lg font-bold text-gray-900">Text Input</h3>
+        <div className="flex items-center justify-between mb-6">
+          <h3 className="text-xl font-bold text-gray-900">Text Input</h3>
+          <div className="flex items-center space-x-2">
+            <Keyboard className="h-4 w-4 text-blue-600" />
+          </div>
         </div>
         
         <div className="space-y-4">
