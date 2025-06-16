@@ -248,9 +248,9 @@ export default function MobileDictationPage() {
                   disabled={transcribeAndGenerateMutation.isPending}
                 >
                   {isRecording ? (
-                    <Send className="h-48 w-48" />
+                    <Send style={{ width: '14rem', height: '14rem' }} />
                   ) : (
-                    <Mic className="h-48 w-48" />
+                    <Mic style={{ width: '14rem', height: '14rem' }} />
                   )}
                 </Button>
               </div>
