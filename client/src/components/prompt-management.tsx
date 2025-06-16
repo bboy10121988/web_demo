@@ -147,13 +147,10 @@ export default function PromptManagement() {
 
           <div className="space-y-4">
             {[...templates].sort((a, b) => a.name.localeCompare(b.name)).map((template) => (
-              <div key={template.id} className="border border-gray-200 rounded-lg p-6 hover:shadow-md transition-shadow bg-white">
-                <div className="flex items-start justify-between mb-4">
+              <div key={template.id} className="border border-gray-200 rounded-lg p-4 hover:shadow-md transition-shadow bg-white">
+                <div className="flex items-center justify-between">
                   <div className="flex-1">
-                    <h4 className="text-lg font-semibold text-gray-900 mb-2">{template.name}</h4>
-                    <div className="text-xs text-gray-500 mb-3">
-                      Created: {new Date(template.createdAt!).toLocaleDateString()}
-                    </div>
+                    <h4 className="text-lg font-semibold text-gray-900">{template.name}</h4>
                   </div>
                   <div className="flex items-center space-x-2 ml-4">
                     <Dialog open={editingTemplate?.id === template.id} onOpenChange={(open) => setEditingTemplate(open ? template : null)}>
@@ -183,11 +180,6 @@ export default function PromptManagement() {
                       Delete
                     </Button>
                   </div>
-                </div>
-                <div className="bg-gray-50 rounded-md p-3 mt-3">
-                  <p className="text-xs text-gray-600 font-mono leading-relaxed line-clamp-3">
-                    {template.content.substring(0, 200)}...
-                  </p>
                 </div>
               </div>
             ))}
