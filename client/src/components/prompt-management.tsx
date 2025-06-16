@@ -132,7 +132,7 @@ export default function PromptManagement() {
                 <DialogTrigger asChild>
                   <Button className="bg-green-600 hover:bg-green-700 text-white font-semibold shadow-lg">
                     <Plus className="mr-2 h-4 w-4" />
-                    New Prompt
+                    手動新增模板
                   </Button>
                 </DialogTrigger>
                 <DialogContent>

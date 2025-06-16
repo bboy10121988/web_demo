@@ -160,4 +160,5 @@ Changelog:
 - June 16, 2025: Enhanced AI generated report section title with paste instruction - added "可直接貼於目標區(CTRL-V)" to provide clear guidance on using clipboard functionality and improve workflow efficiency for medical professionals
 - June 16, 2025: Updated QR code instruction text - changed from "使用手機錄製音頻" to "用你的手機直接進行語音輸入 光速完成報告" to emphasize speed and direct input capabilities of mobile interface
 - June 16, 2025: Updated prompt management section title - changed from "模板建立小幫手" to "模板列表管理區" to better reflect the comprehensive template management functionality including viewing, editing, and organizing templates
+- June 16, 2025: Updated manual prompt creation button text - changed from "New Prompt" to "手動新增模板" for complete Chinese interface localization and clearer functionality description
 - June 16, 2025: Updated AI feedback section title with step numbering and detailed usage examples - changed from "AI優化建議" to "步驟5 請AI修正報告(更詳細、更簡明、去除第2點...) 或修改目前模板以符合需求" to provide clear step guidance and practical examples of AI assistance capabilities
