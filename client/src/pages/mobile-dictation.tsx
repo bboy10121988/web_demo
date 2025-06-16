@@ -28,7 +28,7 @@ export default function MobileDictationPage() {
   const sessionId = urlParams.get('session') || '';
   
   // Sync hook for desktop communication
-  const { sendSync } = useWebSocket(sessionId);
+  const { sendSync, isConnected } = useWebSocket(sessionId);
 
   const {
     isRecording,
@@ -74,10 +74,20 @@ export default function MobileDictationPage() {
 
       return response.json();
     },
-    onSuccess: (data) => {
+    onSuccess: async (data) => {
       setTranscription(data.transcription);
       setReportContent(data.report);
       setCurrentStep("completed");
+      
+      // Sync with desktop
+      if (sessionId) {
+        await sendSync({
+          transcription: data.transcription,
+          report: data.report,
+          step: "completed"
+        });
+      }
+      
       toast({
         title: "Success",
         description: "Audio transcribed and report generated successfully.",
@@ -96,28 +106,40 @@ export default function MobileDictationPage() {
 
   // Listen for recording stopped event to submit audio
   useEffect(() => {
-    const handleRecordingStopped = (event: CustomEvent) => {
+    const handleRecordingStopped = async (event: CustomEvent) => {
       if (pendingSubmission && event.detail.audioBlob) {
         setCurrentStep("transcribing");
+        
+        // Sync transcribing step with desktop
+        if (sessionId) {
+          await sendSync({ step: "transcribing" });
+        }
+        
         transcribeAndGenerateMutation.mutate(event.detail.audioBlob);
         setPendingSubmission(false);
       }
     };
 
-    window.addEventListener('recordingStopped', handleRecordingStopped as EventListener);
+    window.addEventListener('recordingStopped', handleRecordingStopped as any);
     return () => {
-      window.removeEventListener('recordingStopped', handleRecordingStopped as EventListener);
+      window.removeEventListener('recordingStopped', handleRecordingStopped as any);
     };
-  }, [pendingSubmission, transcribeAndGenerateMutation]);
+  }, [pendingSubmission, transcribeAndGenerateMutation, sessionId, sendSync]);
 
   // Also handle when audioBlob becomes available
   useEffect(() => {
     if (audioBlob && pendingSubmission) {
       setCurrentStep("transcribing");
+      
+      // Sync transcribing step with desktop
+      if (sessionId) {
+        sendSync({ step: "transcribing" });
+      }
+      
       transcribeAndGenerateMutation.mutate(audioBlob);
       setPendingSubmission(false);
     }
-  }, [audioBlob, pendingSubmission, transcribeAndGenerateMutation]);
+  }, [audioBlob, pendingSubmission, transcribeAndGenerateMutation, sessionId, sendSync]);
 
   const handleStartRecording = async () => {
     try {
@@ -125,6 +147,11 @@ export default function MobileDictationPage() {
       setCurrentStep("recording");
       setTranscription("");
       setReportContent(null);
+      
+      // Sync recording start with desktop
+      if (sessionId) {
+        await sendSync({ step: "recording" });
+      }
     } catch (error) {
       toast({
         title: "Recording Error",
@@ -191,6 +218,17 @@ export default function MobileDictationPage() {
         {/* Header */}
         <div className="text-center">
           <h1 className="text-2xl font-bold text-gray-900 mb-2">MedScribe Mobile</h1>
+          <p className="text-sm text-gray-600 mb-3">Remote Microphone for Desktop</p>
+          
+          {/* Connection Status */}
+          {sessionId && (
+            <div className="mb-3">
+              <Badge variant="outline" className="text-xs">
+                {isConnected ? "🟢 Connected to Desktop" : "🔄 Connecting..."}
+              </Badge>
+            </div>
+          )}
+          
           <Badge className={`${getStatusColor()} text-white px-3 py-1`}>
             {getStatusText()}
           </Badge>
