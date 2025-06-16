@@ -127,8 +127,9 @@ export default function DictationPage() {
               <div className="text-gray-200 text-base font-medium">OpenAI Whisper + GPT-4o</div>
             </div>
             
-            <div className="flex items-center space-x-4">
+            <div className="flex flex-col items-center space-y-2">
               <QRCodeGenerator url={mobileUrl} size={150} />
+              <p className="text-gray-200 text-sm font-medium text-center">Use your phone to record audio</p>
             </div>
           </div>
         </header>

@@ -140,3 +140,4 @@ Changelog:
 - June 16, 2025: Simplified mobile interface design - removed text labels ("Remote Microphone for Desktop", "Tap to Record") for cleaner visual appearance, keeping only essential MedScribe Mobile title and connection status indicator
 - June 16, 2025: Unified Prompt Wizard button styling - updated Report Template section's Prompt Wizard button to match Prompt Management section with purple background, white text, shadow effects, and consistent "Prompt Wizard" label
 - June 16, 2025: Implemented alphabetical sorting for template lists - AI Selection remains at top of report template dropdown, all other templates sorted alphabetically in both report template selector and prompt management section for better organization
+- June 16, 2025: Enhanced QR code visibility - moved QR code to permanent display position in header right side with "Use your phone to record audio" instruction text, eliminating need for button press to access mobile connection
