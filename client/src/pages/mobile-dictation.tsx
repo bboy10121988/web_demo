@@ -250,9 +250,9 @@ export default function MobileDictationPage() {
                   <Button
                     onClick={handleStartRecording}
                     size="lg"
-                    className="bg-red-500 hover:bg-red-600 text-white rounded-full w-16 h-16"
+                    className="bg-red-500 hover:bg-red-600 text-white rounded-full w-32 h-32"
                   >
-                    <Mic className="h-8 w-8" />
+                    <Mic className="h-16 w-16" />
                   </Button>
                 )}
 
@@ -262,18 +262,18 @@ export default function MobileDictationPage() {
                       onClick={isPaused ? resumeRecording : pauseRecording}
                       size="lg"
                       variant="outline"
-                      className="rounded-full w-12 h-12"
+                      className="rounded-full w-24 h-24"
                     >
-                      {isPaused ? <Play className="h-6 w-6" /> : <Pause className="h-6 w-6" />}
+                      {isPaused ? <Play className="h-12 w-12" /> : <Pause className="h-12 w-12" />}
                     </Button>
                     
                     <Button
                       onClick={handleStopAndSubmit}
                       size="lg"
-                      className="bg-green-500 hover:bg-green-600 text-white rounded-full w-12 h-12"
+                      className="bg-green-500 hover:bg-green-600 text-white rounded-full w-24 h-24"
                       disabled={transcribeAndGenerateMutation.isPending}
                     >
-                      <Send className="h-6 w-6" />
+                      <Send className="h-12 w-12" />
                     </Button>
                   </>
                 )}
@@ -283,19 +283,19 @@ export default function MobileDictationPage() {
                     <Button
                       onClick={handleStopAndSubmit}
                       size="lg"
-                      className="bg-green-500 hover:bg-green-600 text-white rounded-full w-12 h-12"
+                      className="bg-green-500 hover:bg-green-600 text-white rounded-full w-24 h-24"
                       disabled={transcribeAndGenerateMutation.isPending}
                     >
-                      <Send className="h-6 w-6" />
+                      <Send className="h-12 w-12" />
                     </Button>
                     
                     <Button
                       onClick={handleNewRecording}
                       size="lg"
                       variant="outline"
-                      className="rounded-full w-12 h-12"
+                      className="rounded-full w-24 h-24"
                     >
-                      <Square className="h-6 w-6" />
+                      <Square className="h-12 w-12" />
                     </Button>
                   </>
                 )}
@@ -304,9 +304,9 @@ export default function MobileDictationPage() {
                   <Button
                     onClick={handleNewRecording}
                     size="lg"
-                    className="bg-blue-500 hover:bg-blue-600 text-white rounded-full w-16 h-16"
+                    className="bg-blue-500 hover:bg-blue-600 text-white rounded-full w-32 h-32"
                   >
-                    <Mic className="h-8 w-8" />
+                    <Mic className="h-16 w-16" />
                   </Button>
                 )}
               </div>
