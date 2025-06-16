@@ -758,5 +758,62 @@ Make the prompt professional, medically accurate, and suitable for AI-assisted r
   });
 
   const httpServer = createServer(app);
+  
+  // Set up WebSocket server for real-time sync between desktop and mobile
+  const wss = new WebSocketServer({ port: 8080 });
+  
+  // Store connected clients by session ID
+  const clients = new Map<string, Set<any>>();
+  
+  wss.on('connection', (ws, req) => {
+    console.log('WebSocket client connected');
+    
+    let sessionId: string | null = null;
+    
+    ws.on('message', (message) => {
+      try {
+        const data = JSON.parse(message.toString());
+        
+        if (data.type === 'join') {
+          sessionId = data.sessionId;
+          if (!clients.has(sessionId)) {
+            clients.set(sessionId, new Set());
+          }
+          clients.get(sessionId)!.add(ws);
+          console.log(`Client joined session: ${sessionId}`);
+        }
+        
+        if (data.type === 'sync') {
+          // Broadcast to all clients in the same session
+          if (sessionId && clients.has(sessionId)) {
+            const sessionClients = clients.get(sessionId)!;
+            sessionClients.forEach(client => {
+              if (client !== ws && client.readyState === 1) {
+                client.send(JSON.stringify({
+                  type: 'update',
+                  transcription: data.transcription,
+                  report: data.report,
+                  step: data.step
+                }));
+              }
+            });
+          }
+        }
+      } catch (error) {
+        console.error('WebSocket message error:', error);
+      }
+    });
+    
+    ws.on('close', () => {
+      if (sessionId && clients.has(sessionId)) {
+        clients.get(sessionId)!.delete(ws);
+        if (clients.get(sessionId)!.size === 0) {
+          clients.delete(sessionId);
+        }
+      }
+      console.log('WebSocket client disconnected');
+    });
+  });
+  
   return httpServer;
 }

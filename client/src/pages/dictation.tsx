@@ -1,6 +1,7 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { useToast } from "@/hooks/use-toast";
+import { useWebSocket } from "@/hooks/useWebSocket";
 
 import RecordingInterface from "@/components/recording-interface";
 import TranscriptionPanel from "@/components/transcription-panel";
@@ -26,7 +27,25 @@ export default function DictationPage() {
   const [transcription, setTranscription] = useState("");
   const [reportContent, setReportContent] = useState<any>(null);
   const [isWizardOpen, setIsWizardOpen] = useState(false);
+  const [sessionId] = useState(() => Math.random().toString(36).substring(7));
   const { toast } = useToast();
+
+  // WebSocket connection for syncing with mobile
+  const { isConnected, onUpdate } = useWebSocket(sessionId);
+
+  useEffect(() => {
+    onUpdate((data) => {
+      if (data.transcription) {
+        setTranscription(data.transcription);
+      }
+      if (data.report) {
+        setReportContent(data.report);
+      }
+      if (data.step) {
+        setCurrentStep(data.step as "recording" | "transcribing" | "generating" | "completed");
+      }
+    });
+  }, [onUpdate]);
 
   const { data: templates = [] } = useQuery<PromptTemplate[]>({
     queryKey: ["/api/prompt-templates/active"],
