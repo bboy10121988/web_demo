@@ -32,13 +32,10 @@ export default function MobileDictationPage() {
 
   const {
     isRecording,
-    isPaused,
     duration,
     audioBlob,
     startRecording,
     stopRecording,
-    pauseRecording,
-    resumeRecording,
     reset
   } = useAudioRecorder();
 
@@ -197,18 +194,16 @@ export default function MobileDictationPage() {
   const getStatusText = () => {
     if (currentStep === "transcribing") return "Transcribing audio...";
     if (currentStep === "generating") return "Generating report...";
-    if (currentStep === "completed") return "Completed";
-    if (isRecording && !isPaused) return "Recording...";
-    if (isPaused) return "Paused";
-    return "Ready to record";
+    if (currentStep === "completed") return "Sent to Desktop";
+    if (isRecording) return "Recording - Tap to Send";
+    return "Tap to Record";
   };
 
   const getStatusColor = () => {
     if (currentStep === "transcribing" || currentStep === "generating") return "bg-blue-500";
     if (currentStep === "completed") return "bg-green-500";
-    if (isRecording && !isPaused) return "bg-red-500";
-    if (isPaused) return "bg-yellow-500";
-    return "bg-gray-500";
+    if (isRecording) return "bg-red-500";
+    return "bg-red-500";
   };
 
   return (
@@ -245,70 +240,19 @@ export default function MobileDictationPage() {
                 </div>
               )}
               
-              <div className="flex justify-center space-x-4">
-                {!isRecording && !audioBlob && (
-                  <Button
-                    onClick={handleStartRecording}
-                    size="lg"
-                    className="bg-red-500 hover:bg-red-600 text-white rounded-full w-32 h-32"
-                  >
-                    <Mic className="h-16 w-16" />
-                  </Button>
-                )}
-
-                {isRecording && (
-                  <>
-                    <Button
-                      onClick={isPaused ? resumeRecording : pauseRecording}
-                      size="lg"
-                      variant="outline"
-                      className="rounded-full w-24 h-24"
-                    >
-                      {isPaused ? <Play className="h-12 w-12" /> : <Pause className="h-12 w-12" />}
-                    </Button>
-                    
-                    <Button
-                      onClick={handleStopAndSubmit}
-                      size="lg"
-                      className="bg-green-500 hover:bg-green-600 text-white rounded-full w-24 h-24"
-                      disabled={transcribeAndGenerateMutation.isPending}
-                    >
-                      <Send className="h-12 w-12" />
-                    </Button>
-                  </>
-                )}
-
-                {audioBlob && !isRecording && currentStep === "recording" && (
-                  <>
-                    <Button
-                      onClick={handleStopAndSubmit}
-                      size="lg"
-                      className="bg-green-500 hover:bg-green-600 text-white rounded-full w-24 h-24"
-                      disabled={transcribeAndGenerateMutation.isPending}
-                    >
-                      <Send className="h-12 w-12" />
-                    </Button>
-                    
-                    <Button
-                      onClick={handleNewRecording}
-                      size="lg"
-                      variant="outline"
-                      className="rounded-full w-24 h-24"
-                    >
-                      <Square className="h-12 w-12" />
-                    </Button>
-                  </>
-                )}
-
-                {currentStep === "completed" && (
-                  <Button
-                    onClick={handleNewRecording}
-                    size="lg"
-                    className="bg-blue-500 hover:bg-blue-600 text-white rounded-full w-32 h-32"
-                  >
-                    <Mic className="h-16 w-16" />
-                  </Button>
-                )}
+              <div className="flex justify-center">
+                <Button
+                  onClick={isRecording ? handleStopAndSubmit : handleStartRecording}
+                  size="lg"
+                  className="bg-red-500 hover:bg-red-600 text-white rounded-full w-64 h-64"
+                  disabled={transcribeAndGenerateMutation.isPending}
+                >
+                  {isRecording ? (
+                    <Send className="h-32 w-32" />
+                  ) : (
+                    <Mic className="h-32 w-32" />
+                  )}
+                </Button>
               </div>
 
               {transcribeAndGenerateMutation.isPending && (
