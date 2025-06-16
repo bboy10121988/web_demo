@@ -335,32 +335,55 @@ Respond with only the template ID number that best matches the content and medic
               `ID ${t.id}: ${t.name} - ${t.content.substring(0, 150)}...`
             ).join('\n');
             
-            const selectionPrompt = `Analyze this medical transcription and select the most appropriate template:
+            const selectionPrompt = `You are a medical AI assistant specializing in radiology report template selection. Analyze the following medical transcription and select the most appropriate template based on imaging modality, body part, and clinical context.
 
-Transcription: "${transcription}"
+Medical Transcription: "${transcription}"
 
-Available Templates:
+Available Report Templates:
 ${templateDescriptions}
 
-Respond with only the template ID number that best matches the content and medical specialty of the transcription.`;
+Instructions:
+1. Identify the imaging modality (CT, MRI, X-ray, ultrasound, etc.)
+2. Identify the body part or anatomical region being examined
+3. Match with the most suitable template from the list above
+4. Respond with ONLY the template ID number (just the number, nothing else)
+
+Examples:
+- Brain CT/MRI content → select brain-related template ID
+- Chest X-ray content → select chest/thorax template ID
+- Abdominal scan content → select abdomen template ID
+
+Template ID:`;
+
+            console.log("AI Template Selection - Available templates:", templates.map(t => `${t.id}: ${t.name}`));
+            console.log("AI Template Selection - Transcription content:", transcription.substring(0, 200) + "...");
 
             const selectionResponse = await openai.chat.completions.create({
               model: "gpt-4o",
               messages: [
-                { role: "system", content: "You are a medical AI assistant. Analyze the transcription and return only the ID number of the most suitable template." },
+                { role: "system", content: "You are a medical AI assistant specializing in radiology report template selection. Return only the template ID number." },
                 { role: "user", content: selectionPrompt }
               ],
               temperature: 0.1,
-              max_tokens: 10
+              max_tokens: 20
             });
 
-            const selectedTemplateId = parseInt(selectionResponse.choices[0].message.content?.trim() || "");
+            const aiResponse = selectionResponse.choices[0].message.content?.trim() || "";
+            console.log("AI Template Selection - Raw AI response:", aiResponse);
+            
+            const selectedTemplateId = parseInt(aiResponse);
+            console.log("AI Template Selection - Parsed template ID:", selectedTemplateId);
             
             if (!isNaN(selectedTemplateId)) {
               const selectedTemplate = templates.find(t => t.id === selectedTemplateId);
               if (selectedTemplate) {
+                console.log("AI Template Selection - Selected template:", selectedTemplate.name);
                 promptTemplate = selectedTemplate.content;
+              } else {
+                console.log("AI Template Selection - Template not found for ID:", selectedTemplateId);
               }
+            } else {
+              console.log("AI Template Selection - Failed to parse template ID from response:", aiResponse);
             }
           }
         } catch (error) {
