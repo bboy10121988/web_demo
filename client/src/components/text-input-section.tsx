@@ -3,7 +3,7 @@ import { useMutation } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Textarea } from "@/components/ui/textarea";
-import { Keyboard, Send } from "lucide-react";
+import { Keyboard, Send, RotateCcw } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
 
@@ -86,6 +86,18 @@ export default function TextInputSection({
     generateReportMutation.mutate(keyboardInput);
   };
 
+  const handleNewText = () => {
+    setKeyboardInput("");
+    setIsUsingKeyboard(false);
+    if (onClearContent) {
+      onClearContent();
+    }
+    toast({
+      title: "Content Cleared",
+      description: "All sections have been cleared for new input.",
+    });
+  };
+
   return (
     <Card>
       <CardContent className="p-6">
@@ -111,19 +123,29 @@ export default function TextInputSection({
             <div className="text-sm text-gray-500">
               {keyboardInput.length} characters
             </div>
-            <Button
-              onClick={handleKeyboardSubmit}
-              disabled={generateReportMutation.isPending || !keyboardInput.trim()}
-              className="bg-blue-600 hover:bg-blue-700"
-              size="sm"
-            >
-              {generateReportMutation.isPending ? (
-                <Send className="mr-2 h-4 w-4 animate-pulse" />
-              ) : (
-                <Send className="mr-2 h-4 w-4" />
-              )}
-              Generate Report
-            </Button>
+            <div className="flex items-center space-x-2">
+              <Button
+                onClick={handleNewText}
+                variant="outline"
+                size="sm"
+              >
+                <RotateCcw className="mr-2 h-4 w-4" />
+                New Text
+              </Button>
+              <Button
+                onClick={handleKeyboardSubmit}
+                disabled={generateReportMutation.isPending || !keyboardInput.trim()}
+                className="bg-blue-600 hover:bg-blue-700"
+                size="sm"
+              >
+                {generateReportMutation.isPending ? (
+                  <Send className="mr-2 h-4 w-4 animate-pulse" />
+                ) : (
+                  <Send className="mr-2 h-4 w-4" />
+                )}
+                Generate Report
+              </Button>
+            </div>
           </div>
         </div>
       </CardContent>

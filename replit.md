@@ -132,3 +132,4 @@ Changelog:
 - June 16, 2025: Redesigned top layout - moved text input to top-right corner with control panel (left), audio recording (center), text input (right) in symmetrical columns, removed green "New Prompt" button from template section, matched text input title font with audio recording title
 - June 16, 2025: Enhanced layout optimization - moved control panel to top row, expanded audio recording and text input to full-width equal columns for better space utilization, implemented auto-height text area (200px-600px) with character counter
 - June 16, 2025: Removed workflow steps navigation ("Record", "Transcribe", "Generate", "Export") for cleaner interface design
+- June 16, 2025: Added "New Text" button in text input section alongside "Generate Report" button, implemented comprehensive content clearing functionality that clears all sections (text input, transcription, generated report, AI feedback) when either record button or new text button is pressed

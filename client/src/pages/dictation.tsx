@@ -51,6 +51,7 @@ export default function DictationPage() {
     setTranscription("");
     setReportContent(null);
     setCurrentStep("recording");
+    // This will also clear the text input and AI feedback sections
   };
 
   return (
