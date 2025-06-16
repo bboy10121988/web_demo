@@ -147,3 +147,4 @@ Changelog:
 - June 16, 2025: Unified section title styling - standardized all section headers with consistent font design (text-xl, font-extrabold, text-slate-800, tracking-tight) for improved visual hierarchy and professional appearance
 - June 16, 2025: Simplified interface elements - removed Audio Recording status text, Text Input keyboard icon, AI Feedback message icon, and added Prompt Management cards indentation for cleaner visual design
 - June 16, 2025: Enhanced Audio Recording controls - increased all button icons from h-12 w-12 to h-20 w-20 (80px) for improved visibility and user interaction experience
+- June 16, 2025: Set Report Template dropdown default to "AI Selection" for immediate intelligent template matching without manual selection

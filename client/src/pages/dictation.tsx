@@ -22,7 +22,7 @@ import type { PromptTemplate, InsertPromptTemplate } from "@shared/schema";
 
 export default function DictationPage() {
   const [currentStep, setCurrentStep] = useState<"recording" | "transcribing" | "generating" | "completed">("recording");
-  const [selectedTemplate, setSelectedTemplate] = useState<string | undefined>();
+  const [selectedTemplate, setSelectedTemplate] = useState<string | undefined>("AI Selection");
   const [selectedModel, setSelectedModel] = useState<string>("gpt-4o");
   const [transcription, setTranscription] = useState("");
   const [reportContent, setReportContent] = useState<any>(null);
