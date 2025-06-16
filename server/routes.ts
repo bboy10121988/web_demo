@@ -364,6 +364,73 @@ ${reportContent}`;
     }
   });
 
+  // AI feedback endpoint
+  app.post("/api/ai-feedback", async (req, res) => {
+    try {
+      const { reportContent, feedback, templateId, model = "gpt-4o" } = req.body;
+
+      if (!reportContent || !feedback) {
+        return res.status(400).json({ message: "Report content and feedback are required" });
+      }
+
+      let promptTemplate = "You are a medical AI assistant. Improve medical reports based on user feedback while maintaining medical accuracy and professional standards.";
+      
+      if (templateId) {
+        const template = await storage.getPromptTemplate(templateId);
+        if (template) {
+          promptTemplate = `You are a medical AI assistant. Use the following template guidelines to improve medical reports based on user feedback while maintaining medical accuracy and professional standards:
+
+Template Guidelines:
+${template.content}`;
+        }
+      }
+
+      const systemPrompt = promptTemplate;
+      const userContent = `Please improve the following medical report based on the specific feedback provided:
+
+CURRENT REPORT:
+${reportContent}
+
+USER FEEDBACK:
+${feedback}
+
+Please revise the report according to the feedback while:
+- Maintaining medical accuracy and professional terminology
+- Following proper medical report structure
+- Ensuring clinical relevance and clarity
+- Keeping the same general format and essential information
+
+Return only the improved report without any additional commentary.`;
+
+      const response = await openai.chat.completions.create({
+        model: model,
+        messages: [
+          {
+            role: "system",
+            content: systemPrompt
+          },
+          {
+            role: "user",
+            content: userContent
+          }
+        ],
+        temperature: 0.3,
+        max_tokens: 2000,
+        top_p: 0.9
+      });
+
+      const improvedReport = response.choices[0].message.content || reportContent;
+      
+      res.json({
+        improvedReport: improvedReport,
+        usage: response.usage
+      });
+    } catch (error) {
+      console.error("AI feedback error:", error);
+      res.status(500).json({ message: "Failed to process feedback" });
+    }
+  });
+
   // Prompt template routes
   app.get("/api/prompt-templates", async (req, res) => {
     try {
