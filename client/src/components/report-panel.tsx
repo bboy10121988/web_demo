@@ -139,26 +139,25 @@ ${report.impression || "N/A"}`;
               </div>
             </div>
           ) : isEditing ? (
-            <textarea
-              value={typeof editedReport === 'string' ? editedReport : JSON.stringify(editedReport, null, 2)}
-              onChange={(e) => {
-                setEditedReport(e.target.value);
-                // Auto-resize the textarea
-                const target = e.target as HTMLTextAreaElement;
-                target.style.height = 'auto';
-                target.style.height = Math.max(200, target.scrollHeight) + 'px';
-              }}
-              className="w-full resize-none font-mono text-sm border border-gray-300 rounded-lg p-4 focus:outline-none focus:ring-2 focus:ring-medical-blue"
-              style={{
-                minHeight: '200px',
-                overflow: 'hidden'
-              }}
-              onInput={(e) => {
-                const target = e.target as HTMLTextAreaElement;
-                target.style.height = 'auto';
-                target.style.height = Math.max(200, target.scrollHeight) + 'px';
-              }}
-            />
+            <div className="bg-gray-50 rounded-lg p-4 min-h-full">
+              <textarea
+                value={typeof editedReport === 'string' ? editedReport : JSON.stringify(editedReport, null, 2)}
+                onChange={(e) => {
+                  setEditedReport(e.target.value);
+                }}
+                className="w-full resize-none bg-transparent border-none outline-none text-sm text-gray-800 whitespace-pre-wrap font-normal leading-relaxed"
+                style={{
+                  minHeight: '100%',
+                  overflow: 'hidden',
+                  fontFamily: 'inherit'
+                }}
+                onInput={(e) => {
+                  const target = e.target as HTMLTextAreaElement;
+                  target.style.height = 'auto';
+                  target.style.height = target.scrollHeight + 'px';
+                }}
+              />
+            </div>
           ) : (
             <div className="bg-gray-50 rounded-lg p-4 min-h-full overflow-y-auto">
               {reportContent ? (

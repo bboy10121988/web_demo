@@ -122,3 +122,5 @@ Changelog:
 - June 16, 2025: Added Prompt Wizard feature - AI-guided template creation with 6-question workflow: imaging modality, body part, clinical history inclusion, findings detail level, impression style, and structure format selection
 - June 16, 2025: Converted all Prompt Wizard questions to English for international accessibility
 - June 16, 2025: Implemented auto-height textarea for Generated Report editing mode - eliminates scrolling with dynamic height adjustment (200px min, 600px max)
+- June 16, 2025: Enhanced Generated Report auto-height system for both viewing and editing modes - removes all height restrictions to display complete content without scrolling
+- June 16, 2025: Fixed editing mode visual consistency - maintains identical font, spacing, and background appearance when switching between view and edit modes
