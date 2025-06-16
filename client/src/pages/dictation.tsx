@@ -5,6 +5,7 @@ import WorkflowSteps from "@/components/workflow-steps";
 import RecordingInterface from "@/components/recording-interface";
 import TranscriptionPanel from "@/components/transcription-panel";
 import ReportPanel from "@/components/report-panel";
+import AIFeedbackSection from "@/components/ai-feedback-section";
 import PromptManagement from "@/components/prompt-management";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -39,6 +40,10 @@ export default function DictationPage() {
   const handleReportGenerated = (report: any) => {
     setReportContent(report);
     setCurrentStep("completed");
+  };
+
+  const handleReportImproved = (improvedReport: string) => {
+    setReportContent(improvedReport);
   };
 
   return (
@@ -155,6 +160,18 @@ export default function DictationPage() {
                 transcription={transcription}
               />
             </div>
+
+            {/* AI Feedback Section */}
+            {reportContent && (
+              <div className="mt-6">
+                <AIFeedbackSection
+                  reportContent={reportContent}
+                  selectedTemplate={selectedTemplate}
+                  selectedModel={selectedModel}
+                  onReportImproved={handleReportImproved}
+                />
+              </div>
+            )}
 
             {/* Prompt Management */}
             <div id="prompt-management">

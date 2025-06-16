@@ -1,11 +1,9 @@
 import { useState, useEffect } from "react";
-import { useMutation } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Textarea } from "@/components/ui/textarea";
-import { Edit, Download, Copy, MessageSquare, Send } from "lucide-react";
+import { Edit, Download, Copy } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
-import { apiRequest } from "@/lib/queryClient";
 
 interface ReportPanelProps {
   reportContent: any;
@@ -24,47 +22,9 @@ export default function ReportPanel({
 }: ReportPanelProps) {
   const [isEditing, setIsEditing] = useState(false);
   const [editedReport, setEditedReport] = useState(reportContent);
-  const [showFeedback, setShowFeedback] = useState(false);
-  const [feedback, setFeedback] = useState("");
   const { toast } = useToast();
 
-  // AI feedback mutation
-  const feedbackMutation = useMutation({
-    mutationFn: async (userFeedback: string) => {
-      const response = await apiRequest("POST", "/api/ai-feedback", {
-        reportContent: typeof reportContent === 'string' ? reportContent : JSON.stringify(reportContent, null, 2),
-        feedback: userFeedback,
-        templateId: selectedTemplate,
-        model: selectedModel
-      });
-      return response.json();
-    },
-    onSuccess: (data) => {
-      setEditedReport(data.improvedReport);
-      setFeedback("");
-      setShowFeedback(false);
-      
-      // Auto-copy the improved report
-      navigator.clipboard.writeText(data.improvedReport).then(() => {
-        toast({
-          title: "Report Improved & Copied",
-          description: "Report has been rephrased based on your feedback and copied to clipboard.",
-        });
-      }).catch(() => {
-        toast({
-          title: "Report Improved",
-          description: "Report has been rephrased. Please copy manually if needed.",
-        });
-      });
-    },
-    onError: (error) => {
-      toast({
-        title: "AI Feedback Failed",
-        description: "Unable to process feedback. Please try again.",
-        variant: "destructive",
-      });
-    },
-  });
+
 
   // Auto-copy to clipboard when report is generated
   useEffect(() => {
@@ -125,27 +85,7 @@ export default function ReportPanel({
     });
   };
 
-  const handleFeedbackSubmit = () => {
-    if (!feedback.trim()) {
-      toast({
-        title: "No Feedback",
-        description: "Please provide feedback for the AI to improve the report.",
-        variant: "destructive",
-      });
-      return;
-    }
-    
-    if (!selectedTemplate) {
-      toast({
-        title: "No Template Selected",
-        description: "Please select a template to use AI feedback.",
-        variant: "destructive",
-      });
-      return;
-    }
 
-    feedbackMutation.mutate(feedback);
-  };
 
   const formatReportForExport = (report: any) => {
     if (!report) return "";
@@ -245,43 +185,7 @@ ${report.impression || "N/A"}`;
           )}
         </div>
         
-        {/* AI Feedback Section */}
-        {showFeedback && (
-          <div className="mb-4 p-4 bg-blue-50 rounded-lg border">
-            <h4 className="text-sm font-medium text-gray-900 mb-2">AI Feedback</h4>
-            <p className="text-xs text-gray-600 mb-3">Tell the AI how to improve this report:</p>
-            <div className="space-y-3">
-              <Textarea
-                value={feedback}
-                onChange={(e) => setFeedback(e.target.value)}
-                placeholder="Example: Make it more concise, add more technical details, change the tone to be more formal..."
-                className="text-sm h-20 resize-none"
-              />
-              <div className="flex items-center justify-between">
-                <Button
-                  onClick={() => setShowFeedback(false)}
-                  variant="outline"
-                  size="sm"
-                >
-                  Cancel
-                </Button>
-                <Button
-                  onClick={handleFeedbackSubmit}
-                  size="sm"
-                  disabled={feedbackMutation.isPending}
-                  className="bg-blue-600 hover:bg-blue-700"
-                >
-                  {feedbackMutation.isPending ? (
-                    <Send className="mr-1 h-3 w-3 animate-pulse" />
-                  ) : (
-                    <Send className="mr-1 h-3 w-3" />
-                  )}
-                  Improve Report
-                </Button>
-              </div>
-            </div>
-          </div>
-        )}
+
 
         {/* Report Controls */}
         <div className="flex items-center justify-between">
@@ -305,16 +209,7 @@ ${report.impression || "N/A"}`;
               <Copy className="mr-1 h-4 w-4" />
               Copy
             </Button>
-            <Button
-              onClick={() => setShowFeedback(!showFeedback)}
-              variant="outline"
-              size="sm"
-              disabled={!reportContent}
-              className="bg-purple-50 hover:bg-purple-100"
-            >
-              <MessageSquare className="mr-1 h-4 w-4" />
-              AI Feedback
-            </Button>
+
           </div>
           <Button
             onClick={handleExport}
