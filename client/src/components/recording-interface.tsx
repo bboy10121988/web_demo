@@ -276,14 +276,14 @@ export default function RecordingInterface({
               className="w-32 h-32 rounded-full bg-red-500 hover:bg-red-600 text-white shadow-lg"
               disabled={transcribeMutation.isPending || generateReportMutation.isPending}
             >
-              <Mic className="h-16 w-16" />
+              <Mic className="h-20 w-20" />
             </Button>
           ) : (
             <Button
               onClick={handleStopRecording}
               className="w-32 h-32 rounded-full bg-red-500 hover:bg-red-600 text-white shadow-lg animate-pulse"
             >
-              <Square className="h-16 w-16" />
+              <Square className="h-20 w-20" />
             </Button>
           )}
           
@@ -292,7 +292,7 @@ export default function RecordingInterface({
             className="w-32 h-32 rounded-full bg-gray-300 hover:bg-gray-400 text-gray-700"
             disabled={!isRecording}
           >
-            <Pause className="h-16 w-16" />
+            <Pause className="h-20 w-20" />
           </Button>
           
           {isRecording ? (
@@ -301,14 +301,14 @@ export default function RecordingInterface({
               className="w-32 h-32 rounded-full bg-green-500 hover:bg-green-600 text-white"
               disabled={transcribeMutation.isPending || generateReportMutation.isPending}
             >
-              <Send className="h-16 w-16" />
+              <Send className="h-20 w-20" />
             </Button>
           ) : (
             <Button
               onClick={handleRestart}
               className="w-32 h-32 rounded-full bg-gray-300 hover:bg-gray-400 text-gray-700"
             >
-              <RotateCcw className="h-16 w-16" />
+              <RotateCcw className="h-20 w-20" />
             </Button>
           )}
         </div>
