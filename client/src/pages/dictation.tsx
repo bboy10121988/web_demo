@@ -46,6 +46,12 @@ export default function DictationPage() {
     setReportContent(improvedReport);
   };
 
+  const handleClearContent = () => {
+    setTranscription("");
+    setReportContent(null);
+    setCurrentStep("recording");
+  };
+
   return (
     <div className="min-h-screen bg-medical-surface">
       
@@ -79,6 +85,7 @@ export default function DictationPage() {
                   selectedModel={selectedModel}
                   transcription={transcription}
                   onReportGenerated={handleReportGenerated}
+                  onClearContent={handleClearContent}
                 />
               </div>
 

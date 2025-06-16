@@ -125,3 +125,4 @@ Changelog:
 - June 16, 2025: Enhanced Generated Report auto-height system for both viewing and editing modes - removes all height restrictions to display complete content without scrolling
 - June 16, 2025: Fixed editing mode visual consistency - maintains identical font, spacing, and background appearance when switching between view and edit modes
 - June 16, 2025: Resolved editing mode height issue - ensures full report content is visible with proper auto-height adjustment (300px minimum) instead of showing only one line
+- June 16, 2025: Added automatic content clearing when starting new recording - clears transcription and generated report sections for fresh workflow start

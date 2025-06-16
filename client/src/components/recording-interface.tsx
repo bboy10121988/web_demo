@@ -16,6 +16,7 @@ interface RecordingInterfaceProps {
   selectedModel: string;
   transcription: string;
   onReportGenerated: (report: any) => void;
+  onClearContent?: () => void;
 }
 
 export default function RecordingInterface({
@@ -26,7 +27,8 @@ export default function RecordingInterface({
   selectedTemplate,
   selectedModel,
   transcription,
-  onReportGenerated
+  onReportGenerated,
+  onClearContent
 }: RecordingInterfaceProps) {
   const { toast } = useToast();
   const audioRef = useRef<Blob | null>(null);
@@ -161,6 +163,10 @@ export default function RecordingInterface({
 
   const handleStartRecording = async () => {
     try {
+      // Clear previous content when starting new recording
+      if (onClearContent) {
+        onClearContent();
+      }
       await startRecording();
     } catch (error) {
       toast({
