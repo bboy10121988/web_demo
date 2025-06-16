@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { MessageSquare, Send, FileText } from "lucide-react";
+import { Send, FileText } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
 import type { PromptTemplate } from "@shared/schema";
@@ -136,7 +136,6 @@ export default function AIFeedbackSection({
     <Card className="w-full hover:shadow-md transition-shadow">
       <CardContent className="p-4">
         <div className="flex items-center mb-3">
-          <MessageSquare className="mr-2 h-4 w-4 text-purple-600" />
           <h3 className="text-xl font-extrabold text-slate-800 tracking-tight">AI Feedback</h3>
         </div>
         
@@ -177,9 +176,9 @@ export default function AIFeedbackSection({
               size="sm"
             >
               {feedbackMutation.isPending ? (
-                <MessageSquare className="mr-1 h-3 w-3 animate-pulse" />
+                <Send className="mr-1 h-3 w-3 animate-pulse" />
               ) : (
-                <MessageSquare className="mr-1 h-3 w-3" />
+                <Send className="mr-1 h-3 w-3" />
               )}
               Improve Report
             </Button>

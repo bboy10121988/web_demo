@@ -145,7 +145,7 @@ export default function PromptManagement() {
             </div>
           </div>
 
-          <div className="space-y-4">
+          <div className="space-y-4 ml-6">
             {[...templates].sort((a, b) => a.name.localeCompare(b.name)).map((template) => (
               <div key={template.id} className="border border-gray-200 rounded-lg p-4 hover:shadow-md transition-shadow bg-white">
                 <div className="flex items-center justify-between">

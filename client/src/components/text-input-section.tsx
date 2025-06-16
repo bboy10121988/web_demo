@@ -3,7 +3,7 @@ import { useMutation } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Textarea } from "@/components/ui/textarea";
-import { Keyboard, Send, RotateCcw } from "lucide-react";
+import { Send, RotateCcw } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
 
@@ -104,9 +104,6 @@ export default function TextInputSection({
       <CardContent className="p-6">
         <div className="flex items-center justify-between mb-6">
           <h3 className="text-xl font-extrabold text-slate-800 tracking-tight">Text Input</h3>
-          <div className="flex items-center space-x-2">
-            <Keyboard className="h-4 w-4 text-blue-600" />
-          </div>
         </div>
         
         <div className="space-y-4">
