@@ -718,10 +718,20 @@ Make the prompt professional, medically accurate, and suitable for AI-assisted r
   });
 
   // Prompt template routes
-  app.get("/api/prompt-templates", isAuthenticated, async (req: any, res) => {
+  app.get("/api/prompt-templates", async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
-      const templates = await storage.getPromptTemplates(userId);
+      // Allow guest access to system templates or user-specific templates
+      const userId = req.user?.claims?.sub;
+      let templates;
+      
+      if (userId) {
+        // Authenticated user - get their templates
+        templates = await storage.getPromptTemplates(userId);
+      } else {
+        // Guest user - get system templates
+        templates = await storage.getPromptTemplates('system');
+      }
+      
       res.json(templates);
     } catch (error) {
       res.status(500).json({ message: "Failed to fetch prompt templates" });

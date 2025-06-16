@@ -19,8 +19,9 @@ export default function PromptManagement() {
   const [editingTemplate, setEditingTemplate] = useState<PromptTemplate | null>(null);
   const { toast } = useToast();
 
-  const { data: templates = [], isLoading } = useQuery<PromptTemplate[]>({
-    queryKey: ["/api/prompt-templates"]
+  const { data: templates = [], isLoading, error } = useQuery<PromptTemplate[]>({
+    queryKey: ["/api/prompt-templates"],
+    retry: false
   });
 
   const createMutation = useMutation({
@@ -153,32 +154,42 @@ export default function PromptManagement() {
                     <h4 className="text-lg font-semibold text-gray-900">{template.name}</h4>
                   </div>
                   <div className="flex items-center space-x-2 ml-4">
-                    <Dialog open={editingTemplate?.id === template.id} onOpenChange={(open) => setEditingTemplate(open ? template : null)}>
-                      <DialogTrigger asChild>
-                        <Button variant="outline" size="sm" className="hover:bg-blue-50">
-                          <Edit className="h-4 w-4 mr-1" />
-                          Edit
+                    {template.userId === 'system' ? (
+                      // System templates - view only for guests
+                      <Badge variant="outline" className="text-blue-600 border-blue-300">
+                        系統模板
+                      </Badge>
+                    ) : (
+                      // User templates - full editing capabilities
+                      <>
+                        <Dialog open={editingTemplate?.id === template.id} onOpenChange={(open) => setEditingTemplate(open ? template : null)}>
+                          <DialogTrigger asChild>
+                            <Button variant="outline" size="sm" className="hover:bg-blue-50">
+                              <Edit className="h-4 w-4 mr-1" />
+                              Edit
+                            </Button>
+                          </DialogTrigger>
+                          <DialogContent>
+                            <DialogHeader>
+                              <DialogTitle>Edit Prompt Template</DialogTitle>
+                            </DialogHeader>
+                            <PromptForm 
+                              template={template} 
+                              onSubmit={(data) => handleUpdate(template.id, data)} 
+                            />
+                          </DialogContent>
+                        </Dialog>
+                        <Button 
+                          variant="outline" 
+                          size="sm" 
+                          onClick={() => handleDelete(template.id)}
+                          className="text-red-500 hover:text-red-700 hover:bg-red-50"
+                        >
+                          <Trash2 className="h-4 w-4 mr-1" />
+                          Delete
                         </Button>
-                      </DialogTrigger>
-                      <DialogContent>
-                        <DialogHeader>
-                          <DialogTitle>Edit Prompt Template</DialogTitle>
-                        </DialogHeader>
-                        <PromptForm 
-                          template={template} 
-                          onSubmit={(data) => handleUpdate(template.id, data)} 
-                        />
-                      </DialogContent>
-                    </Dialog>
-                    <Button 
-                      variant="outline" 
-                      size="sm" 
-                      onClick={() => handleDelete(template.id)}
-                      className="text-red-500 hover:text-red-700 hover:bg-red-50"
-                    >
-                      <Trash2 className="h-4 w-4 mr-1" />
-                      Delete
-                    </Button>
+                      </>
+                    )}
                   </div>
                 </div>
               </div>
