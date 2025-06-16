@@ -8,6 +8,7 @@ import ReportPanel from "@/components/report-panel";
 import AIFeedbackSection from "@/components/ai-feedback-section";
 import PromptManagement from "@/components/prompt-management";
 import TextInputSection from "@/components/text-input-section";
+import QRCodeGenerator from "@/components/qr-code";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";

@@ -5,11 +5,13 @@ import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import NotFound from "@/pages/not-found";
 import DictationPage from "@/pages/dictation";
+import MobileDictationPage from "@/pages/mobile-dictation";
 
 function Router() {
   return (
     <Switch>
       <Route path="/" component={DictationPage} />
+      <Route path="/mobile" component={MobileDictationPage} />
       <Route component={NotFound} />
     </Switch>
   );
