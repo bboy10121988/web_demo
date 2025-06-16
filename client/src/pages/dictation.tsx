@@ -144,46 +144,44 @@ export default function DictationPage() {
 
             {/* Control Panel Row */}
             <div className="mb-6">
-              <div className="max-w-2xl mx-auto">
-                {/* Report Template */}
-                <Card className="hover:shadow-md transition-shadow">
-                  <CardContent className="p-6">
-                    <div className="mb-4 flex items-center justify-between">
-                      <h3 className="text-xl font-extrabold text-slate-800 tracking-tight">選擇或建立報告模板</h3>
-                      <Dialog open={isWizardOpen} onOpenChange={setIsWizardOpen}>
-                        <DialogTrigger asChild>
-                          <Button className="bg-purple-600 hover:bg-purple-700 text-white font-semibold shadow-lg ml-2" size="sm">
-                            <Wand2 className="mr-2 h-4 w-4" />
-                            模板建立小幫手
-                          </Button>
-                        </DialogTrigger>
-                        <DialogContent className="max-w-2xl">
-                          <DialogHeader>
-                            <DialogTitle>AI Prompt Wizard</DialogTitle>
-                          </DialogHeader>
-                          <PromptWizard onComplete={handleWizardComplete} onClose={() => setIsWizardOpen(false)} />
-                        </DialogContent>
-                      </Dialog>
-                    </div>
-                    <Select 
-                      value={selectedTemplate} 
-                      onValueChange={(value) => setSelectedTemplate(value)}
-                    >
-                      <SelectTrigger className="w-full">
-                        <SelectValue placeholder="選擇報告模板" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="ai-selection">🤖 AI Selection (自動選擇)</SelectItem>
-                        {[...templates].sort((a, b) => a.name.localeCompare(b.name)).map((template) => (
-                          <SelectItem key={template.id} value={template.id.toString()}>
-                            {template.name}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                  </CardContent>
-                </Card>
-              </div>
+              {/* Report Template */}
+              <Card className="hover:shadow-md transition-shadow border-2 border-gray-300">
+                <CardContent className="p-6">
+                  <div className="mb-4 flex items-center justify-between">
+                    <h3 className="text-xl font-extrabold text-slate-800 tracking-tight">選擇或建立報告模板</h3>
+                    <Dialog open={isWizardOpen} onOpenChange={setIsWizardOpen}>
+                      <DialogTrigger asChild>
+                        <Button className="bg-purple-600 hover:bg-purple-700 text-white font-semibold shadow-lg ml-2" size="sm">
+                          <Wand2 className="mr-2 h-4 w-4" />
+                          模板建立小幫手
+                        </Button>
+                      </DialogTrigger>
+                      <DialogContent className="max-w-2xl">
+                        <DialogHeader>
+                          <DialogTitle>AI Prompt Wizard</DialogTitle>
+                        </DialogHeader>
+                        <PromptWizard onComplete={handleWizardComplete} onClose={() => setIsWizardOpen(false)} />
+                      </DialogContent>
+                    </Dialog>
+                  </div>
+                  <Select 
+                    value={selectedTemplate} 
+                    onValueChange={(value) => setSelectedTemplate(value)}
+                  >
+                    <SelectTrigger className="w-full">
+                      <SelectValue placeholder="選擇報告模板" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="ai-selection">🤖 AI Selection (自動選擇)</SelectItem>
+                      {[...templates].sort((a, b) => a.name.localeCompare(b.name)).map((template) => (
+                        <SelectItem key={template.id} value={template.id.toString()}>
+                          {template.name}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </CardContent>
+              </Card>
             </div>
 
             {/* Input Methods Row */}

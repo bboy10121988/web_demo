@@ -150,3 +150,4 @@ Changelog:
 - June 16, 2025: Set Report Template dropdown default to "AI Selection" for immediate intelligent template matching without manual selection
 - June 16, 2025: Completed comprehensive Chinese interface localization - all section titles, button labels, status messages, and user feedback converted to Traditional Chinese for medical professionals in Chinese-speaking regions, including mobile interface synchronization messages
 - June 16, 2025: Removed AI Model selection section and fixed GPT-4o as the standard model throughout the application - eliminated user complexity by standardizing on the most advanced OpenAI model for consistent high-quality medical report generation
+- June 16, 2025: Aligned control panel width with other sections - removed max-width constraint on report template section to match full-width layout of audio recording, text input, transcription, and other interface sections
