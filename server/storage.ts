@@ -40,78 +40,28 @@ export class DatabaseStorage implements IStorage {
   }
 
   private async initializeDefaultTemplates() {
-    try {
-      // Check if templates already exist
-      const existingTemplates = await db.select().from(promptTemplates).limit(1);
-      if (existingTemplates.length > 0) {
-        return; // Templates already initialized
-      }
+    // Templates are now handled per-user, no global default templates needed
+  }
 
-      const defaultTemplates = [
-        {
-          name: "Standard Radiology",
-          content: `作為專業的放射科醫師，請根據以下語音轉錄內容，生成結構化的放射科報告。
+  // User operations
+  async getUser(id: string): Promise<User | undefined> {
+    const [user] = await db.select().from(users).where(eq(users.id, id));
+    return user;
+  }
 
-轉錄內容：{{transcription}}
-
-請以繁體中文生成包含以下部分的專業放射科報告：
-1. 檢查項目與方法
-2. 影像發現
-3. 結論與建議
-
-報告格式要求：
-- 使用專業醫學術語
-- 條理清晰，邏輯性強
-- 如有異常發現，請明確指出
-- 提供臨床建議（如需要）`,
-          isActive: true
+  async upsertUser(userData: UpsertUser): Promise<User> {
+    const [user] = await db
+      .insert(users)
+      .values(userData)
+      .onConflictDoUpdate({
+        target: users.id,
+        set: {
+          ...userData,
+          updatedAt: new Date(),
         },
-        {
-          name: "CT Scan Report",
-          content: `Generate a professional CT scan report based on the following transcription:
-
-Transcription: {{transcription}}
-
-Please provide a comprehensive CT scan report including:
-1. Clinical History
-2. Technique
-3. Findings
-4. Impression
-
-Format requirements:
-- Use standard medical terminology
-- Be clear and concise
-- Highlight any abnormal findings
-- Provide clinical recommendations if applicable`,
-          isActive: true
-        },
-        {
-          name: "MRI Report Template", 
-          content: `Create a detailed MRI report from the following transcribed dictation:
-
-Transcription: {{transcription}}
-
-Structure the report with:
-1. Clinical Information
-2. MRI Technique and Sequences
-3. Detailed Findings
-4. Summary and Recommendations
-
-Requirements:
-- Professional medical language
-- Systematic approach to findings
-- Clear identification of normal vs abnormal
-- Appropriate follow-up recommendations`,
-          isActive: true
-        }
-      ];
-
-      for (const template of defaultTemplates) {
-        await db.insert(promptTemplates).values(template);
-      }
-    } catch (error) {
-      console.error('Error initializing default templates:', error);
-    }
+      })
+      .returning();
+    return user;
   }
 
   async getDictation(id: number): Promise<Dictation | undefined> {
