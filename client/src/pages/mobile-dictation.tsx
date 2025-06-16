@@ -192,11 +192,11 @@ export default function MobileDictationPage() {
   };
 
   const getStatusText = () => {
-    if (currentStep === "transcribing") return "Transcribing audio...";
-    if (currentStep === "generating") return "Generating report...";
-    if (currentStep === "completed") return "Sent to Desktop";
-    if (isRecording) return "Recording - Tap to Send";
-    return "Tap to Record";
+    if (currentStep === "transcribing") return "正在轉譯音頻...";
+    if (currentStep === "generating") return "正在生成報告...";
+    if (currentStep === "completed") return "已發送到桌面版";
+    if (isRecording) return "錄音中 - 點擊發送";
+    return "點擊錄音";
   };
 
   const getStatusColor = () => {
@@ -217,7 +217,7 @@ export default function MobileDictationPage() {
           {sessionId && (
             <div className="mb-3">
               <Badge variant="outline" className="text-xs">
-                {isConnected ? "🟢 Connected to Desktop" : "🔄 Connecting..."}
+                {isConnected ? "🟢 已連接桌面版" : "🔄 連接中..."}
               </Badge>
             </div>
           )}

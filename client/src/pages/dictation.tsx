@@ -133,7 +133,7 @@ export default function DictationPage() {
             
             <div className="flex flex-col items-center space-y-2">
               <QRCodeGenerator url={mobileUrl} size={150} />
-              <p className="text-gray-200 text-sm font-medium text-center">Use your phone to record audio</p>
+              <p className="text-gray-200 text-sm font-medium text-center">使用手機錄製音頻</p>
             </div>
           </div>
         </header>
