@@ -250,6 +250,70 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // AI template selection endpoint
+  app.post("/api/select-template", async (req, res) => {
+    try {
+      const { transcription } = req.body;
+      
+      if (!transcription) {
+        return res.status(400).json({ message: "Transcription is required" });
+      }
+
+      // Get all available templates
+      const templates = await storage.getActivePromptTemplates();
+      
+      if (templates.length === 0) {
+        return res.status(400).json({ message: "No templates available" });
+      }
+
+      // Create a prompt for AI to analyze the transcription and select the best template
+      const templateDescriptions = templates.map(t => 
+        `ID ${t.id}: ${t.name} - ${t.content.substring(0, 150)}...`
+      ).join('\n');
+      
+      const selectionPrompt = `Analyze this medical transcription and select the most appropriate template:
+
+Transcription: "${transcription}"
+
+Available Templates:
+${templateDescriptions}
+
+Respond with only the template ID number that best matches the content and medical specialty of the transcription.`;
+
+      const response = await openai.chat.completions.create({
+        model: "gpt-4o",
+        messages: [
+          { role: "system", content: "You are a medical AI assistant. Analyze the transcription and return only the ID number of the most suitable template." },
+          { role: "user", content: selectionPrompt }
+        ],
+        temperature: 0.1,
+        max_tokens: 10
+      });
+
+      const selectedTemplateId = parseInt(response.choices[0].message.content?.trim() || "");
+      
+      if (isNaN(selectedTemplateId)) {
+        // Fallback to first template if AI response is invalid
+        return res.json({ templateId: templates[0].id, templateName: templates[0].name });
+      }
+
+      const selectedTemplate = templates.find(t => t.id === selectedTemplateId);
+      
+      if (!selectedTemplate) {
+        // Fallback to first template if selected ID not found
+        return res.json({ templateId: templates[0].id, templateName: templates[0].name });
+      }
+
+      res.json({ 
+        templateId: selectedTemplate.id, 
+        templateName: selectedTemplate.name 
+      });
+    } catch (error) {
+      console.error("Template selection error:", error);
+      res.status(500).json({ message: "Failed to select template" });
+    }
+  });
+
   // Report generation endpoint
   app.post("/api/generate-report", async (req, res) => {
     try {
@@ -261,7 +325,49 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       let promptTemplate = "Generate a professional medical report based on this transcription:";
       
-      if (templateId) {
+      if (templateId === "ai-selection") {
+        // Auto-select template using AI
+        try {
+          const templates = await storage.getActivePromptTemplates();
+          
+          if (templates.length > 0) {
+            const templateDescriptions = templates.map(t => 
+              `ID ${t.id}: ${t.name} - ${t.content.substring(0, 150)}...`
+            ).join('\n');
+            
+            const selectionPrompt = `Analyze this medical transcription and select the most appropriate template:
+
+Transcription: "${transcription}"
+
+Available Templates:
+${templateDescriptions}
+
+Respond with only the template ID number that best matches the content and medical specialty of the transcription.`;
+
+            const selectionResponse = await openai.chat.completions.create({
+              model: "gpt-4o",
+              messages: [
+                { role: "system", content: "You are a medical AI assistant. Analyze the transcription and return only the ID number of the most suitable template." },
+                { role: "user", content: selectionPrompt }
+              ],
+              temperature: 0.1,
+              max_tokens: 10
+            });
+
+            const selectedTemplateId = parseInt(selectionResponse.choices[0].message.content?.trim() || "");
+            
+            if (!isNaN(selectedTemplateId)) {
+              const selectedTemplate = templates.find(t => t.id === selectedTemplateId);
+              if (selectedTemplate) {
+                promptTemplate = selectedTemplate.content;
+              }
+            }
+          }
+        } catch (error) {
+          console.error("AI template selection error:", error);
+          // Continue with default template if AI selection fails
+        }
+      } else if (templateId) {
         const template = await storage.getPromptTemplate(templateId);
         if (template) {
           promptTemplate = template.content;

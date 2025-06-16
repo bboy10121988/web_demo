@@ -91,6 +91,7 @@ export default function DictationPage() {
                         <SelectValue placeholder="選擇報告模板" />
                       </SelectTrigger>
                       <SelectContent>
+                        <SelectItem value="ai-selection">🤖 AI Selection (自動選擇)</SelectItem>
                         {templates.map((template) => (
                           <SelectItem key={template.id} value={template.id.toString()}>
                             {template.name}

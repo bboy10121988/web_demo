@@ -41,9 +41,10 @@ export default function TranscriptionPanel({
   // AI regenerate report mutation
   const regenerateReportMutation = useMutation({
     mutationFn: async (transcriptionText: string) => {
+      const templateId = selectedTemplate === "ai-selection" ? "ai-selection" : parseInt(selectedTemplate);
       const response = await apiRequest("POST", "/api/generate-report", {
         transcription: transcriptionText,
-        templateId: selectedTemplate,
+        templateId: templateId,
         model: selectedModel
       });
       return response.json();
