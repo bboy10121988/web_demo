@@ -151,3 +151,5 @@ Changelog:
 - June 16, 2025: Completed comprehensive Chinese interface localization - all section titles, button labels, status messages, and user feedback converted to Traditional Chinese for medical professionals in Chinese-speaking regions, including mobile interface synchronization messages
 - June 16, 2025: Removed AI Model selection section and fixed GPT-4o as the standard model throughout the application - eliminated user complexity by standardizing on the most advanced OpenAI model for consistent high-quality medical report generation
 - June 16, 2025: Aligned control panel width with other sections - removed max-width constraint on report template section to match full-width layout of audio recording, text input, transcription, and other interface sections
+- June 16, 2025: Updated control panel section title to include step numbering - changed from "選擇或建立報告模板" to "步驟1 選擇或建立報告模板" to provide clear workflow guidance for users
+- June 16, 2025: Updated audio recording section title with step numbering - changed from "按下錄音鍵自動完成報告" to "步驟2 按下錄音鍵 進行語音轉譯" to clarify workflow sequence and focus on transcription rather than full report completion
