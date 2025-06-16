@@ -23,7 +23,7 @@ import type { PromptTemplate, InsertPromptTemplate } from "@shared/schema";
 export default function DictationPage() {
   const [currentStep, setCurrentStep] = useState<"recording" | "transcribing" | "generating" | "completed">("recording");
   const [selectedTemplate, setSelectedTemplate] = useState<string | undefined>("ai-selection");
-  const [selectedModel, setSelectedModel] = useState<string>("gpt-4o");
+
   const [transcription, setTranscription] = useState("");
   const [reportContent, setReportContent] = useState<any>(null);
   const [isWizardOpen, setIsWizardOpen] = useState(false);
@@ -144,7 +144,7 @@ export default function DictationPage() {
 
             {/* Control Panel Row */}
             <div className="mb-6">
-              <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              <div className="max-w-2xl mx-auto">
                 {/* Report Template */}
                 <Card className="hover:shadow-md transition-shadow">
                   <CardContent className="p-6">
@@ -183,31 +183,6 @@ export default function DictationPage() {
                     </Select>
                   </CardContent>
                 </Card>
-
-                {/* AI Model Selection */}
-                <Card className="hover:shadow-md transition-shadow">
-                  <CardContent className="p-6">
-                    <div className="mb-4">
-                      <h3 className="text-xl font-extrabold text-slate-800 tracking-tight">AI Model</h3>
-                      <p className="text-sm text-gray-600 mt-1">選擇用於生成報告的OpenAI模型</p>
-                    </div>
-                    <Select 
-                      value={selectedModel} 
-                      onValueChange={setSelectedModel}
-                    >
-                      <SelectTrigger className="w-full">
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="gpt-4o">GPT-4o (推薦)</SelectItem>
-                        <SelectItem value="gpt-4o-mini">GPT-4o Mini (快速)</SelectItem>
-                        <SelectItem value="gpt-4-turbo">GPT-4 Turbo</SelectItem>
-                        <SelectItem value="gpt-4">GPT-4</SelectItem>
-                        <SelectItem value="gpt-3.5-turbo">GPT-3.5 Turbo (經濟)</SelectItem>
-                      </SelectContent>
-                    </Select>
-                  </CardContent>
-                </Card>
               </div>
             </div>
 
@@ -220,7 +195,7 @@ export default function DictationPage() {
                 onTranscriptionComplete={handleTranscriptionComplete}
                 patientInfo={{}}
                 selectedTemplate={selectedTemplate}
-                selectedModel={selectedModel}
+                selectedModel="gpt-4o"
                 transcription={transcription}
                 onReportGenerated={handleReportGenerated}
                 onClearContent={handleClearContent}
@@ -229,7 +204,7 @@ export default function DictationPage() {
               {/* Text Input */}
               <TextInputSection 
                 selectedTemplate={selectedTemplate}
-                selectedModel={selectedModel}
+                selectedModel="gpt-4o"
                 onReportGenerated={handleReportGenerated}
                 onClearContent={handleClearContent}
               />
@@ -243,7 +218,7 @@ export default function DictationPage() {
                 currentStep={currentStep}
                 onTranscriptionChange={setTranscription}
                 selectedTemplate={selectedTemplate}
-                selectedModel={selectedModel}
+                selectedModel="gpt-4o"
                 onReportGenerated={handleReportGenerated}
                 onClearContent={handleClearContent}
               />
@@ -253,7 +228,7 @@ export default function DictationPage() {
                 reportContent={reportContent}
                 currentStep={currentStep}
                 selectedTemplate={selectedTemplate}
-                selectedModel={selectedModel}
+                selectedModel="gpt-4o"
                 transcription={transcription}
               />
               
@@ -261,7 +236,7 @@ export default function DictationPage() {
               <AIFeedbackSection
                 reportContent={reportContent}
                 selectedTemplate={selectedTemplate}
-                selectedModel={selectedModel}
+                selectedModel="gpt-4o"
                 onReportImproved={handleReportImproved}
               />
             </div>
