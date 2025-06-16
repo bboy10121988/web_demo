@@ -162,7 +162,7 @@ export default function AIFeedbackSection({
               ) : (
                 <FileText className="mr-1 h-3 w-3" />
               )}
-              Modify Prompt
+              修改模板
             </Button>
             
             <Button
@@ -180,7 +180,7 @@ export default function AIFeedbackSection({
               ) : (
                 <Send className="mr-1 h-3 w-3" />
               )}
-              Improve Report
+              優化報告
             </Button>
           </div>
         </div>

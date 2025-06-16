@@ -85,15 +85,15 @@ export default function MobileDictationPage() {
       }
       
       toast({
-        title: "Recording Sent to Desktop",
-        description: "Audio processed and sent to desktop successfully.",
+        title: "已發送到桌面版",
+        description: "音頻處理完成並成功發送到桌面版。",
       });
     },
     onError: (error) => {
       console.error('Transcription error:', error);
       toast({
-        title: "Error",
-        description: "Failed to transcribe audio and generate report.",
+        title: "錯誤",
+        description: "音頻轉譯和報告生成失敗。",
         variant: "destructive",
       });
       setCurrentStep("recording");
@@ -150,8 +150,8 @@ export default function MobileDictationPage() {
       }
     } catch (error) {
       toast({
-        title: "Recording Error",
-        description: "Could not access microphone. Please check permissions.",
+        title: "錄音錯誤",
+        description: "無法存取麥克風。請檢查權限設定。",
         variant: "destructive",
       });
     }
@@ -179,13 +179,13 @@ export default function MobileDictationPage() {
     try {
       await navigator.clipboard.writeText(text);
       toast({
-        title: "Copied",
-        description: "Content copied to clipboard successfully.",
+        title: "已複製",
+        description: "內容已成功複製到剪貼簿。",
       });
     } catch (error) {
       toast({
-        title: "Copy Failed",
-        description: "Failed to copy to clipboard.",
+        title: "複製失敗",
+        description: "無法複製到剪貼簿。",
         variant: "destructive",
       });
     }
