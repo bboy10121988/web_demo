@@ -103,7 +103,7 @@ export default function TextInputSection({
     <Card className="hover:shadow-md transition-shadow">
       <CardContent className="p-6">
         <div className="flex items-center justify-between mb-6">
-          <h3 className="text-xl font-extrabold text-slate-800 tracking-tight">手動輸入關鍵字 自動完成報告</h3>
+          <h3 className="text-xl font-extrabold text-slate-800 tracking-tight">或者你也可以手動輸入關鍵字 由AI完成報告</h3>
         </div>
         
         <div className="space-y-4">
