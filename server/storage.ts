@@ -64,47 +64,57 @@ export class DatabaseStorage implements IStorage {
     return user;
   }
 
-  async getDictation(id: number): Promise<Dictation | undefined> {
-    const [dictation] = await db.select().from(dictations).where(eq(dictations.id, id));
+  async getDictation(id: number, userId?: string): Promise<Dictation | undefined> {
+    const conditions = userId 
+      ? and(eq(dictations.id, id), eq(dictations.userId, userId))
+      : eq(dictations.id, id);
+    const [dictation] = await db.select().from(dictations).where(conditions);
     return dictation;
   }
 
-  async createDictation(insertDictation: InsertDictation): Promise<Dictation> {
+  async createDictation(insertDictation: InsertDictation, userId: string): Promise<Dictation> {
     const [dictation] = await db
       .insert(dictations)
-      .values(insertDictation)
+      .values({ ...insertDictation, userId })
       .returning();
     return dictation;
   }
 
-  async updateDictation(id: number, updates: Partial<Dictation>): Promise<Dictation | undefined> {
+  async updateDictation(id: number, updates: Partial<Dictation>, userId: string): Promise<Dictation | undefined> {
     const [dictation] = await db
       .update(dictations)
       .set(updates)
-      .where(eq(dictations.id, id))
+      .where(and(eq(dictations.id, id), eq(dictations.userId, userId)))
       .returning();
     return dictation;
   }
 
-  async getDictations(): Promise<Dictation[]> {
-    return await db.select().from(dictations).orderBy(dictations.createdAt);
+  async getDictations(userId: string): Promise<Dictation[]> {
+    return await db.select().from(dictations)
+      .where(eq(dictations.userId, userId))
+      .orderBy(desc(dictations.createdAt));
   }
 
-  async deleteDictation(id: number): Promise<boolean> {
-    const result = await db.delete(dictations).where(eq(dictations.id, id));
+  async deleteDictation(id: number, userId: string): Promise<boolean> {
+    const result = await db.delete(dictations)
+      .where(and(eq(dictations.id, id), eq(dictations.userId, userId)));
     return result.rowCount! > 0;
   }
 
-  async getPromptTemplate(id: number): Promise<PromptTemplate | undefined> {
-    const [template] = await db.select().from(promptTemplates).where(eq(promptTemplates.id, id));
+  async getPromptTemplate(id: number, userId?: string): Promise<PromptTemplate | undefined> {
+    const conditions = userId 
+      ? and(eq(promptTemplates.id, id), eq(promptTemplates.userId, userId))
+      : eq(promptTemplates.id, id);
+    const [template] = await db.select().from(promptTemplates).where(conditions);
     return template;
   }
 
-  async createPromptTemplate(insertTemplate: InsertPromptTemplate): Promise<PromptTemplate> {
+  async createPromptTemplate(insertTemplate: InsertPromptTemplate, userId: string): Promise<PromptTemplate> {
     const [template] = await db
       .insert(promptTemplates)
       .values({
         ...insertTemplate,
+        userId,
         isActive: true,
         updatedAt: new Date()
       })
@@ -112,29 +122,33 @@ export class DatabaseStorage implements IStorage {
     return template;
   }
 
-  async updatePromptTemplate(id: number, updates: Partial<PromptTemplate>): Promise<PromptTemplate | undefined> {
+  async updatePromptTemplate(id: number, updates: Partial<PromptTemplate>, userId: string): Promise<PromptTemplate | undefined> {
     const [template] = await db
       .update(promptTemplates)
       .set({
         ...updates,
         updatedAt: new Date()
       })
-      .where(eq(promptTemplates.id, id))
+      .where(and(eq(promptTemplates.id, id), eq(promptTemplates.userId, userId)))
       .returning();
     return template;
   }
 
-  async getPromptTemplates(): Promise<PromptTemplate[]> {
-    return await db.select().from(promptTemplates).orderBy(promptTemplates.createdAt);
+  async getPromptTemplates(userId: string): Promise<PromptTemplate[]> {
+    return await db.select().from(promptTemplates)
+      .where(eq(promptTemplates.userId, userId))
+      .orderBy(promptTemplates.createdAt);
   }
 
-  async deletePromptTemplate(id: number): Promise<boolean> {
-    const result = await db.delete(promptTemplates).where(eq(promptTemplates.id, id));
+  async deletePromptTemplate(id: number, userId: string): Promise<boolean> {
+    const result = await db.delete(promptTemplates)
+      .where(and(eq(promptTemplates.id, id), eq(promptTemplates.userId, userId)));
     return result.rowCount! > 0;
   }
 
-  async getActivePromptTemplates(): Promise<PromptTemplate[]> {
-    return await db.select().from(promptTemplates).where(eq(promptTemplates.isActive, true));
+  async getActivePromptTemplates(userId: string): Promise<PromptTemplate[]> {
+    return await db.select().from(promptTemplates)
+      .where(and(eq(promptTemplates.isActive, true), eq(promptTemplates.userId, userId)));
   }
 }
 
