@@ -246,7 +246,7 @@ export default function RecordingInterface({
     <Card className="hover:shadow-md transition-shadow">
       <CardContent className="p-6">
         <div className="flex items-center justify-between mb-6">
-          <h3 className="text-xl font-extrabold text-slate-800 tracking-tight">步驟2 按下錄音鍵 進行語音轉譯</h3>
+          <h3 className="text-xl font-extrabold text-slate-800 tracking-tight">步驟2 按下錄音鍵 進行語音轉譯 純中、純英、中英文夾雜都可</h3>
         </div>
 
         {/* Audio Visualization */}
