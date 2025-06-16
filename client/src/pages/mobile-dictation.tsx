@@ -248,9 +248,9 @@ export default function MobileDictationPage() {
                   disabled={transcribeAndGenerateMutation.isPending}
                 >
                   {isRecording ? (
-                    <Send className="h-32 w-32" />
+                    <Send className="h-48 w-48" />
                   ) : (
-                    <Mic className="h-32 w-32" />
+                    <Mic className="h-48 w-48" />
                   )}
                 </Button>
               </div>
