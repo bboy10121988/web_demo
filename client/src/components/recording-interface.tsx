@@ -167,6 +167,8 @@ export default function RecordingInterface({
       if (onClearContent) {
         onClearContent();
       }
+      // Reset step to recording to ensure clean state
+      onStepChange("recording");
       await startRecording();
     } catch (error) {
       toast({

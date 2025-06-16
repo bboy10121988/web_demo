@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useMutation } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -29,6 +29,14 @@ export default function TranscriptionPanel({
   const [isEditing, setIsEditing] = useState(false);
   const [editedText, setEditedText] = useState(transcription);
   const { toast } = useToast();
+
+  // Sync editedText with transcription prop changes
+  useEffect(() => {
+    setEditedText(transcription);
+    if (!transcription) {
+      setIsEditing(false);
+    }
+  }, [transcription]);
 
   // AI regenerate report mutation
   const regenerateReportMutation = useMutation({
