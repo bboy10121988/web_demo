@@ -130,7 +130,7 @@ ${report.impression || "N/A"}`;
         </div>
         
         {/* Report Content */}
-        <div className="mb-4 overflow-y-auto" style={{ height: '500px' }}>
+        <div className="mb-4 overflow-y-auto" style={{ height: '200px' }}>
           {currentStep === "generating" ? (
             <div className="bg-gray-50 rounded-lg p-4 h-full flex items-center justify-center">
               <div className="text-center">

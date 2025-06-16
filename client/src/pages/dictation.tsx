@@ -142,36 +142,36 @@ export default function DictationPage() {
               </div>
             </div>
 
-            {/* Transcription & Report Generation */}
-            <div className="mt-8 grid grid-cols-1 lg:grid-cols-2 gap-6">
-              <div>
-                <TranscriptionPanel 
-                  transcription={transcription}
-                  currentStep={currentStep}
-                  onTranscriptionChange={setTranscription}
-                  selectedTemplate={selectedTemplate}
-                  selectedModel={selectedModel}
-                  onReportGenerated={handleReportGenerated}
-                />
-              </div>
-              <div className="space-y-6">
-                <ReportPanel 
+            {/* Transcription, Report & AI Feedback - Vertical Layout */}
+            <div className="mt-8 space-y-6">
+              {/* Transcription Section */}
+              <TranscriptionPanel 
+                transcription={transcription}
+                currentStep={currentStep}
+                onTranscriptionChange={setTranscription}
+                selectedTemplate={selectedTemplate}
+                selectedModel={selectedModel}
+                onReportGenerated={handleReportGenerated}
+              />
+              
+              {/* Generated Report Section */}
+              <ReportPanel 
+                reportContent={reportContent}
+                currentStep={currentStep}
+                selectedTemplate={selectedTemplate}
+                selectedModel={selectedModel}
+                transcription={transcription}
+              />
+              
+              {/* AI Feedback Section */}
+              {reportContent && (
+                <AIFeedbackSection
                   reportContent={reportContent}
-                  currentStep={currentStep}
                   selectedTemplate={selectedTemplate}
                   selectedModel={selectedModel}
-                  transcription={transcription}
+                  onReportImproved={handleReportImproved}
                 />
-                {/* AI Feedback Section */}
-                {reportContent && (
-                  <AIFeedbackSection
-                    reportContent={reportContent}
-                    selectedTemplate={selectedTemplate}
-                    selectedModel={selectedModel}
-                    onReportImproved={handleReportImproved}
-                  />
-                )}
-              </div>
+              )}
             </div>
 
             {/* Prompt Management */}
