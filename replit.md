@@ -186,4 +186,5 @@ Changelog:
 - June 17, 2025: Removed connection status message from mobile interface - simplified mobile page header by removing "連接中" and connection status badge for cleaner user experience
 - June 17, 2025: Updated audio recording controls from icons to Chinese text labels - changed step 2 circular buttons to display "錄音", "暫停", "送出", "重置" for better user understanding and accessibility
 - June 17, 2025: Modified step 2 title to clarify audio source - updated from "按下錄音鍵 進行語音轉譯" to "按下錄音鍵 由本機電腦麥克風進行語音轉譯" to specify computer microphone as input source
+- June 17, 2025: Integrated custom abbreviation system into AI report generation - AI now automatically expands user-defined abbreviations (e.g., "fd" → "flow diverter") in both Step 2 audio transcription and Step 4 manual report generation endpoints, with parallel loading of user abbreviations alongside prompt templates for optimal performance
 - June 16, 2025: Updated AI feedback section title with step numbering and detailed usage examples - changed from "AI優化建議" to "步驟5 請AI修正報告(更詳細、更簡明、去除第2點...) 或修改目前模板以符合需求" to provide clear step guidance and practical examples of AI assistance capabilities

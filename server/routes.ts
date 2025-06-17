@@ -441,8 +441,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
         }
       }
 
-      // Get template in parallel with transcription
-      const [transcriptionResult, templateResult] = await Promise.all([
+      const userId = req.user?.claims?.sub;
+      
+      // Get template and abbreviations in parallel with transcription
+      const [transcriptionResult, templateResult, userAbbreviations] = await Promise.all([
         (async () => {
           const audioReadStream = fs.createReadStream(audioPath);
           return await openai.audio.transcriptions.create({
@@ -452,7 +454,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
             prompt: "Medical dictation, radiology report, clinical findings",
           });
         })(),
-        templateId ? storage.getPromptTemplate(templateId) : Promise.resolve(null)
+        templateId ? storage.getPromptTemplate(templateId) : Promise.resolve(null),
+        storage.getAbbreviations(userId)
       ]);
 
       const transcription = transcriptionResult.text;
@@ -462,8 +465,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
         promptTemplate = templateResult.content;
       }
 
+      // Prepare abbreviation context for AI
+      let abbreviationContext = "";
+      if (userAbbreviations.length > 0) {
+        const abbreviationList = userAbbreviations.map(abbr => 
+          `"${abbr.abbreviation}" should be expanded to "${abbr.fullForm}"`
+        ).join('\n');
+        
+        abbreviationContext = `\n\nIMPORTANT: The following abbreviations should be expanded in the report:\n${abbreviationList}\n\nWhen you encounter these abbreviations in the transcription, please expand them to their full forms in the generated report.`;
+      }
+
       // Generate report immediately after transcription
-      const systemPrompt = `${promptTemplate}\n\nGenerate JSON: {"clinicalHistory":"","technique":"","findings":"","impression":""}`;
+      const systemPrompt = `${promptTemplate}${abbreviationContext}\n\nGenerate JSON: {"clinicalHistory":"","technique":"","findings":"","impression":""}`;
       
       const response = await openai.chat.completions.create({
         model: "gpt-4o",
@@ -561,7 +574,7 @@ Respond with only the template ID number that best matches the content and medic
   });
 
   // Report generation endpoint
-  app.post("/api/generate-report", async (req, res) => {
+  app.post("/api/generate-report", isAuthenticated, async (req, res) => {
     try {
       const { transcription, templateId, patientInfo, model = "gpt-4o" } = req.body;
       
@@ -569,6 +582,11 @@ Respond with only the template ID number that best matches the content and medic
         return res.status(400).json({ message: "Transcription text is required" });
       }
 
+      const userId = req.user?.claims?.sub;
+      
+      // Get user's custom abbreviations
+      const userAbbreviations = await storage.getAbbreviations(userId);
+      
       let promptTemplate = "Generate a professional medical report based on this transcription:";
       
       if (templateId === "ai-selection") {
@@ -644,8 +662,18 @@ Template ID:`;
         }
       }
 
-      // Use the template as-is without forcing any specific format
-      const systemPrompt = promptTemplate;
+      // Prepare abbreviation context for AI
+      let abbreviationContext = "";
+      if (userAbbreviations.length > 0) {
+        const abbreviationList = userAbbreviations.map(abbr => 
+          `"${abbr.abbreviation}" should be expanded to "${abbr.fullForm}"`
+        ).join('\n');
+        
+        abbreviationContext = `\n\nIMPORTANT: The following abbreviations should be expanded in the report:\n${abbreviationList}\n\nWhen you encounter these abbreviations in the transcription, please expand them to their full forms in the generated report.`;
+      }
+
+      // Use the template as-is without forcing any specific format, but add abbreviation context
+      const systemPrompt = promptTemplate + abbreviationContext;
 
       // Use the selected model from the frontend, defaulting to gpt-4o
       const response = await openai.chat.completions.create({
