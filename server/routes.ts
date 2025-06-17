@@ -78,6 +78,50 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.status(500).json({ message: "Failed to fetch users" });
     }
   });
+
+  // Registration route
+  app.post('/api/register', async (req, res) => {
+    try {
+      const { email, password } = req.body;
+      
+      if (!email || !password) {
+        return res.status(400).json({ message: "電子郵件和密碼都是必填項目" });
+      }
+
+      // Check if user already exists
+      const existingUser = await storage.getUserByEmail(email);
+      if (existingUser) {
+        return res.status(400).json({ message: "此電子郵件已被註冊" });
+      }
+
+      // Create new user with a unique ID (timestamp-based)
+      const userId = Date.now().toString();
+      const newUser = await storage.upsertUser({
+        id: userId,
+        email: email,
+        firstName: null,
+        lastName: null,
+        profileImageUrl: null,
+      });
+
+      // Set user session to automatically log them in
+      (req.session as any).user = {
+        claims: { sub: userId },
+        access_token: "local_session",
+        refresh_token: null,
+        expires_at: Math.floor(Date.now() / 1000) + (7 * 24 * 60 * 60), // 7 days
+      };
+
+      res.json({ 
+        success: true, 
+        message: "帳號創立成功",
+        user: newUser 
+      });
+    } catch (error) {
+      console.error("Registration error:", error);
+      res.status(500).json({ message: "註冊失敗，請稍後再試" });
+    }
+  });
   
   // Dictation routes
   app.get("/api/dictations", isAuthenticated, async (req: any, res) => {
