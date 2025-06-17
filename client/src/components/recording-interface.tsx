@@ -298,42 +298,42 @@ export default function RecordingInterface({
           {!isRecording ? (
             <Button
               onClick={handleStartRecording}
-              className="w-32 h-32 rounded-full bg-red-500 hover:bg-red-600 text-white shadow-lg"
+              className="w-32 h-32 rounded-full bg-red-500 hover:bg-red-600 text-white shadow-lg flex flex-col items-center justify-center"
               disabled={transcribeMutation.isPending || generateReportMutation.isPending}
             >
-              <Mic className="h-20 w-20" />
+              <span className="text-2xl font-bold">錄音</span>
             </Button>
           ) : (
             <Button
               onClick={handleStopRecording}
-              className="w-32 h-32 rounded-full bg-red-500 hover:bg-red-600 text-white shadow-lg animate-pulse"
+              className="w-32 h-32 rounded-full bg-red-500 hover:bg-red-600 text-white shadow-lg animate-pulse flex flex-col items-center justify-center"
             >
-              <Square className="h-20 w-20" />
+              <span className="text-2xl font-bold">停止</span>
             </Button>
           )}
           
           <Button
             onClick={handlePauseResume}
-            className="w-32 h-32 rounded-full bg-gray-300 hover:bg-gray-400 text-gray-700"
+            className="w-32 h-32 rounded-full bg-gray-300 hover:bg-gray-400 text-gray-700 flex flex-col items-center justify-center"
             disabled={!isRecording}
           >
-            <Pause className="h-20 w-20" />
+            <span className="text-2xl font-bold">暫停</span>
           </Button>
           
           {isRecording ? (
             <Button
               onClick={handleStopAndSubmit}
-              className="w-32 h-32 rounded-full bg-green-500 hover:bg-green-600 text-white"
+              className="w-32 h-32 rounded-full bg-green-500 hover:bg-green-600 text-white flex flex-col items-center justify-center"
               disabled={transcribeMutation.isPending || generateReportMutation.isPending}
             >
-              <Send className="h-20 w-20" />
+              <span className="text-2xl font-bold">送出</span>
             </Button>
           ) : (
             <Button
               onClick={handleRestart}
-              className="w-32 h-32 rounded-full bg-gray-300 hover:bg-gray-400 text-gray-700"
+              className="w-32 h-32 rounded-full bg-gray-300 hover:bg-gray-400 text-gray-700 flex flex-col items-center justify-center"
             >
-              <RotateCcw className="h-20 w-20" />
+              <span className="text-2xl font-bold">重置</span>
             </Button>
           )}
         </div>

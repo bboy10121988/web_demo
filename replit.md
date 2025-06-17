@@ -184,4 +184,5 @@ Changelog:
 - June 17, 2025: Enhanced deletion dialog interface - replaced browser confirm() with custom AlertDialog to eliminate domain name display, implemented clean Chinese-only confirmation dialog with proper styling
 - June 17, 2025: Verified multi-user session isolation system - each user generates unique QR codes with independent session IDs, mobile-to-desktop synchronization operates in isolated channels using sessionId-based WebSocket connections, ensuring multiple users can operate simultaneously without cross-interference
 - June 17, 2025: Removed connection status message from mobile interface - simplified mobile page header by removing "連接中" and connection status badge for cleaner user experience
+- June 17, 2025: Updated audio recording controls from icons to Chinese text labels - changed step 2 circular buttons to display "錄音", "暫停", "送出", "重置" for better user understanding and accessibility
 - June 16, 2025: Updated AI feedback section title with step numbering and detailed usage examples - changed from "AI優化建議" to "步驟5 請AI修正報告(更詳細、更簡明、去除第2點...) 或修改目前模板以符合需求" to provide clear step guidance and practical examples of AI assistance capabilities
