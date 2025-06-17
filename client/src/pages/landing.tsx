@@ -98,7 +98,7 @@ export default function LandingPage() {
             <div>
               <input
                 type="text"
-                placeholder="admin"
+                placeholder="電子郵件"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 className="w-full px-0 py-3 text-lg border-0 border-b-2 border-gray-300 bg-transparent focus:border-gray-900 focus:outline-none placeholder-gray-400"
@@ -109,7 +109,7 @@ export default function LandingPage() {
             <div>
               <input
                 type="password"
-                placeholder="Password"
+                placeholder="密碼"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 className="w-full px-0 py-3 text-lg border-0 border-b-2 border-gray-300 bg-transparent focus:border-gray-900 focus:outline-none placeholder-gray-400"
@@ -142,7 +142,7 @@ export default function LandingPage() {
                 沒有帳號？{" "}
                 <button 
                   type="button"
-                  onClick={handleLogin}
+                  onClick={() => window.location.href = "/register"}
                   className="text-gray-900 hover:text-gray-700 font-medium underline"
                 >
                   立即註冊

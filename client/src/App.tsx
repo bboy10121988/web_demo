@@ -9,6 +9,7 @@ import DictationPage from "@/pages/dictation";
 import MobileDictationPage from "@/pages/mobile-dictation";
 import LandingPage from "@/pages/landing";
 import AdminPage from "@/pages/admin";
+import RegisterPage from "@/pages/register";
 
 function Router() {
   const { isAuthenticated, isLoading } = useAuth();
@@ -17,6 +18,9 @@ function Router() {
     <Switch>
       {/* Admin route - accessible without authentication */}
       <Route path="/admin" component={AdminPage} />
+      
+      {/* Register route - accessible without authentication */}
+      <Route path="/register" component={RegisterPage} />
       
       {isLoading || !isAuthenticated ? (
         <Route path="/" component={LandingPage} />
