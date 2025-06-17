@@ -30,6 +30,7 @@ interface AdminUser {
 export default function AdminPage() {
   const [selectedUser, setSelectedUser] = useState<AdminUser | null>(null);
   const [newPassword, setNewPassword] = useState("");
+  const [dialogOpen, setDialogOpen] = useState(false);
   const [adminCurrentPassword, setAdminCurrentPassword] = useState("");
   const [adminNewPassword, setAdminNewPassword] = useState("");
   const { toast } = useToast();
@@ -42,7 +43,12 @@ export default function AdminPage() {
 
   const updateUserPasswordMutation = useMutation({
     mutationFn: async (data: { userId: string; password: string }) => {
-      return await apiRequest(`/api/admin/users/${data.userId}/password`, "POST", { password: data.password });
+      try {
+        return await apiRequest(`/api/admin/users/${data.userId}/password`, "POST", { password: data.password });
+      } catch (error) {
+        console.error("Password update API error:", error);
+        throw error;
+      }
     },
     onSuccess: () => {
       toast({
@@ -51,9 +57,11 @@ export default function AdminPage() {
       });
       setSelectedUser(null);
       setNewPassword("");
+      setDialogOpen(false);
       queryClient.invalidateQueries({ queryKey: ["/api/admin/users"] });
     },
     onError: (error: any) => {
+      console.error("Password update mutation error:", error);
       toast({
         title: "錯誤",
         description: error.message || "密碼更新失敗",
@@ -64,7 +72,12 @@ export default function AdminPage() {
 
   const updateAdminPasswordMutation = useMutation({
     mutationFn: async (data: { currentPassword: string; newPassword: string }) => {
-      return await apiRequest("/api/admin/change-password", "POST", data);
+      try {
+        return await apiRequest("/api/admin/change-password", "POST", data);
+      } catch (error) {
+        console.error("Admin password update API error:", error);
+        throw error;
+      }
     },
     onSuccess: () => {
       toast({
@@ -75,6 +88,7 @@ export default function AdminPage() {
       setAdminNewPassword("");
     },
     onError: (error: any) => {
+      console.error("Admin password update mutation error:", error);
       toast({
         title: "錯誤",
         description: error.message || "管理員密碼更新失敗",
@@ -188,12 +202,15 @@ export default function AdminPage() {
                           }
                         </TableCell>
                         <TableCell>
-                          <Dialog>
+                          <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
                             <DialogTrigger asChild>
                               <Button 
                                 variant="outline" 
                                 size="sm"
-                                onClick={() => setSelectedUser(user)}
+                                onClick={() => {
+                                  setSelectedUser(user);
+                                  setDialogOpen(true);
+                                }}
                               >
                                 修改密碼
                               </Button>
