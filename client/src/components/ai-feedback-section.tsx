@@ -1,12 +1,13 @@
-import { useState } from "react";
+import { useState, useRef, useEffect } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Send, FileText } from "lucide-react";
+import { Send, FileText, Mic, Square } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
+import { useAudioRecorder } from "@/hooks/use-audio-recorder";
 import type { PromptTemplate } from "@shared/schema";
 
 interface AIFeedbackSectionProps {
@@ -24,11 +25,52 @@ export default function AIFeedbackSection({
 }: AIFeedbackSectionProps) {
   const [feedback, setFeedback] = useState("");
   const [actionType, setActionType] = useState<"improve-report" | "modify-prompt">("improve-report");
+  const [isTranscribing, setIsTranscribing] = useState(false);
   const { toast } = useToast();
   const queryClient = useQueryClient();
+  
+  // Audio recording functionality
+  const {
+    isRecording,
+    duration,
+    audioBlob,
+    startRecording,
+    stopRecording,
+    reset: resetRecording
+  } = useAudioRecorder();
 
   const { data: templates = [] } = useQuery<PromptTemplate[]>({
     queryKey: ["/api/prompt-templates"],
+  });
+
+  // Audio transcription mutation
+  const transcribeMutation = useMutation({
+    mutationFn: async (audioBlob: Blob) => {
+      const formData = new FormData();
+      formData.append("audio", audioBlob, "feedback-recording.webm");
+      const response = await apiRequest("POST", "/api/transcribe", formData);
+      return response.json();
+    },
+    onSuccess: (data) => {
+      const transcribedText = data.text;
+      // Append to existing feedback or replace if empty
+      setFeedback(prev => prev ? `${prev} ${transcribedText}` : transcribedText);
+      setIsTranscribing(false);
+      resetRecording();
+      toast({
+        title: "語音轉錄完成",
+        description: "語音內容已轉換為文字並添加到對話框中",
+      });
+    },
+    onError: (error) => {
+      setIsTranscribing(false);
+      resetRecording();
+      toast({
+        title: "語音轉錄失敗",
+        description: "無法轉換語音，請重新嘗試或手動輸入",
+        variant: "destructive",
+      });
+    },
   });
 
   // AI feedback mutation for improving reports
@@ -97,6 +139,37 @@ export default function AIFeedbackSection({
     },
   });
 
+  // Audio recording handlers
+  const handleStartRecording = async () => {
+    try {
+      await startRecording();
+    } catch (error) {
+      toast({
+        title: "錄音失敗",
+        description: "無法存取麥克風，請檢查權限設定",
+        variant: "destructive",
+      });
+    }
+  };
+
+  const handleStopRecording = () => {
+    stopRecording();
+  };
+
+  // Listen for recording completion events
+  useEffect(() => {
+    const handleRecordingStopped = (event: any) => {
+      const { audioBlob } = event.detail;
+      if (audioBlob && audioBlob.size > 0) {
+        setIsTranscribing(true);
+        transcribeMutation.mutate(audioBlob);
+      }
+    };
+
+    window.addEventListener('recordingStopped', handleRecordingStopped);
+    return () => window.removeEventListener('recordingStopped', handleRecordingStopped);
+  }, [transcribeMutation]);
+
   const handleAction = (action: "improve-report" | "modify-prompt") => {
     if (!feedback.trim()) {
       const actionName = action === "improve-report" ? "feedback" : "instructions";
@@ -140,12 +213,46 @@ export default function AIFeedbackSection({
         </div>
         
         <div className="space-y-3">
-          <Textarea
-            value={feedback}
-            onChange={(e) => setFeedback(e.target.value)}
-            placeholder="Tell AI how to improve or modify..."
-            className="text-sm h-16 resize-none"
-          />
+          <div className="relative">
+            <Textarea
+              value={feedback}
+              onChange={(e) => setFeedback(e.target.value)}
+              placeholder={isTranscribing ? "正在轉錄語音..." : isRecording ? "錄音中..." : "輸入您的指示，或點擊麥克風使用語音輸入..."}
+              className="text-sm h-16 resize-none pr-12"
+              disabled={isRecording || isTranscribing}
+            />
+            
+            {/* Voice Recording Button */}
+            <div className="absolute right-2 top-2">
+              {!isRecording ? (
+                <Button
+                  onClick={handleStartRecording}
+                  disabled={isTranscribing || transcribeMutation.isPending}
+                  size="sm"
+                  variant="ghost"
+                  className="h-8 w-8 p-0 hover:bg-blue-50"
+                >
+                  <Mic className="h-4 w-4 text-blue-600" />
+                </Button>
+              ) : (
+                <Button
+                  onClick={handleStopRecording}
+                  size="sm"
+                  variant="ghost"
+                  className="h-8 w-8 p-0 hover:bg-red-50 animate-pulse"
+                >
+                  <Square className="h-4 w-4 text-red-600" />
+                </Button>
+              )}
+            </div>
+            
+            {/* Recording Duration Display */}
+            {isRecording && (
+              <div className="absolute right-12 top-2 text-xs text-red-600 font-mono">
+                {Math.floor(duration / 60)}:{String(duration % 60).padStart(2, '0')}
+              </div>
+            )}
+          </div>
           
           <div className="flex justify-end gap-2">
             <Button
