@@ -952,7 +952,14 @@ Make the prompt professional, medically accurate, and suitable for AI-assisted r
   // Prompt template routes
   app.get("/api/prompt-templates", async (req: any, res) => {
     try {
-      const userId = req.user?.claims?.sub;
+      // Check session user first
+      const sessionUser = (req.session as any)?.user;
+      let userId = sessionUser?.claims?.sub;
+      
+      // Fallback to req.user for Replit Auth
+      if (!userId) {
+        userId = req.user?.claims?.sub;
+      }
       
       if (!userId) {
         return res.status(401).json({ message: "Unauthorized" });
@@ -968,23 +975,42 @@ Make the prompt professional, medically accurate, and suitable for AI-assisted r
 
   app.get("/api/prompt-templates/active", async (req: any, res) => {
     try {
-      const userId = req.user?.claims?.sub;
+      // Check session user first
+      const sessionUser = (req.session as any)?.user;
+      let userId = sessionUser?.claims?.sub;
+      
+      // Fallback to req.user for Replit Auth
+      if (!userId) {
+        userId = req.user?.claims?.sub;
+      }
+      
+      console.log('Active templates - Session user ID:', userId);
       
       if (!userId) {
+        console.log('No user ID found in session or req.user');
         return res.status(401).json({ message: "Unauthorized" });
       }
       
       // Only return user's personal active templates
       const templates = await storage.getActivePromptTemplates(userId);
+      console.log(`Found ${templates.length} templates for user ${userId}`);
       res.json(templates);
     } catch (error) {
+      console.error('Error fetching active templates:', error);
       res.status(500).json({ message: "Failed to fetch active templates" });
     }
   });
 
   app.post("/api/prompt-templates", async (req: any, res) => {
     try {
-      const userId = req.user?.claims?.sub;
+      // Check session user first
+      const sessionUser = (req.session as any)?.user;
+      let userId = sessionUser?.claims?.sub;
+      
+      // Fallback to req.user for Replit Auth
+      if (!userId) {
+        userId = req.user?.claims?.sub;
+      }
       
       if (!userId) {
         return res.status(401).json({ message: "Unauthorized" });
