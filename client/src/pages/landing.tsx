@@ -10,13 +10,13 @@ export default function LandingPage() {
     <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 flex items-center justify-center p-4">
       <div className="max-w-md w-full space-y-8">
         <div className="text-center">
-          <h1 className="text-4xl font-bold text-gray-900 mb-2">MedScribe</h1>
+          <h1 className="text-4xl font-bold text-gray-900 mb-2">Ultraneuron</h1>
           <p className="text-lg text-gray-600">醫療語音轉譯與報告生成系統</p>
         </div>
 
         <Card className="shadow-xl">
           <CardHeader className="text-center">
-            <CardTitle className="text-2xl">歡迎使用 MedScribe</CardTitle>
+            <CardTitle className="text-2xl">歡迎使用 Ultraneuron</CardTitle>
             <CardDescription className="text-base">
               請登入以使用您的專屬模板和工作區
             </CardDescription>
