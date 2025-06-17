@@ -19,6 +19,7 @@ export interface IStorage {
   upsertUser(user: UpsertUser): Promise<User>;
   getAllUsers(): Promise<User[]>;
   getUserByEmail(email: string): Promise<User | undefined>;
+  updateUserPassword(userId: string, password: string): Promise<void>;
 
   // Dictation methods
   getDictation(id: number, userId?: string): Promise<Dictation | undefined>;
@@ -108,6 +109,12 @@ export class DatabaseStorage implements IStorage {
   async getUserByEmail(email: string): Promise<User | undefined> {
     const [user] = await db.select().from(users).where(eq(users.email, email));
     return user;
+  }
+
+  async updateUserPassword(userId: string, password: string): Promise<void> {
+    await db.update(users)
+      .set({ password: password, updatedAt: new Date() })
+      .where(eq(users.id, userId));
   }
 
   async getDictation(id: number, userId?: string): Promise<Dictation | undefined> {

@@ -79,6 +79,58 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Update user password
+  app.post('/api/admin/users/:userId/password', async (req, res) => {
+    try {
+      // Check admin session
+      if (!(req.session as any)?.isAdmin) {
+        return res.status(401).json({ message: "Admin access required" });
+      }
+
+      const { userId } = req.params;
+      const { password } = req.body;
+
+      if (!password) {
+        return res.status(400).json({ message: "密碼不能為空" });
+      }
+
+      await storage.updateUserPassword(userId, password);
+      res.json({ success: true, message: "密碼更新成功" });
+    } catch (error) {
+      console.error("Error updating user password:", error);
+      res.status(500).json({ message: "密碼更新失敗" });
+    }
+  });
+
+  // Update admin password
+  app.post('/api/admin/change-password', async (req, res) => {
+    try {
+      // Check admin session
+      if (!(req.session as any)?.isAdmin) {
+        return res.status(401).json({ message: "Admin access required" });
+      }
+
+      const { currentPassword, newPassword } = req.body;
+
+      if (currentPassword !== "1234") {
+        return res.status(400).json({ message: "當前密碼錯誤" });
+      }
+
+      if (!newPassword) {
+        return res.status(400).json({ message: "新密碼不能為空" });
+      }
+
+      // Update admin password in session or storage
+      // For now, we'll store it in a simple way
+      (req.session as any).adminPassword = newPassword;
+      
+      res.json({ success: true, message: "管理員密碼更新成功" });
+    } catch (error) {
+      console.error("Error updating admin password:", error);
+      res.status(500).json({ message: "管理員密碼更新失敗" });
+    }
+  });
+
   // Registration route
   app.post('/api/register', async (req, res) => {
     try {
@@ -102,6 +154,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         firstName: null,
         lastName: null,
         profileImageUrl: null,
+        password: password,
       });
 
       // Set user session to automatically log them in
