@@ -303,7 +303,7 @@ export class DatabaseStorage implements IStorage {
 
   async deleteAbbreviation(id: number, userId: string): Promise<boolean> {
     const result = await db.delete(abbreviations).where(and(eq(abbreviations.id, id), eq(abbreviations.userId, userId)));
-    return result.rowCount > 0;
+    return (result.rowCount || 0) > 0;
   }
 }
 
