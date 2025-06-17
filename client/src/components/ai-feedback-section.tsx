@@ -156,7 +156,7 @@ export default function AIFeedbackSection({
     stopRecording();
   };
 
-  // Listen for recording completion events
+  // Listen for recording completion events - only transcribe to text
   useEffect(() => {
     const handleRecordingStopped = (event: any) => {
       const { audioBlob } = event.detail;
