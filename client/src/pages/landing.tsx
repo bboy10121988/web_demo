@@ -22,20 +22,29 @@ export default function LandingPage() {
           {/* Icon */}
           <div className="mb-8">
             <div className="w-20 h-20 mx-auto bg-white/20 rounded-xl flex items-center justify-center backdrop-blur-sm">
-              <svg className="w-12 h-12 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                {/* Brain outline */}
-                <path d="M9.5 2a4.5 4.5 0 0 0-4.5 4.5c0 .8.2 1.5.5 2.2A3.5 3.5 0 0 0 2 12.5c0 1.9 1.6 3.5 3.5 3.5.5 0 1-.1 1.4-.3.4.7 1 1.3 1.8 1.5"/>
-                <path d="M14.5 2a4.5 4.5 0 0 1 4.5 4.5c0 .8-.2 1.5-.5 2.2A3.5 3.5 0 0 1 22 12.5c0 1.9-1.6 3.5-3.5 3.5-.5 0-1-.1-1.4-.3-.4.7-1 1.3-1.8 1.5"/>
-                <path d="M12 5.5v13"/>
-                <path d="M8 9c1 0 2 1 2 2s-1 2-2 2"/>
-                <path d="M16 9c-1 0-2 1-2 2s1 2 2 2"/>
-                {/* Neural connections */}
-                <circle cx="9" cy="18" r="1.5"/>
-                <circle cx="12" cy="20" r="1.5"/>
-                <circle cx="15" cy="18" r="1.5"/>
-                <line x1="9" y1="18" x2="12" y2="20"/>
-                <line x1="12" y1="20" x2="15" y2="18"/>
-                <line x1="9" y1="18" x2="15" y2="18"/>
+              <svg className="w-12 h-12 text-white" viewBox="0 0 100 100" fill="none" stroke="currentColor" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round">
+                {/* Main brain outline - rounded organic shape */}
+                <path d="M25 35C20 30 20 20 30 15C40 10 50 12 55 15C60 12 70 10 80 15C90 20 90 30 85 35C88 40 85 50 80 52C85 55 85 65 75 68C70 75 60 75 50 72C40 75 30 75 25 68C15 65 15 55 20 52C15 50 12 40 15 35C20 40 25 35 25 35Z"/>
+                
+                {/* Brain folds and details */}
+                <path d="M30 25C35 22 40 25 45 28"/>
+                <path d="M55 28C60 25 65 22 70 25"/>
+                <path d="M28 40C33 38 38 40 43 42"/>
+                <path d="M57 42C62 40 67 38 72 40"/>
+                <path d="M35 55C40 53 45 55 50 57"/>
+                
+                {/* Neural network connections at bottom */}
+                <circle cx="35" cy="75" r="3" fill="currentColor"/>
+                <circle cx="50" cy="80" r="3" fill="currentColor"/>
+                <circle cx="65" cy="75" r="3" fill="currentColor"/>
+                
+                {/* Connection lines */}
+                <line x1="35" y1="75" x2="50" y2="80"/>
+                <line x1="50" y1="80" x2="65" y2="75"/>
+                <line x1="35" y1="75" x2="65" y2="75"/>
+                
+                {/* Brain stem */}
+                <path d="M48 72C48 85 52 85 52 72"/>
               </svg>
             </div>
           </div>
