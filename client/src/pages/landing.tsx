@@ -11,7 +11,12 @@ export default function LandingPage() {
   const { toast } = useToast();
 
   const handleLogin = () => {
-    window.location.href = "/api/login";
+    // Temporary: Show message that Google login is being configured
+    toast({
+      title: "Google 登入設置中",
+      description: "Google 登入功能正在配置中，請暫時使用電子郵件註冊或管理員登入。",
+      variant: "default",
+    });
   };
 
   const handleAdminLogin = async (e: React.FormEvent) => {
