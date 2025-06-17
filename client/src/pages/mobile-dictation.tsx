@@ -26,6 +26,12 @@ export default function MobileDictationPage() {
   const urlParams = new URLSearchParams(window.location.search);
   const sessionId = urlParams.get('session') || '';
   
+  // Debug mobile page loading
+  console.log('Mobile page loaded');
+  console.log('Mobile URL params:', window.location.search);
+  console.log('Mobile session ID:', sessionId);
+  console.log('Mobile current URL:', window.location.href);
+  
   // Sync hook for desktop communication
   const { sendSync, isConnected, onUpdate } = useWebSocket(sessionId);
   

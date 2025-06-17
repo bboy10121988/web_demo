@@ -139,7 +139,12 @@ export default function DictationPage() {
   };
 
   // Get the current URL for QR code generation with session ID
-  const mobileUrl = `${window.location.origin}/mobile?session=${sessionId}`;
+  const mobileUrl = `${window.location.protocol}//${window.location.host}/mobile?session=${sessionId}`;
+  
+  // Debug QR code URL generation
+  console.log('QR Code URL:', mobileUrl);
+  console.log('Session ID:', sessionId);
+  console.log('Current origin:', window.location.origin);
 
   return (
     <div className="min-h-screen bg-medical-surface">
