@@ -861,7 +861,19 @@ Please provide a modified template that incorporates the user's instructions whi
       const modifiedContent = response.choices[0].message.content || template.content;
       
       // Update the template in the database with user isolation
-      const userId = req.user?.claims?.sub || 'system';
+      // Check session user first
+      const sessionUser = (req.session as any)?.user;
+      let userId = sessionUser?.claims?.sub;
+      
+      // Fallback to req.user for Replit Auth
+      if (!userId) {
+        userId = req.user?.claims?.sub;
+      }
+      
+      if (!userId) {
+        return res.status(401).json({ message: "Unauthorized" });
+      }
+      
       const updatedTemplate = await storage.updatePromptTemplate(templateId, {
         content: modifiedContent
       }, userId);
@@ -984,16 +996,12 @@ Make the prompt professional, medically accurate, and suitable for AI-assisted r
         userId = req.user?.claims?.sub;
       }
       
-      console.log('Active templates - Session user ID:', userId);
-      
       if (!userId) {
-        console.log('No user ID found in session or req.user');
         return res.status(401).json({ message: "Unauthorized" });
       }
       
       // Only return user's personal active templates
       const templates = await storage.getActivePromptTemplates(userId);
-      console.log(`Found ${templates.length} templates for user ${userId}`);
       res.json(templates);
     } catch (error) {
       console.error('Error fetching active templates:', error);
@@ -1028,7 +1036,15 @@ Make the prompt professional, medically accurate, and suitable for AI-assisted r
     try {
       const id = parseInt(req.params.id);
       const updates = req.body;
-      const userId = req.user?.claims?.sub;
+      
+      // Check session user first
+      const sessionUser = (req.session as any)?.user;
+      let userId = sessionUser?.claims?.sub;
+      
+      // Fallback to req.user for Replit Auth
+      if (!userId) {
+        userId = req.user?.claims?.sub;
+      }
       
       if (!userId) {
         return res.status(401).json({ message: "Unauthorized" });
@@ -1047,7 +1063,15 @@ Make the prompt professional, medically accurate, and suitable for AI-assisted r
   app.delete("/api/prompt-templates/:id", async (req: any, res) => {
     try {
       const id = parseInt(req.params.id);
-      const userId = req.user?.claims?.sub;
+      
+      // Check session user first
+      const sessionUser = (req.session as any)?.user;
+      let userId = sessionUser?.claims?.sub;
+      
+      // Fallback to req.user for Replit Auth
+      if (!userId) {
+        userId = req.user?.claims?.sub;
+      }
       
       if (!userId) {
         return res.status(401).json({ message: "Unauthorized" });

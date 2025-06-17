@@ -154,11 +154,9 @@ export async function setupAuth(app: Express) {
 export const isAuthenticated: RequestHandler = async (req, res, next) => {
   // Check for local user session first
   const sessionUser = (req.session as any)?.user;
-  console.log('Session user:', sessionUser ? 'exists' : 'none', sessionUser?.claims?.sub);
   
   if (sessionUser && sessionUser.claims?.sub && sessionUser.expires_at) {
     const now = Math.floor(Date.now() / 1000);
-    console.log('Session check:', 'now:', now, 'expires:', sessionUser.expires_at, 'valid:', now <= sessionUser.expires_at);
     if (now <= sessionUser.expires_at) {
       req.user = sessionUser;
       return next();
@@ -168,7 +166,6 @@ export const isAuthenticated: RequestHandler = async (req, res, next) => {
   // Check for Replit Auth session
   const user = req.user as any;
   if (!req.isAuthenticated() || !user?.expires_at) {
-    console.log('Auth failed: not authenticated or no expires_at');
     return res.status(401).json({ message: "Unauthorized" });
   }
 
