@@ -279,6 +279,41 @@ export default function AdminPage() {
             </CardContent>
           </Card>
         </div>
+
+        {/* Admin Password Management */}
+        <Card className="mt-8">
+          <CardHeader>
+            <CardTitle className="text-xl">管理員密碼管理</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="max-w-md space-y-4">
+              <div>
+                <label className="text-sm font-medium">當前密碼</label>
+                <Input
+                  type="password"
+                  value={adminCurrentPassword}
+                  onChange={(e) => setAdminCurrentPassword(e.target.value)}
+                  placeholder="輸入當前管理員密碼"
+                />
+              </div>
+              <div>
+                <label className="text-sm font-medium">新密碼</label>
+                <Input
+                  type="password"
+                  value={adminNewPassword}
+                  onChange={(e) => setAdminNewPassword(e.target.value)}
+                  placeholder="輸入新密碼"
+                />
+              </div>
+              <Button 
+                onClick={handleUpdateAdminPassword}
+                disabled={updateAdminPasswordMutation.isPending || !adminCurrentPassword || !adminNewPassword}
+              >
+                {updateAdminPasswordMutation.isPending ? "更新中..." : "更新管理員密碼"}
+              </Button>
+            </div>
+          </CardContent>
+        </Card>
       </div>
     </div>
   );
