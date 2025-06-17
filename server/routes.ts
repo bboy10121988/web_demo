@@ -478,8 +478,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
         abbreviationContext = `\n\nIMPORTANT: The following abbreviations should be expanded in the report:\n${abbreviationList}\n\nWhen you encounter these abbreviations in the transcription, please expand them to their full forms in the generated report.`;
       }
 
-      // Generate report immediately after transcription
-      const systemPrompt = `${promptTemplate}${abbreviationContext}\n\nGenerate JSON: {"clinicalHistory":"","technique":"","findings":"","impression":""}`;
+      // Generate report immediately after transcription with template and abbreviations
+      const systemPrompt = `${promptTemplate}${abbreviationContext}`;
+      
+      console.log("Step 2 Combined Generation - System Prompt Preview:", systemPrompt.substring(0, 200) + "...");
+      console.log("Step 2 Combined Generation - Abbreviations count:", userAbbreviations.length);
       
       const response = await openai.chat.completions.create({
         model: "gpt-4o",
@@ -487,13 +490,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
           { role: "system", content: systemPrompt },
           { role: "user", content: transcriptionResult.text }
         ],
-        response_format: { type: "json_object" },
         temperature: 0.1,
         max_tokens: 800,
         top_p: 0.9
       });
 
-      const reportData = JSON.parse(response.choices[0].message.content || "{}");
+      const reportText = response.choices[0].message.content || "";
 
       // Clean up files
       fs.unlinkSync(req.file.path);
@@ -503,7 +505,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       res.json({
         transcription: transcriptionResult.text,
-        report: reportData,
+        report: reportText,
         usage: response.usage
       });
     } catch (error) {
