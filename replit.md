@@ -1,8 +1,8 @@
-# Ultraneuron - Medical Dictation Application
+# UltraNeuron - Medical Dictation Application
 
 ## Overview
 
-Ultraneuron is a modern medical dictation application built with React (frontend) and Express.js (backend). The application enables healthcare professionals to record audio dictations, automatically transcribe them using AI, and generate structured medical reports using customizable prompt templates.
+UltraNeuron is a modern medical dictation application built with React (frontend) and Express.js (backend). The application enables healthcare professionals to record audio dictations, automatically transcribe them using AI, and generate structured medical reports using customizable prompt templates.
 
 ## System Architecture
 
@@ -173,5 +173,5 @@ Changelog:
 - June 17, 2025: Created dedicated step 5 voice processing system - built separate `/api/transcribe-step5` endpoint with Chinese language optimization, unique filename `step5-voice-input.webm`, and complete isolation from step 2/4 systems to ensure voice input only converts speech to text without triggering any other actions
 - June 17, 2025: Simplified step 5 interface - removed action type dropdown menu, users now directly use "修改模板" and "優化報告" buttons after voice or text input for streamlined workflow without intermediate selection steps
 - June 17, 2025: Added logout button to main interface - positioned in header right corner with glassmorphism styling, provides convenient access to logout functionality from any point in the workflow
-- June 17, 2025: Rebranded application from MedScribe to Ultraneuron - updated all interface titles, headers, and documentation to reflect new brand identity across main interface, login page, and mobile interface
+- June 17, 2025: Rebranded application from MedScribe to UltraNeuron - updated all interface titles, headers, and documentation to reflect new brand identity with proper capitalization (U and N uppercase) across main interface, login page, and mobile interface
 - June 16, 2025: Updated AI feedback section title with step numbering and detailed usage examples - changed from "AI優化建議" to "步驟5 請AI修正報告(更詳細、更簡明、去除第2點...) 或修改目前模板以符合需求" to provide clear step guidance and practical examples of AI assistance capabilities

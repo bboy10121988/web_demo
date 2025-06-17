@@ -211,7 +211,7 @@ export default function MobileDictationPage() {
       <div className="max-w-md mx-auto space-y-6">
         {/* Header */}
         <div className="text-center">
-          <h1 className="text-2xl font-bold text-gray-900 mb-2">Ultraneuron Mobile</h1>
+          <h1 className="text-2xl font-bold text-gray-900 mb-2">UltraNeuron Mobile</h1>
           
           {/* Connection Status */}
           {sessionId && (
