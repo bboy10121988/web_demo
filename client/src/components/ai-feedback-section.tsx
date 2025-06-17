@@ -43,23 +43,23 @@ export default function AIFeedbackSection({
     queryKey: ["/api/prompt-templates"],
   });
 
-  // Audio transcription mutation
+  // Audio transcription mutation for Step 5 feedback only
   const transcribeMutation = useMutation({
     mutationFn: async (audioBlob: Blob) => {
       const formData = new FormData();
-      formData.append("audio", audioBlob, "feedback-recording.webm");
+      formData.append("audio", audioBlob, "step5-feedback-recording.webm");
       const response = await apiRequest("POST", "/api/transcribe", formData);
       return response.json();
     },
     onSuccess: (data) => {
       const transcribedText = data.text;
-      // Append to existing feedback or replace if empty
+      // Only append to feedback text, no other actions
       setFeedback(prev => prev ? `${prev} ${transcribedText}` : transcribedText);
       setIsTranscribing(false);
       resetRecording();
       toast({
         title: "語音轉錄完成",
-        description: "語音內容已轉換為文字並添加到對話框中",
+        description: "語音內容已轉換為文字，可編輯後選擇動作",
       });
     },
     onError: (error) => {
@@ -156,19 +156,13 @@ export default function AIFeedbackSection({
     stopRecording();
   };
 
-  // Listen for recording completion events - only transcribe to text
+  // Watch for audioBlob changes to trigger transcription
   useEffect(() => {
-    const handleRecordingStopped = (event: any) => {
-      const { audioBlob } = event.detail;
-      if (audioBlob && audioBlob.size > 0) {
-        setIsTranscribing(true);
-        transcribeMutation.mutate(audioBlob);
-      }
-    };
-
-    window.addEventListener('recordingStopped', handleRecordingStopped);
-    return () => window.removeEventListener('recordingStopped', handleRecordingStopped);
-  }, [transcribeMutation]);
+    if (audioBlob && audioBlob.size > 0 && !isRecording) {
+      setIsTranscribing(true);
+      transcribeMutation.mutate(audioBlob);
+    }
+  }, [audioBlob, isRecording, transcribeMutation]);
 
   const handleAction = (action: "improve-report" | "modify-prompt") => {
     if (!feedback.trim()) {
