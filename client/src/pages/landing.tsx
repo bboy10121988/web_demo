@@ -21,10 +21,12 @@ export default function LandingPage() {
         <div className="relative z-10 text-center max-w-lg">
           {/* Icon */}
           <div className="mb-8">
-            <div className="w-16 h-16 mx-auto bg-white/20 rounded-xl flex items-center justify-center backdrop-blur-sm">
-              <svg className="w-8 h-8" fill="currentColor" viewBox="0 0 24 24">
-                <path d="M12 2L15.09 8.26L22 9L17 14.74L18.18 21.02L12 17.77L5.82 21.02L7 14.74L2 9L8.91 8.26L12 2Z" />
-              </svg>
+            <div className="w-20 h-20 mx-auto bg-white/20 rounded-xl flex items-center justify-center backdrop-blur-sm">
+              <img 
+                src="/attached_assets/image_1750155280668.png" 
+                alt="UltraNeuron Brain Icon" 
+                className="w-12 h-12 filter brightness-0 invert"
+              />
             </div>
           </div>
           
