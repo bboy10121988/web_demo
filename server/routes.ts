@@ -136,6 +136,45 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // User login route
+  app.post('/api/login', async (req, res) => {
+    try {
+      const { email, password } = req.body;
+      
+      if (!email || !password) {
+        return res.status(400).json({ message: "電子郵件和密碼都是必填項目" });
+      }
+
+      // Find user by email
+      const user = await storage.getUserByEmail(email);
+      if (!user) {
+        return res.status(401).json({ message: "電子郵件或密碼錯誤" });
+      }
+
+      // Check password
+      if (user.password !== password) {
+        return res.status(401).json({ message: "電子郵件或密碼錯誤" });
+      }
+
+      // Set user session
+      (req.session as any).user = {
+        claims: { sub: user.id },
+        access_token: "local_session",
+        refresh_token: null,
+        expires_at: Math.floor(Date.now() / 1000) + (7 * 24 * 60 * 60), // 7 days
+      };
+
+      res.json({ 
+        success: true, 
+        message: "登入成功",
+        user: user 
+      });
+    } catch (error) {
+      console.error("Login error:", error);
+      res.status(500).json({ message: "登入失敗，請稍後再試" });
+    }
+  });
+
   // Registration route
   app.post('/api/register', async (req, res) => {
     try {

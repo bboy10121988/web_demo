@@ -10,37 +10,51 @@ export default function LandingPage() {
   const [isLoading, setIsLoading] = useState(false);
   const { toast } = useToast();
 
-  const handleLogin = () => {
-    // Temporary: Show message that Google login is being configured
-    toast({
-      title: "Google 登入設置中",
-      description: "Google 登入功能正在配置中，請暫時使用電子郵件註冊或管理員登入。",
-      variant: "default",
-    });
-  };
-
-  const handleAdminLogin = async (e: React.FormEvent) => {
+  const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsLoading(true);
 
     try {
-      const response = await fetch("/api/admin/login", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({ email, password }),
-      });
-
-      if (response.ok) {
-        window.location.href = "/admin";
-      } else {
-        const error = await response.json();
-        toast({
-          title: "登入失敗",
-          description: error.message || "帳號或密碼錯誤",
-          variant: "destructive",
+      // Check if it's admin login
+      if (email === 'admin') {
+        const response = await fetch("/api/admin/login", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({ email, password }),
         });
+
+        if (response.ok) {
+          window.location.href = "/admin";
+        } else {
+          const error = await response.json();
+          toast({
+            title: "登入失敗",
+            description: error.message || "帳號或密碼錯誤",
+            variant: "destructive",
+          });
+        }
+      } else {
+        // Regular user login
+        const response = await fetch("/api/login", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({ email, password }),
+        });
+
+        if (response.ok) {
+          window.location.href = "/";
+        } else {
+          const error = await response.json();
+          toast({
+            title: "登入失敗",
+            description: error.message || "帳號或密碼錯誤",
+            variant: "destructive",
+          });
+        }
       }
     } catch (error) {
       toast({
@@ -51,6 +65,15 @@ export default function LandingPage() {
     } finally {
       setIsLoading(false);
     }
+  };
+
+  const handleGoogleLogin = () => {
+    // Temporary: Show message that Google login is being configured
+    toast({
+      title: "Google 登入設置中",
+      description: "Google 登入功能正在配置中，請暫時使用電子郵件登入。",
+      variant: "default",
+    });
   };
 
   return (
@@ -98,7 +121,7 @@ export default function LandingPage() {
 
 
           {/* Login Form */}
-          <form onSubmit={handleAdminLogin} className="space-y-6">
+          <form onSubmit={handleLogin} className="space-y-6">
             {/* Email Input */}
             <div>
               <input
@@ -134,7 +157,7 @@ export default function LandingPage() {
             {/* Google Login */}
             <Button 
               type="button"
-              onClick={handleLogin}
+              onClick={handleGoogleLogin}
               variant="outline"
               className="w-full text-lg py-4 border-2 border-gray-300 hover:border-gray-400 text-gray-700 font-semibold rounded-lg transition-all duration-200"
               size="lg"
