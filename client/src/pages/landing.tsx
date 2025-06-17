@@ -22,32 +22,29 @@ export default function LandingPage() {
           {/* Icon */}
           <div className="mb-8">
             <div className="w-20 h-20 mx-auto bg-white/20 rounded-xl flex items-center justify-center backdrop-blur-sm">
-              <svg className="w-12 h-12 text-white" viewBox="0 0 100 100" fill="none" stroke="currentColor" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round">
-                {/* Main brain outline - cloud-like shape matching your icon */}
-                <path d="M20 45C15 40 15 30 20 25C25 15 35 12 45 15C50 10 55 12 60 15C70 12 80 15 85 25C90 30 90 40 85 45C88 50 85 55 80 60C75 65 65 65 60 62C55 68 45 68 40 62C35 65 25 65 20 60C15 55 15 50 20 45Z"/>
+              <svg className="w-12 h-12 text-white" viewBox="0 0 64 64" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
+                {/* Main brain outline - wavy cloud-like shape */}
+                <path d="M16 28C12 24 12 18 16 14C20 10 26 8 32 12C36 8 42 10 46 14C52 18 52 24 48 28C50 32 48 38 44 40C48 42 48 48 44 50C40 54 34 54 32 52C30 54 24 54 20 50C16 48 16 42 20 40C16 38 14 32 16 28Z"/>
                 
-                {/* Left brain fold */}
-                <path d="M25 30C30 25 35 28 40 32"/>
+                {/* Internal brain folds */}
+                <path d="M20 20C24 16 28 18 32 22"/>
+                <path d="M32 22C36 18 40 16 44 20"/>
+                <path d="M22 34C26 32 30 34 34 36"/>
+                <path d="M38 36C42 34 46 32 50 34"/>
                 
-                {/* Right brain fold */} 
-                <path d="M60 32C65 28 70 25 75 30"/>
+                {/* Neural network nodes */}
+                <circle cx="24" cy="54" r="2.5"/>
+                <circle cx="32" cy="58" r="2.5"/>
+                <circle cx="40" cy="54" r="2.5"/>
                 
-                {/* Bottom brain details */}
-                <path d="M30 50C35 48 40 50 45 52"/>
-                <path d="M55 52C60 50 65 48 70 50"/>
+                {/* Network connections */}
+                <line x1="24" y1="54" x2="32" y2="58"/>
+                <line x1="32" y1="58" x2="40" y2="54"/>
+                <line x1="24" y1="54" x2="40" y2="54"/>
                 
-                {/* Neural network connections at bottom */}
-                <circle cx="30" cy="75" r="3" fill="currentColor"/>
-                <circle cx="50" cy="80" r="3" fill="currentColor"/>
-                <circle cx="70" cy="75" r="3" fill="currentColor"/>
-                
-                {/* Connection lines forming network */}
-                <line x1="30" y1="75" x2="50" y2="80"/>
-                <line x1="50" y1="80" x2="70" y2="75"/>
-                <line x1="30" y1="75" x2="70" y2="75"/>
-                
-                {/* Brain stem */}
-                <path d="M48 62C48 70 50 75 50 80C50 85 52 85 52 62"/>
+                {/* Neural branch extending from bottom right */}
+                <path d="M40 54L44 58L48 56"/>
+                <path d="M44 58L46 62"/>
               </svg>
             </div>
           </div>
