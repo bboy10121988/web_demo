@@ -464,7 +464,37 @@ export async function registerRoutes(app: Express): Promise<Server> {
       console.log("Step 2 Template Selection - Template ID:", templateId);
       console.log("Step 2 Template Selection - Template Result:", templateResult ? templateResult.name : "null");
       
-      if (templateResult) {
+      // Handle AI selection for Step 2 audio processing
+      if (templateId && templateId.toString() === "ai-selection") {
+        // Use standardized radiology report prompt directly
+        promptTemplate = `When you receive diagnostic sentence or key phrase describing radiologic findings. Based on this input, do the following:
+
+Identify the most likely imaging modality used (e.g., Chest X-ray, Brain CT, Abdomen MRI). If modality is unclear, make the best reasonable assumption based on the wording.
+
+Convert the input into a structured plain-text radiology report with the following sections, strictly without any special symbols, bullet points, punctuation marks for emphasis, or formatting styles. Output the report in raw text as follows:
+
+[Imaging Modality Title]  
+[Finding 1]  
+[Finding 2]  
+[Finding 3]  
+[Finding 4]  
+Impression  
+[Concise diagnostic summary in one to three lines]  
+
+Instructions:
+
+Always begin with the title line (e.g., "Chest CT")
+
+List up to four distinct findings, each on a separate line. Use clear and concise language.
+
+Follow with an "Impression" section as the conclusion. This should integrate the findings into a summary or diagnosis. Do not exceed three lines.
+
+Do not include any extra information, headers, bullet symbols, line breaks, or explanations outside the above structure.
+
+Output must be pure text with no markup or formatting characters.`;
+        
+        console.log("Step 2 AI Selection - Using standardized radiology report template");
+      } else if (templateResult) {
         promptTemplate = templateResult.content;
       }
 
@@ -595,71 +625,34 @@ Respond with only the template ID number that best matches the content and medic
       let promptTemplate = "Generate a professional medical report based on this transcription:";
       
       if (templateId === "ai-selection") {
-        // Auto-select template using AI
-        try {
-          const userId = req.user?.claims?.sub || 'system';
-          const templates = await storage.getActivePromptTemplates(userId);
-          
-          if (templates.length > 0) {
-            const templateDescriptions = templates.map(t => 
-              `ID ${t.id}: ${t.name} - ${t.content.substring(0, 150)}...`
-            ).join('\n');
-            
-            const selectionPrompt = `You are a medical AI assistant specializing in radiology report template selection. Analyze the following medical transcription and select the most appropriate template based on imaging modality, body part, and clinical context.
+        // Use standardized radiology report prompt directly
+        promptTemplate = `When you receive diagnostic sentence or key phrase describing radiologic findings. Based on this input, do the following:
 
-Medical Transcription: "${transcription}"
+Identify the most likely imaging modality used (e.g., Chest X-ray, Brain CT, Abdomen MRI). If modality is unclear, make the best reasonable assumption based on the wording.
 
-Available Report Templates:
-${templateDescriptions}
+Convert the input into a structured plain-text radiology report with the following sections, strictly without any special symbols, bullet points, punctuation marks for emphasis, or formatting styles. Output the report in raw text as follows:
+
+[Imaging Modality Title]  
+[Finding 1]  
+[Finding 2]  
+[Finding 3]  
+[Finding 4]  
+Impression  
+[Concise diagnostic summary in one to three lines]  
 
 Instructions:
-1. Identify the imaging modality (CT, MRI, X-ray, ultrasound, etc.)
-2. Identify the body part or anatomical region being examined
-3. Match with the most suitable template from the list above
-4. Respond with ONLY the template ID number (just the number, nothing else)
 
-Examples:
-- Brain CT/MRI content → select brain-related template ID
-- Chest X-ray content → select chest/thorax template ID
-- Abdominal scan content → select abdomen template ID
+Always begin with the title line (e.g., "Chest CT")
 
-Template ID:`;
+List up to four distinct findings, each on a separate line. Use clear and concise language.
 
-            console.log("AI Template Selection - Available templates:", templates.map(t => `${t.id}: ${t.name}`));
-            console.log("AI Template Selection - Transcription content:", transcription.substring(0, 200) + "...");
+Follow with an "Impression" section as the conclusion. This should integrate the findings into a summary or diagnosis. Do not exceed three lines.
 
-            const selectionResponse = await openai.chat.completions.create({
-              model: "gpt-4o",
-              messages: [
-                { role: "system", content: "You are a medical AI assistant specializing in radiology report template selection. Return only the template ID number." },
-                { role: "user", content: selectionPrompt }
-              ],
-              temperature: 0.1,
-              max_tokens: 20
-            });
+Do not include any extra information, headers, bullet symbols, line breaks, or explanations outside the above structure.
 
-            const aiResponse = selectionResponse.choices[0].message.content?.trim() || "";
-            console.log("AI Template Selection - Raw AI response:", aiResponse);
-            
-            const selectedTemplateId = parseInt(aiResponse);
-            console.log("AI Template Selection - Parsed template ID:", selectedTemplateId);
-            
-            if (!isNaN(selectedTemplateId)) {
-              const selectedTemplate = templates.find(t => t.id === selectedTemplateId);
-              if (selectedTemplate) {
-                console.log("AI Template Selection - Selected template:", selectedTemplate.name);
-                promptTemplate = selectedTemplate.content;
-              } else {
-                console.log("AI Template Selection - Template not found for ID:", selectedTemplateId);
-              }
-            } else {
-              console.log("AI Template Selection - Failed to parse template ID from response:", aiResponse);
-            }
-          }
-        } catch (error) {
-          console.error("AI template selection error:", error);
-          // Continue with default template if AI selection fails
-        }
+Output must be pure text with no markup or formatting characters.`;
+        
+        console.log("AI Selection - Using standardized radiology report template");
       } else if (templateId) {
         const templateIdNumber = parseInt(templateId);
         console.log("Manual Template Selection - Template ID:", templateIdNumber);
