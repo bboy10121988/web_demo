@@ -100,6 +100,10 @@ export class DatabaseStorage implements IStorage {
     }
   }
 
+  async getAllUsers(): Promise<User[]> {
+    return await db.select().from(users).orderBy(desc(users.createdAt));
+  }
+
   async getDictation(id: number, userId?: string): Promise<Dictation | undefined> {
     const conditions = userId 
       ? and(eq(dictations.id, id), eq(dictations.userId, userId))

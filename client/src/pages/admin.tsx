@@ -22,7 +22,7 @@ interface AdminUser {
 }
 
 export default function AdminPage() {
-  const { data: users, isLoading, error } = useQuery({
+  const { data: users, isLoading, error } = useQuery<AdminUser[]>({
     queryKey: ["/api/admin/users"],
     retry: false,
   });
@@ -86,7 +86,7 @@ export default function AdminPage() {
                 </TableHeader>
                 <TableBody>
                   {users && users.length > 0 ? (
-                    users.map((user: AdminUser) => (
+                    users.map((user) => (
                       <TableRow key={user.id}>
                         <TableCell className="font-mono text-sm">
                           {user.id}
@@ -139,7 +139,7 @@ export default function AdminPage() {
           <Card>
             <CardContent className="pt-6">
               <div className="text-2xl font-bold text-green-600">
-                {users?.filter((user: AdminUser) => {
+                {users?.filter((user) => {
                   const lastWeek = new Date();
                   lastWeek.setDate(lastWeek.getDate() - 7);
                   return user.createdAt && new Date(user.createdAt) > lastWeek;
@@ -152,7 +152,7 @@ export default function AdminPage() {
           <Card>
             <CardContent className="pt-6">
               <div className="text-2xl font-bold text-purple-600">
-                {users?.filter((user: AdminUser) => {
+                {users?.filter((user) => {
                   const today = new Date();
                   today.setHours(0, 0, 0, 0);
                   return user.updatedAt && new Date(user.updatedAt) > today;
