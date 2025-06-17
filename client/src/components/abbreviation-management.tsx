@@ -25,7 +25,7 @@ export default function AbbreviationManagement() {
 
   const createMutation = useMutation({
     mutationFn: async (data: InsertAbbreviation) => {
-      return await apiRequest(`/api/abbreviations`, "POST", data);
+      return await apiRequest("/api/abbreviations", "POST", data);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/abbreviations"] });
