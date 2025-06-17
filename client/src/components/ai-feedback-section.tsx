@@ -43,33 +43,27 @@ export default function AIFeedbackSection({
     queryKey: ["/api/prompt-templates"],
   });
 
-  // Audio transcription mutation for Step 5 feedback only
-  const transcribeMutation = useMutation({
+  // Step 5 specific audio transcription - completely isolated
+  const step5TranscribeMutation = useMutation({
     mutationFn: async (audioBlob: Blob) => {
       const formData = new FormData();
-      formData.append("audio", audioBlob, "step5-feedback-recording.webm");
+      formData.append("audio", audioBlob, "ai-feedback-voice-input.webm");
       const response = await apiRequest("POST", "/api/transcribe", formData);
       return response.json();
     },
     onSuccess: (data) => {
       const transcribedText = data.text;
-      // Only append to feedback text, no other actions
-      setFeedback(prev => prev ? `${prev} ${transcribedText}` : transcribedText);
+      console.log("Step 5: Transcription completed, text:", transcribedText);
+      // ONLY set feedback text - no other actions whatsoever
+      setFeedback(transcribedText);
       setIsTranscribing(false);
-      resetRecording(); // Use correct function name
-      toast({
-        title: "語音轉錄完成",
-        description: "語音內容已轉換為文字，可編輯後選擇動作",
-      });
+      resetRecording();
     },
     onError: (error) => {
       setIsTranscribing(false);
+      setProcessedBlob(null);
       resetRecording();
-      toast({
-        title: "語音轉錄失敗",
-        description: "無法轉換語音，請重新嘗試或手動輸入",
-        variant: "destructive",
-      });
+      console.error("Step 5 transcription failed:", error);
     },
   });
 
@@ -159,19 +153,20 @@ export default function AIFeedbackSection({
   // State to track if current blob has been processed
   const [processedBlob, setProcessedBlob] = useState<Blob | null>(null);
 
-  // Manual transcription trigger when recording stops - one time only
+  // Step 5 voice input - only trigger once per recording session
   useEffect(() => {
     if (audioBlob && 
         audioBlob.size > 0 && 
         !isRecording && 
         !isTranscribing && 
-        audioBlob !== processedBlob) {
+        processedBlob !== audioBlob) {
       
+      console.log("Step 5: Starting transcription for blob size:", audioBlob.size);
       setProcessedBlob(audioBlob);
       setIsTranscribing(true);
-      transcribeMutation.mutate(audioBlob);
+      step5TranscribeMutation.mutate(audioBlob);
     }
-  }, [audioBlob, isRecording, isTranscribing, processedBlob, transcribeMutation]);
+  }, [audioBlob, isRecording]); // Simplified dependencies
 
   const handleAction = (action: "improve-report" | "modify-prompt") => {
     if (!feedback.trim()) {
@@ -230,7 +225,7 @@ export default function AIFeedbackSection({
               {!isRecording ? (
                 <Button
                   onClick={handleStartRecording}
-                  disabled={isTranscribing || transcribeMutation.isPending}
+                  disabled={isTranscribing || step5TranscribeMutation.isPending}
                   size="sm"
                   variant="ghost"
                   className="h-8 w-8 p-0 hover:bg-blue-50"
