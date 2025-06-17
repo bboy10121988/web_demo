@@ -32,7 +32,7 @@ export default function LandingPage() {
           </div>
           
           <h1 className="text-6xl font-bold mb-2 drop-shadow-sm leading-tight">
-            Hello<br />UltraNeuron!<span className="inline-block ml-3 text-5xl">👋</span>
+            UltraNeuron
           </h1>
           
           <p className="text-lg text-slate-200 leading-relaxed mb-8 max-w-md">
