@@ -1098,6 +1098,103 @@ Make the prompt professional, medically accurate, and suitable for AI-assisted r
     }
   });
 
+  // Abbreviation routes
+  app.get("/api/abbreviations", async (req: any, res) => {
+    try {
+      // Check session user first
+      const sessionUser = (req.session as any)?.user;
+      let userId = sessionUser?.claims?.sub;
+      
+      // Fallback to req.user for Replit Auth
+      if (!userId) {
+        userId = req.user?.claims?.sub;
+      }
+      
+      if (!userId) {
+        return res.status(401).json({ message: "Unauthorized" });
+      }
+      
+      const abbreviations = await storage.getAbbreviations(userId);
+      res.json(abbreviations);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch abbreviations" });
+    }
+  });
+
+  app.post("/api/abbreviations", async (req: any, res) => {
+    try {
+      // Check session user first
+      const sessionUser = (req.session as any)?.user;
+      let userId = sessionUser?.claims?.sub;
+      
+      // Fallback to req.user for Replit Auth
+      if (!userId) {
+        userId = req.user?.claims?.sub;
+      }
+      
+      if (!userId) {
+        return res.status(401).json({ message: "Unauthorized" });
+      }
+
+      const abbreviation = await storage.createAbbreviation(req.body, userId);
+      res.json(abbreviation);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to create abbreviation" });
+    }
+  });
+
+  app.patch("/api/abbreviations/:id", async (req: any, res) => {
+    try {
+      // Check session user first
+      const sessionUser = (req.session as any)?.user;
+      let userId = sessionUser?.claims?.sub;
+      
+      // Fallback to req.user for Replit Auth
+      if (!userId) {
+        userId = req.user?.claims?.sub;
+      }
+      
+      if (!userId) {
+        return res.status(401).json({ message: "Unauthorized" });
+      }
+
+      const id = parseInt(req.params.id);
+      const abbreviation = await storage.updateAbbreviation(id, req.body, userId);
+      if (!abbreviation) {
+        return res.status(404).json({ message: "Abbreviation not found" });
+      }
+      res.json(abbreviation);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to update abbreviation" });
+    }
+  });
+
+  app.delete("/api/abbreviations/:id", async (req: any, res) => {
+    try {
+      // Check session user first
+      const sessionUser = (req.session as any)?.user;
+      let userId = sessionUser?.claims?.sub;
+      
+      // Fallback to req.user for Replit Auth
+      if (!userId) {
+        userId = req.user?.claims?.sub;
+      }
+      
+      if (!userId) {
+        return res.status(401).json({ message: "Unauthorized" });
+      }
+
+      const id = parseInt(req.params.id);
+      const success = await storage.deleteAbbreviation(id, userId);
+      if (!success) {
+        return res.status(404).json({ message: "Abbreviation not found" });
+      }
+      res.json({ success: true });
+    } catch (error) {
+      res.status(500).json({ message: "Failed to delete abbreviation" });
+    }
+  });
+
   const httpServer = createServer(app);
   
   // Store session data for synchronization

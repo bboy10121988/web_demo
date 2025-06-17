@@ -1,11 +1,14 @@
 import {
   dictations,
   promptTemplates,
+  abbreviations,
   users,
   type Dictation,
   type InsertDictation,
   type PromptTemplate,
   type InsertPromptTemplate,
+  type Abbreviation,
+  type InsertAbbreviation,
   type User,
   type UpsertUser,
 } from "@shared/schema";
@@ -35,6 +38,13 @@ export interface IStorage {
   getPromptTemplates(userId: string): Promise<PromptTemplate[]>;
   deletePromptTemplate(id: number, userId?: string): Promise<boolean>;
   getActivePromptTemplates(userId: string): Promise<PromptTemplate[]>;
+
+  // Abbreviation methods
+  getAbbreviation(id: number, userId: string): Promise<Abbreviation | undefined>;
+  createAbbreviation(abbreviation: InsertAbbreviation, userId: string): Promise<Abbreviation>;
+  updateAbbreviation(id: number, updates: Partial<Abbreviation>, userId: string): Promise<Abbreviation | undefined>;
+  getAbbreviations(userId: string): Promise<Abbreviation[]>;
+  deleteAbbreviation(id: number, userId: string): Promise<boolean>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -254,6 +264,46 @@ export class DatabaseStorage implements IStorage {
     } catch (error) {
       console.error('Error copying system templates to all users:', error);
     }
+  }
+
+  // Abbreviation methods
+  async getAbbreviation(id: number, userId: string): Promise<Abbreviation | undefined> {
+    const [abbreviation] = await db.select().from(abbreviations).where(and(eq(abbreviations.id, id), eq(abbreviations.userId, userId)));
+    return abbreviation;
+  }
+
+  async createAbbreviation(insertAbbreviation: InsertAbbreviation, userId: string): Promise<Abbreviation> {
+    const [abbreviation] = await db
+      .insert(abbreviations)
+      .values({
+        ...insertAbbreviation,
+        userId,
+        createdAt: new Date(),
+        updatedAt: new Date()
+      })
+      .returning();
+    return abbreviation;
+  }
+
+  async updateAbbreviation(id: number, updates: Partial<Abbreviation>, userId: string): Promise<Abbreviation | undefined> {
+    const [abbreviation] = await db
+      .update(abbreviations)
+      .set({
+        ...updates,
+        updatedAt: new Date()
+      })
+      .where(and(eq(abbreviations.id, id), eq(abbreviations.userId, userId)))
+      .returning();
+    return abbreviation;
+  }
+
+  async getAbbreviations(userId: string): Promise<Abbreviation[]> {
+    return await db.select().from(abbreviations).where(eq(abbreviations.userId, userId)).orderBy(abbreviations.abbreviation);
+  }
+
+  async deleteAbbreviation(id: number, userId: string): Promise<boolean> {
+    const result = await db.delete(abbreviations).where(and(eq(abbreviations.id, id), eq(abbreviations.userId, userId)));
+    return result.rowCount > 0;
   }
 }
 

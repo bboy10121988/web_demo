@@ -53,6 +53,15 @@ export const promptTemplates = pgTable("prompt_templates", {
   updatedAt: timestamp("updated_at").defaultNow()
 });
 
+export const abbreviations = pgTable("abbreviations", {
+  id: serial("id").primaryKey(),
+  userId: varchar("user_id").references(() => users.id).notNull(),
+  abbreviation: text("abbreviation").notNull(),
+  fullForm: text("full_form").notNull(),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow()
+});
+
 export const insertDictationSchema = createInsertSchema(dictations).omit({
   id: true,
   createdAt: true,
@@ -65,9 +74,17 @@ export const insertPromptTemplateSchema = createInsertSchema(promptTemplates).om
   userId: true
 });
 
+export const insertAbbreviationSchema = createInsertSchema(abbreviations).omit({
+  id: true,
+  createdAt: true,
+  userId: true
+});
+
 export type UpsertUser = typeof users.$inferInsert;
 export type User = typeof users.$inferSelect;
 export type InsertDictation = z.infer<typeof insertDictationSchema>;
 export type Dictation = typeof dictations.$inferSelect;
 export type InsertPromptTemplate = z.infer<typeof insertPromptTemplateSchema>;
 export type PromptTemplate = typeof promptTemplates.$inferSelect;
+export type InsertAbbreviation = z.infer<typeof insertAbbreviationSchema>;
+export type Abbreviation = typeof abbreviations.$inferSelect;
