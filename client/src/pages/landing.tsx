@@ -49,42 +49,7 @@ export default function LandingPage() {
       {/* Right Panel - Login Form */}
       <div className="flex-1 bg-white flex flex-col justify-center items-center p-12">
         <div className="w-full max-w-md space-y-8">
-          {/* Header */}
-          <div className="text-left">
-            <h2 className="text-3xl font-bold text-gray-900 mb-1">UltraNeuron</h2>
-            <h3 className="text-4xl font-bold text-gray-900 mb-4">Welcome Back!</h3>
-            <p className="text-gray-600 mb-6 text-sm">
-              請登入以使用您的專屬模板和工作區
-            </p>
-          </div>
 
-          {/* Features List */}
-          <div className="space-y-4 mb-8">
-            <div className="flex items-center space-x-3">
-              <div className="w-8 h-8 bg-slate-100 rounded-full flex items-center justify-center">
-                <span className="text-slate-600 font-semibold">1</span>
-              </div>
-              <span className="text-gray-700">語音轉譯 - 支援中英文混合</span>
-            </div>
-            <div className="flex items-center space-x-3">
-              <div className="w-8 h-8 bg-slate-100 rounded-full flex items-center justify-center">
-                <span className="text-slate-600 font-semibold">2</span>
-              </div>
-              <span className="text-gray-700">AI智慧報告生成</span>
-            </div>
-            <div className="flex items-center space-x-3">
-              <div className="w-8 h-8 bg-slate-100 rounded-full flex items-center justify-center">
-                <span className="text-slate-600 font-semibold">3</span>
-              </div>
-              <span className="text-gray-700">個人專屬模板管理</span>
-            </div>
-            <div className="flex items-center space-x-3">
-              <div className="w-8 h-8 bg-slate-100 rounded-full flex items-center justify-center">
-                <span className="text-slate-600 font-semibold">4</span>
-              </div>
-              <span className="text-gray-700">手機遠端錄音連接</span>
-            </div>
-          </div>
 
           {/* Login Button */}
           <div className="space-y-4">
