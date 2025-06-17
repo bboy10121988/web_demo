@@ -2,7 +2,7 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { useToast } from "@/hooks/use-toast";
 import { useState } from "react";
 import { apiRequest } from "@/lib/queryClient";
@@ -201,6 +201,9 @@ export default function AdminPage() {
                             <DialogContent>
                               <DialogHeader>
                                 <DialogTitle>修改用戶密碼</DialogTitle>
+                                <DialogDescription>
+                                  為選定的用戶設置新密碼
+                                </DialogDescription>
                               </DialogHeader>
                               <div className="space-y-4">
                                 <div>
