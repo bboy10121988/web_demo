@@ -16,37 +16,86 @@ interface ReportPanelProps {
 
 // Enhanced copy function with multiple fallbacks
 const copyToClipboard = async (text: string): Promise<boolean> => {
+  console.log('Attempting to copy text:', text.substring(0, 100) + '...');
+  
   // Method 1: Modern Clipboard API
   if (navigator.clipboard && window.isSecureContext) {
     try {
       await navigator.clipboard.writeText(text);
+      console.log('Clipboard API copy successful');
       return true;
     } catch (err) {
-      console.log('Clipboard API failed, trying fallback');
+      console.log('Clipboard API failed:', err);
     }
+  } else {
+    console.log('Clipboard API not available (not secure context or not supported)');
   }
   
-  // Method 2: document.execCommand fallback
+  // Method 2: document.execCommand fallback with improved implementation
   try {
+    console.log('Trying execCommand fallback');
     const textArea = document.createElement('textarea');
     textArea.value = text;
+    
+    // Make textarea visible and focused for better compatibility
     textArea.style.position = 'fixed';
-    textArea.style.left = '-999999px';
-    textArea.style.top = '-999999px';
+    textArea.style.top = '0';
+    textArea.style.left = '0';
+    textArea.style.width = '2em';
+    textArea.style.height = '2em';
+    textArea.style.padding = '0';
+    textArea.style.border = 'none';
+    textArea.style.outline = 'none';
+    textArea.style.boxShadow = 'none';
+    textArea.style.background = 'transparent';
+    textArea.style.opacity = '0';
+    textArea.style.zIndex = '-1';
+    
     document.body.appendChild(textArea);
     textArea.focus();
     textArea.select();
+    textArea.setSelectionRange(0, 99999); // For mobile devices
     
     const successful = document.execCommand('copy');
     document.body.removeChild(textArea);
+    
+    console.log('execCommand result:', successful);
     
     if (successful) {
       return true;
     }
   } catch (err) {
-    console.log('execCommand failed');
+    console.log('execCommand failed:', err);
   }
   
+  // Method 3: Selection API fallback
+  try {
+    console.log('Trying Selection API fallback');
+    const textArea = document.createElement('textarea');
+    textArea.value = text;
+    textArea.style.position = 'fixed';
+    textArea.style.opacity = '0';
+    document.body.appendChild(textArea);
+    
+    const selection = window.getSelection();
+    const range = document.createRange();
+    range.selectNodeContents(textArea);
+    selection?.removeAllRanges();
+    selection?.addRange(range);
+    
+    const successful = document.execCommand('copy');
+    document.body.removeChild(textArea);
+    
+    console.log('Selection API result:', successful);
+    
+    if (successful) {
+      return true;
+    }
+  } catch (err) {
+    console.log('Selection API failed:', err);
+  }
+  
+  console.log('All copy methods failed');
   return false;
 };
 
@@ -100,11 +149,29 @@ export default function ReportPanel({
             description: "醫療報告已自動複製到剪貼簿，可直接貼於目標區(CTRL-V)",
           });
         } else {
-          toast({
-            title: "報告已完成",
-            description: "請手動選取並複製報告內容",
-            variant: "destructive",
-          });
+          // If auto-copy fails, auto-select the report text for manual copy
+          setTimeout(() => {
+            const reportElement = document.querySelector('[data-report-content]');
+            if (reportElement) {
+              const selection = window.getSelection();
+              const range = document.createRange();
+              range.selectNodeContents(reportElement);
+              selection?.removeAllRanges();
+              selection?.addRange(range);
+              
+              toast({
+                title: "報告已完成",
+                description: "報告文字已自動選取，請按 Ctrl+C 複製",
+                variant: "default",
+              });
+            } else {
+              toast({
+                title: "報告已完成",
+                description: "請手動選取並複製報告內容",
+                variant: "destructive",
+              });
+            }
+          }, 100);
         }
       };
       
@@ -255,7 +322,7 @@ ${report.impression || "N/A"}`;
           ) : (
             <div className="bg-gray-50 rounded-lg p-4 min-h-full overflow-y-auto">
               {reportContent ? (
-                <div className="text-sm">
+                <div className="text-sm" data-report-content>
                   {typeof reportContent === 'string' ? (
                     <div className="text-gray-800 whitespace-pre-wrap font-normal leading-relaxed">{reportContent}</div>
                   ) : (
