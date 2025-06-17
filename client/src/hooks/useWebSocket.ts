@@ -4,6 +4,7 @@ interface SyncMessage {
   transcription?: string;
   report?: string;
   step?: string;
+  selectedTemplate?: string;
 }
 
 interface UseSyncReturn {

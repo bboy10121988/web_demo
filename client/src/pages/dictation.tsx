@@ -32,7 +32,7 @@ export default function DictationPage() {
   const { toast } = useToast();
 
   // WebSocket connection for syncing with mobile
-  const { isConnected, onUpdate } = useWebSocket(sessionId);
+  const { isConnected, onUpdate, sendSync } = useWebSocket(sessionId);
 
   useEffect(() => {
     onUpdate((data) => {
@@ -51,6 +51,21 @@ export default function DictationPage() {
       }
     });
   }, [onUpdate]);
+
+  // Send initial template selection to mobile when connected
+  useEffect(() => {
+    if (isConnected && selectedTemplate && sessionId) {
+      const syncInitialTemplate = async () => {
+        try {
+          await sendSync({ selectedTemplate });
+          console.log('Sent initial template to mobile:', selectedTemplate);
+        } catch (error) {
+          console.error('Failed to send initial template to mobile:', error);
+        }
+      };
+      syncInitialTemplate();
+    }
+  }, [isConnected, selectedTemplate, sessionId, sendSync]);
 
   const { data: templates = [] } = useQuery<PromptTemplate[]>({
     queryKey: ["/api/prompt-templates/active"],
@@ -186,7 +201,18 @@ export default function DictationPage() {
                   </div>
                   <Select 
                     value={selectedTemplate} 
-                    onValueChange={(value) => setSelectedTemplate(value)}
+                    onValueChange={async (value) => {
+                      setSelectedTemplate(value);
+                      // Sync template selection to mobile device
+                      if (sessionId) {
+                        try {
+                          await sendSync({ selectedTemplate: value });
+                          console.log('Synced template selection to mobile:', value);
+                        } catch (error) {
+                          console.error('Failed to sync template to mobile:', error);
+                        }
+                      }
+                    }}
                   >
                     <SelectTrigger className="w-full">
                       <SelectValue placeholder="選擇報告模板" />

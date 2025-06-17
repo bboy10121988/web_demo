@@ -15,8 +15,7 @@ import { AudioUtils } from "@/lib/audio-utils";
 import type { PromptTemplate } from "@shared/schema";
 
 export default function MobileDictationPage() {
-  const [selectedTemplate, setSelectedTemplate] = useState<string | undefined>();
-
+  const [selectedTemplate, setSelectedTemplate] = useState<string>("ai-selection");
   const [transcription, setTranscription] = useState("");
   const [reportContent, setReportContent] = useState<any>(null);
   const [currentStep, setCurrentStep] = useState<"recording" | "transcribing" | "generating" | "completed">("recording");
@@ -28,7 +27,26 @@ export default function MobileDictationPage() {
   const sessionId = urlParams.get('session') || '';
   
   // Sync hook for desktop communication
-  const { sendSync, isConnected } = useWebSocket(sessionId);
+  const { sendSync, isConnected, onUpdate } = useWebSocket(sessionId);
+  
+  // Listen for desktop template selection updates
+  useEffect(() => {
+    onUpdate((data: any) => {
+      if (data.selectedTemplate) {
+        setSelectedTemplate(data.selectedTemplate);
+        console.log('Mobile received template selection:', data.selectedTemplate);
+      }
+      if (data.transcription) {
+        setTranscription(data.transcription);
+      }
+      if (data.report) {
+        setReportContent(data.report);
+      }
+      if (data.step) {
+        setCurrentStep(data.step as "recording" | "transcribing" | "generating" | "completed");
+      }
+    });
+  }, [onUpdate]);
 
   const {
     isRecording,
@@ -50,9 +68,10 @@ export default function MobileDictationPage() {
       const convertedBlob = await AudioUtils.convertBlobToWav(audioBlob);
       formData.append('audio', convertedBlob, 'recording.wav');
       
-      // Use default template for mobile recordings
-      formData.append('templateId', 'ai-selection');
+      // Use synced template from desktop
+      formData.append('templateId', selectedTemplate);
       formData.append('model', 'gpt-4o');
+      console.log('Mobile using template:', selectedTemplate);
 
       const response = await fetch('/api/transcribe-and-generate', {
         method: 'POST',
