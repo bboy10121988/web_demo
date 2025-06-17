@@ -16,7 +16,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { StopCircle, Wand2 } from "lucide-react";
+import { StopCircle, Wand2, LogOut } from "lucide-react";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import type { PromptTemplate, InsertPromptTemplate } from "@shared/schema";
 
@@ -115,6 +115,10 @@ export default function DictationPage() {
     // This will also clear the text input and AI feedback sections
   };
 
+  const handleLogout = () => {
+    window.location.href = "/api/logout";
+  };
+
   // Get the current URL for QR code generation with session ID
   const mobileUrl = `${window.location.origin}/mobile?session=${sessionId}`;
 
@@ -134,6 +138,18 @@ export default function DictationPage() {
             <div className="flex flex-col items-center space-y-2">
               <QRCodeGenerator url={mobileUrl} size={150} />
               <p className="text-gray-200 text-sm font-medium text-center">用你的手機直接進行語音輸入 光速完成報告</p>
+            </div>
+            
+            <div className="ml-4">
+              <Button
+                onClick={handleLogout}
+                variant="outline"
+                size="sm"
+                className="bg-white/10 border-white/30 text-white hover:bg-white/20 hover:border-white/50"
+              >
+                <LogOut className="mr-2 h-4 w-4" />
+                登出
+              </Button>
             </div>
           </div>
         </header>
