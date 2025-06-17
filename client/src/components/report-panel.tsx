@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Textarea } from "@/components/ui/textarea";
@@ -25,9 +25,10 @@ export default function ReportPanel({
   const [editedReport, setEditedReport] = useState(reportContent);
   const [showSuccessBanner, setShowSuccessBanner] = useState(false);
   const [isFlashing, setIsFlashing] = useState(false);
+  const reportPanelRef = useRef<HTMLDivElement>(null);
   const { toast } = useToast();
 
-  // Auto-copy to clipboard when report is generated with visual effects
+  // Auto-copy to clipboard when report is generated with visual effects and auto-scroll
   useEffect(() => {
     if (reportContent && currentStep === "completed") {
       const reportText = formatReportForExport(reportContent);
@@ -38,6 +39,17 @@ export default function ReportPanel({
       // Trigger flashing effect
       setIsFlashing(true);
       setTimeout(() => setIsFlashing(false), 3000); // Flash for 3 seconds
+      
+      // Auto-scroll to the report panel with smooth animation
+      setTimeout(() => {
+        if (reportPanelRef.current) {
+          reportPanelRef.current.scrollIntoView({
+            behavior: 'smooth',
+            block: 'center',
+            inline: 'nearest'
+          });
+        }
+      }, 500); // Delay slightly for visual effect
       
       // Hide banner after 5 seconds
       setTimeout(() => setShowSuccessBanner(false), 5000);
@@ -129,7 +141,7 @@ ${report.impression || "N/A"}`;
   const status = getStatus();
 
   return (
-    <div className="space-y-4">
+    <div ref={reportPanelRef} className="space-y-4">
       {/* Success Banner */}
       {showSuccessBanner && (
         <Alert className="bg-green-50 border-green-200 animate-in slide-in-from-top-2 duration-500">
