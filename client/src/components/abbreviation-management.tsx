@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { useQuery, useMutation, queryClient } from "@tanstack/react-query";
+import { useQuery, useMutation } from "@tanstack/react-query";
+import { queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -24,11 +25,7 @@ export default function AbbreviationManagement() {
 
   const createMutation = useMutation({
     mutationFn: async (data: InsertAbbreviation) => {
-      return await apiRequest(`/api/abbreviations`, {
-        method: "POST",
-        body: JSON.stringify(data),
-        headers: { "Content-Type": "application/json" },
-      });
+      return await apiRequest(`/api/abbreviations`, "POST", data);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/abbreviations"] });
@@ -51,11 +48,7 @@ export default function AbbreviationManagement() {
 
   const updateMutation = useMutation({
     mutationFn: async (data: { id: number; updates: Partial<Abbreviation> }) => {
-      return await apiRequest(`/api/abbreviations/${data.id}`, {
-        method: "PATCH",
-        body: JSON.stringify(data.updates),
-        headers: { "Content-Type": "application/json" },
-      });
+      return await apiRequest(`/api/abbreviations/${data.id}`, "PATCH", data.updates);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/abbreviations"] });
@@ -79,9 +72,7 @@ export default function AbbreviationManagement() {
 
   const deleteMutation = useMutation({
     mutationFn: async (id: number) => {
-      return await apiRequest(`/api/abbreviations/${id}`, {
-        method: "DELETE",
-      });
+      return await apiRequest(`/api/abbreviations/${id}`, "DELETE");
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/abbreviations"] });

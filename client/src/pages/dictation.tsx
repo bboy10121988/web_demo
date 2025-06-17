@@ -8,6 +8,7 @@ import TranscriptionPanel from "@/components/transcription-panel";
 import ReportPanel from "@/components/report-panel";
 import AIFeedbackSection from "@/components/ai-feedback-section-new";
 import PromptManagement from "@/components/prompt-management";
+import AbbreviationManagement from "@/components/abbreviation-management";
 import TextInputSection from "@/components/text-input-section";
 import QRCodeGenerator from "@/components/qr-code";
 import { Button } from "@/components/ui/button";
@@ -258,9 +259,17 @@ export default function DictationPage() {
               />
             </div>
 
-            {/* Prompt Management */}
-            <div id="prompt-management">
-              <PromptManagement />
+            {/* Management Sections */}
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mt-8">
+              {/* Prompt Management */}
+              <div id="prompt-management">
+                <PromptManagement />
+              </div>
+              
+              {/* Abbreviation Management */}
+              <div id="abbreviation-management">
+                <AbbreviationManagement />
+              </div>
             </div>
           </div>
         </div>
