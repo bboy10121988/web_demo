@@ -51,11 +51,40 @@ export default function LandingPage() {
         <div className="w-full max-w-md space-y-8">
 
 
-          {/* Login Button */}
-          <div className="space-y-4">
+          {/* Login Form */}
+          <div className="space-y-6">
+            {/* Email Input */}
+            <div>
+              <input
+                type="email"
+                placeholder="hisalim.ux@gmail.com"
+                className="w-full px-0 py-3 text-lg border-0 border-b-2 border-gray-300 bg-transparent focus:border-gray-900 focus:outline-none placeholder-gray-400"
+              />
+            </div>
+            
+            {/* Password Input */}
+            <div>
+              <input
+                type="password"
+                placeholder="Password"
+                className="w-full px-0 py-3 text-lg border-0 border-b-2 border-gray-300 bg-transparent focus:border-gray-900 focus:outline-none placeholder-gray-400"
+              />
+            </div>
+            
+            {/* Login Button */}
             <Button 
               onClick={handleLogin}
-              className="w-full text-lg py-6 bg-gray-900 hover:bg-gray-800 text-white font-semibold rounded-lg shadow-lg transition-all duration-200"
+              className="w-full text-lg py-4 bg-gray-900 hover:bg-gray-800 text-white font-semibold rounded-lg shadow-lg transition-all duration-200 mt-8"
+              size="lg"
+            >
+              Login Now
+            </Button>
+            
+            {/* Google Login */}
+            <Button 
+              onClick={handleLogin}
+              variant="outline"
+              className="w-full text-lg py-4 border-2 border-gray-300 hover:border-gray-400 text-gray-700 font-semibold rounded-lg transition-all duration-200"
               size="lg"
             >
               使用 Google 帳號登入
@@ -72,10 +101,6 @@ export default function LandingPage() {
                 </button>
               </span>
             </div>
-            
-            <p className="text-xs text-gray-500 text-center">
-              登入後您將擁有獨立的工作區和模板庫
-            </p>
           </div>
         </div>
       </div>
