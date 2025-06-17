@@ -56,7 +56,7 @@ export default function AIFeedbackSection({
       // Only append to feedback text, no other actions
       setFeedback(prev => prev ? `${prev} ${transcribedText}` : transcribedText);
       setIsTranscribing(false);
-      reset(); // Use correct function name
+      resetRecording(); // Use correct function name
       toast({
         title: "語音轉錄完成",
         description: "語音內容已轉換為文字，可編輯後選擇動作",
@@ -64,7 +64,7 @@ export default function AIFeedbackSection({
     },
     onError: (error) => {
       setIsTranscribing(false);
-      reset();
+      resetRecording();
       toast({
         title: "語音轉錄失敗",
         description: "無法轉換語音，請重新嘗試或手動輸入",
@@ -156,13 +156,22 @@ export default function AIFeedbackSection({
     stopRecording();
   };
 
-  // Manual transcription trigger when recording stops
+  // State to track if current blob has been processed
+  const [processedBlob, setProcessedBlob] = useState<Blob | null>(null);
+
+  // Manual transcription trigger when recording stops - one time only
   useEffect(() => {
-    if (audioBlob && audioBlob.size > 0 && !isRecording && !isTranscribing) {
+    if (audioBlob && 
+        audioBlob.size > 0 && 
+        !isRecording && 
+        !isTranscribing && 
+        audioBlob !== processedBlob) {
+      
+      setProcessedBlob(audioBlob);
       setIsTranscribing(true);
       transcribeMutation.mutate(audioBlob);
     }
-  }, [isRecording]); // Only trigger when recording state changes
+  }, [audioBlob, isRecording, isTranscribing, processedBlob, transcribeMutation]);
 
   const handleAction = (action: "improve-report" | "modify-prompt") => {
     if (!feedback.trim()) {
