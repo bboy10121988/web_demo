@@ -1,6 +1,11 @@
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { useToast } from "@/hooks/use-toast";
+import { useState } from "react";
+import { apiRequest } from "@/lib/queryClient";
 import {
   Table,
   TableBody,
@@ -17,19 +22,86 @@ interface AdminUser {
   email: string;
   firstName: string;
   lastName: string;
+  password: string;
   createdAt: string;
   updatedAt: string;
 }
 
 export default function AdminPage() {
+  const [selectedUser, setSelectedUser] = useState<AdminUser | null>(null);
+  const [newPassword, setNewPassword] = useState("");
+  const [adminCurrentPassword, setAdminCurrentPassword] = useState("");
+  const [adminNewPassword, setAdminNewPassword] = useState("");
+  const { toast } = useToast();
+  const queryClient = useQueryClient();
+
   const { data: users, isLoading, error } = useQuery<AdminUser[]>({
     queryKey: ["/api/admin/users"],
     retry: false,
   });
 
+  const updateUserPasswordMutation = useMutation({
+    mutationFn: async (data: { userId: string; password: string }) => {
+      return await apiRequest(`/api/admin/users/${data.userId}/password`, "POST", { password: data.password });
+    },
+    onSuccess: () => {
+      toast({
+        title: "成功",
+        description: "用戶密碼已更新",
+      });
+      setSelectedUser(null);
+      setNewPassword("");
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/users"] });
+    },
+    onError: (error: any) => {
+      toast({
+        title: "錯誤",
+        description: error.message || "密碼更新失敗",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const updateAdminPasswordMutation = useMutation({
+    mutationFn: async (data: { currentPassword: string; newPassword: string }) => {
+      return await apiRequest("/api/admin/change-password", "POST", data);
+    },
+    onSuccess: () => {
+      toast({
+        title: "成功",
+        description: "管理員密碼已更新",
+      });
+      setAdminCurrentPassword("");
+      setAdminNewPassword("");
+    },
+    onError: (error: any) => {
+      toast({
+        title: "錯誤",
+        description: error.message || "管理員密碼更新失敗",
+        variant: "destructive",
+      });
+    },
+  });
+
   const handleLogout = () => {
     localStorage.clear();
     window.location.href = "/";
+  };
+
+  const handleUpdateUserPassword = () => {
+    if (!selectedUser || !newPassword) return;
+    updateUserPasswordMutation.mutate({
+      userId: selectedUser.id,
+      password: newPassword,
+    });
+  };
+
+  const handleUpdateAdminPassword = () => {
+    if (!adminCurrentPassword || !adminNewPassword) return;
+    updateAdminPasswordMutation.mutate({
+      currentPassword: adminCurrentPassword,
+      newPassword: adminNewPassword,
+    });
   };
 
   if (isLoading) {
@@ -80,8 +152,10 @@ export default function AdminPage() {
                     <TableHead>用戶 ID</TableHead>
                     <TableHead>電子郵件</TableHead>
                     <TableHead>姓名</TableHead>
+                    <TableHead>密碼</TableHead>
                     <TableHead>創建時間</TableHead>
                     <TableHead>最後更新</TableHead>
+                    <TableHead>操作</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -98,6 +172,9 @@ export default function AdminPage() {
                             : "無"
                           }
                         </TableCell>
+                        <TableCell className="font-mono text-sm">
+                          {user.password || "無"}
+                        </TableCell>
                         <TableCell>
                           {user.createdAt 
                             ? format(new Date(user.createdAt), "yyyy年MM月dd日 HH:mm", { locale: zhCN })
@@ -110,11 +187,51 @@ export default function AdminPage() {
                             : "無"
                           }
                         </TableCell>
+                        <TableCell>
+                          <Dialog>
+                            <DialogTrigger asChild>
+                              <Button 
+                                variant="outline" 
+                                size="sm"
+                                onClick={() => setSelectedUser(user)}
+                              >
+                                修改密碼
+                              </Button>
+                            </DialogTrigger>
+                            <DialogContent>
+                              <DialogHeader>
+                                <DialogTitle>修改用戶密碼</DialogTitle>
+                              </DialogHeader>
+                              <div className="space-y-4">
+                                <div>
+                                  <label className="text-sm font-medium">用戶郵箱</label>
+                                  <Input value={selectedUser?.email || ""} disabled />
+                                </div>
+                                <div>
+                                  <label className="text-sm font-medium">新密碼</label>
+                                  <Input
+                                    type="password"
+                                    value={newPassword}
+                                    onChange={(e) => setNewPassword(e.target.value)}
+                                    placeholder="輸入新密碼"
+                                  />
+                                </div>
+                                <Button 
+                                  onClick={handleUpdateUserPassword}
+                                  disabled={updateUserPasswordMutation.isPending || !newPassword}
+                                  className="w-full"
+                                >
+                                  {updateUserPasswordMutation.isPending ? "更新中..." : "確認更新"}
+                                </Button>
+                              </div>
+                            </DialogContent>
+                          </Dialog>
+                        </TableCell>
                       </TableRow>
                     ))
                   ) : (
                     <TableRow>
-                      <TableCell colSpan={5} className="text-center py-8 text-gray-500">
+                      <TableCell colSpan={7} className="text-center py-8 text-gray-500">
                         目前沒有用戶資料
                       </TableCell>
                     </TableRow>
