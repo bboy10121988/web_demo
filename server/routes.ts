@@ -170,7 +170,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       res.json({
         text: transcriptionResult.text,
-        duration: 0 // Whisper doesn't return duration in current API
+        duration: 0, // Whisper doesn't return duration in current API
+        filename: req.file.originalname // Return filename to distinguish sources
       });
     } catch (error) {
       console.error("Transcription error:", error);

@@ -122,16 +122,19 @@ export default function RecordingInterface({
       return response.json();
     },
     onSuccess: (data) => {
-      onTranscriptionComplete(data.text);
-      // Auto-trigger report generation after transcription
-      setTimeout(() => {
-        onStepChange("generating");
-        generateReportMutation.mutate();
-      }, 500);
-      toast({
-        title: "Transcription Complete",
-        description: "Audio has been successfully transcribed.",
-      });
+      // Only process if this is a step 2 transcription (not step 5)
+      if (data.text && !data.filename?.includes('ai-feedback-voice-input')) {
+        onTranscriptionComplete(data.text);
+        // Auto-trigger report generation after transcription
+        setTimeout(() => {
+          onStepChange("generating");
+          generateReportMutation.mutate();
+        }, 500);
+        toast({
+          title: "Transcription Complete",
+          description: "Audio has been successfully transcribed.",
+        });
+      }
     },
     onError: (error) => {
       toast({
