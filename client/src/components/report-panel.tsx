@@ -14,89 +14,52 @@ interface ReportPanelProps {
   transcription?: string;
 }
 
-// Enhanced copy function with multiple fallbacks
+// Enhanced copy function with proper user interaction context
 const copyToClipboard = async (text: string): Promise<boolean> => {
-  console.log('Attempting to copy text:', text.substring(0, 100) + '...');
-  
-  // Method 1: Modern Clipboard API
-  if (navigator.clipboard && window.isSecureContext) {
-    try {
+  try {
+    // Method 1: Modern Clipboard API (requires user gesture)
+    if (navigator.clipboard && navigator.clipboard.writeText) {
       await navigator.clipboard.writeText(text);
-      console.log('Clipboard API copy successful');
-      return true;
-    } catch (err) {
-      console.log('Clipboard API failed:', err);
-    }
-  } else {
-    console.log('Clipboard API not available (not secure context or not supported)');
-  }
-  
-  // Method 2: document.execCommand fallback with improved implementation
-  try {
-    console.log('Trying execCommand fallback');
-    const textArea = document.createElement('textarea');
-    textArea.value = text;
-    
-    // Make textarea visible and focused for better compatibility
-    textArea.style.position = 'fixed';
-    textArea.style.top = '0';
-    textArea.style.left = '0';
-    textArea.style.width = '2em';
-    textArea.style.height = '2em';
-    textArea.style.padding = '0';
-    textArea.style.border = 'none';
-    textArea.style.outline = 'none';
-    textArea.style.boxShadow = 'none';
-    textArea.style.background = 'transparent';
-    textArea.style.opacity = '0';
-    textArea.style.zIndex = '-1';
-    
-    document.body.appendChild(textArea);
-    textArea.focus();
-    textArea.select();
-    textArea.setSelectionRange(0, 99999); // For mobile devices
-    
-    const successful = document.execCommand('copy');
-    document.body.removeChild(textArea);
-    
-    console.log('execCommand result:', successful);
-    
-    if (successful) {
       return true;
     }
   } catch (err) {
-    console.log('execCommand failed:', err);
+    console.log('Clipboard API not available or failed');
   }
   
-  // Method 3: Selection API fallback
+  // Method 2: Legacy method with proper focus handling
   try {
-    console.log('Trying Selection API fallback');
-    const textArea = document.createElement('textarea');
-    textArea.value = text;
-    textArea.style.position = 'fixed';
-    textArea.style.opacity = '0';
-    document.body.appendChild(textArea);
+    // Create textarea instead of input for better text handling
+    const textarea = document.createElement('textarea');
+    textarea.value = text;
     
-    const selection = window.getSelection();
-    const range = document.createRange();
-    range.selectNodeContents(textArea);
-    selection?.removeAllRanges();
-    selection?.addRange(range);
+    // Position off-screen but make it focusable
+    textarea.style.position = 'fixed';
+    textarea.style.top = '0';
+    textarea.style.left = '0';
+    textarea.style.width = '1px';
+    textarea.style.height = '1px';
+    textarea.style.padding = '0';
+    textarea.style.border = 'none';
+    textarea.style.outline = 'none';
+    textarea.style.boxShadow = 'none';
+    textarea.style.background = 'transparent';
+    textarea.style.fontSize = '16px'; // Prevent zoom on iOS
+    
+    document.body.appendChild(textarea);
+    
+    // Focus and select with proper handling
+    textarea.focus({ preventScroll: true });
+    textarea.select();
+    textarea.setSelectionRange(0, text.length);
     
     const successful = document.execCommand('copy');
-    document.body.removeChild(textArea);
+    document.body.removeChild(textarea);
     
-    console.log('Selection API result:', successful);
-    
-    if (successful) {
-      return true;
-    }
+    return successful;
   } catch (err) {
-    console.log('Selection API failed:', err);
+    console.log('Legacy copy method failed:', err);
+    return false;
   }
-  
-  console.log('All copy methods failed');
-  return false;
 };
 
 export default function ReportPanel({ 
@@ -139,43 +102,34 @@ export default function ReportPanel({
       // Hide banner after 5 seconds
       setTimeout(() => setShowSuccessBanner(false), 5000);
       
-      // Use the shared copy function in async function
-      const performCopy = async () => {
-        const success = await copyToClipboard(reportText);
+      // Try automatic copy first, then fall back to manual instructions
+      setTimeout(async () => {
+        const reportText = formatReportForExport(reportContent);
+        const copySuccess = await copyToClipboard(reportText);
         
-        if (success) {
+        if (copySuccess) {
           toast({
             title: "報告已完成",
             description: "醫療報告已自動複製到剪貼簿，可直接貼於目標區(CTRL-V)",
           });
         } else {
-          // If auto-copy fails, auto-select the report text for manual copy
-          setTimeout(() => {
-            const reportElement = document.querySelector('[data-report-content]');
-            if (reportElement) {
-              const selection = window.getSelection();
-              const range = document.createRange();
-              range.selectNodeContents(reportElement);
-              selection?.removeAllRanges();
-              selection?.addRange(range);
-              
-              toast({
-                title: "報告已完成",
-                description: "報告文字已自動選取，請按 Ctrl+C 複製",
-                variant: "default",
-              });
-            } else {
-              toast({
-                title: "報告已完成",
-                description: "請手動選取並複製報告內容",
-                variant: "destructive",
-              });
-            }
-          }, 100);
+          // Auto-select text for manual copy
+          const reportElement = document.querySelector('[data-report-content]');
+          if (reportElement) {
+            const selection = window.getSelection();
+            const range = document.createRange();
+            range.selectNodeContents(reportElement);
+            selection?.removeAllRanges();
+            selection?.addRange(range);
+          }
+          
+          toast({
+            title: "報告已完成",
+            description: "報告文字已自動選取，請按 Ctrl+C 複製，或點擊下方複製按鈕",
+            variant: "default",
+          });
         }
-      };
-      
-      performCopy();
+      }, 800);
     }
   }, [reportContent, currentStep]);
 
