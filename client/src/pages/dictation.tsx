@@ -116,6 +116,9 @@ export default function DictationPage() {
   };
 
   const handleLogout = () => {
+    // Clear React Query cache to force re-authentication check
+    queryClient.clear();
+    // Navigate to logout endpoint
     window.location.href = "/api/logout";
   };
 

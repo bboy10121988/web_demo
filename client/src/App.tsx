@@ -3,15 +3,25 @@ import { queryClient } from "./lib/queryClient";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
+import { useAuth } from "@/hooks/useAuth";
 import NotFound from "@/pages/not-found";
 import DictationPage from "@/pages/dictation";
 import MobileDictationPage from "@/pages/mobile-dictation";
+import LandingPage from "@/pages/landing";
 
 function Router() {
+  const { isAuthenticated, isLoading } = useAuth();
+
   return (
     <Switch>
-      <Route path="/" component={DictationPage} />
-      <Route path="/mobile" component={MobileDictationPage} />
+      {isLoading || !isAuthenticated ? (
+        <Route path="/" component={LandingPage} />
+      ) : (
+        <>
+          <Route path="/" component={DictationPage} />
+          <Route path="/mobile" component={MobileDictationPage} />
+        </>
+      )}
       <Route component={NotFound} />
     </Switch>
   );
