@@ -22,13 +22,13 @@ function Router() {
       {/* Register route - accessible without authentication */}
       <Route path="/register" component={RegisterPage} />
       
+      {/* Mobile route - accessible without authentication */}
+      <Route path="/mobile" component={MobileDictationPage} />
+      
       {isLoading || !isAuthenticated ? (
         <Route path="/" component={LandingPage} />
       ) : (
-        <>
-          <Route path="/" component={DictationPage} />
-          <Route path="/mobile" component={MobileDictationPage} />
-        </>
+        <Route path="/" component={DictationPage} />
       )}
       <Route component={NotFound} />
     </Switch>
