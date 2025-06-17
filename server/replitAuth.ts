@@ -154,7 +154,7 @@ export async function setupAuth(app: Express) {
 export const isAuthenticated: RequestHandler = async (req, res, next) => {
   // Check for local user session first
   const sessionUser = (req.session as any)?.user;
-  if (sessionUser && sessionUser.expires_at) {
+  if (sessionUser && sessionUser.claims?.sub && sessionUser.expires_at) {
     const now = Math.floor(Date.now() / 1000);
     if (now <= sessionUser.expires_at) {
       req.user = sessionUser;
