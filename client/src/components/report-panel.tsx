@@ -2,8 +2,9 @@ import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Textarea } from "@/components/ui/textarea";
-import { Edit, Download, Copy } from "lucide-react";
+import { Edit, Download, Copy, Loader2 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 
 interface ReportPanelProps {
   reportContent: any;
@@ -22,19 +23,31 @@ export default function ReportPanel({
 }: ReportPanelProps) {
   const [isEditing, setIsEditing] = useState(false);
   const [editedReport, setEditedReport] = useState(reportContent);
+  const [showSuccessBanner, setShowSuccessBanner] = useState(false);
+  const [isFlashing, setIsFlashing] = useState(false);
   const { toast } = useToast();
 
-  // Auto-copy to clipboard when report is generated
+  // Auto-copy to clipboard when report is generated with visual effects
   useEffect(() => {
     if (reportContent && currentStep === "completed") {
       const reportText = formatReportForExport(reportContent);
+      
+      // Show success banner
+      setShowSuccessBanner(true);
+      
+      // Trigger flashing effect
+      setIsFlashing(true);
+      setTimeout(() => setIsFlashing(false), 3000); // Flash for 3 seconds
+      
+      // Hide banner after 5 seconds
+      setTimeout(() => setShowSuccessBanner(false), 5000);
+      
       navigator.clipboard.writeText(reportText).then(() => {
         toast({
-          title: "Report Copied",
-          description: "Medical report has been automatically copied to clipboard.",
+          title: "報告已完成",
+          description: "醫療報告已自動複製到剪貼簿，可直接貼於目標區(CTRL-V)",
         });
       }).catch(() => {
-        // Fallback for older browsers
         console.log("Auto-copy failed, manual copy available");
       });
     }
@@ -116,26 +129,39 @@ ${report.impression || "N/A"}`;
   const status = getStatus();
 
   return (
-    <Card className="hover:shadow-md transition-shadow">
-      <CardContent className="p-6">
-        <div className="flex items-center justify-between mb-4">
-          <h3 className="text-xl font-extrabold text-slate-800 tracking-tight">步驟4 AI生成報告於此區 已複製於剪貼簿 可直接貼於目標區(CTRL-V) 若有錯誤可編輯</h3>
-          <div className="flex items-center space-x-2">
-            <div className={`w-2 h-2 rounded-full ${
-              status.color === 'text-blue-600' ? 'bg-blue-500' : 
-              status.color === 'text-medical-green' ? 'bg-medical-green' : 'bg-gray-300'
-            }`}></div>
-            <span className={`text-sm font-medium ${status.color}`}>{status.text}</span>
+    <div className="space-y-4">
+      {/* Success Banner */}
+      {showSuccessBanner && (
+        <Alert className="bg-green-50 border-green-200 animate-in slide-in-from-top-2 duration-500">
+          <Copy className="h-4 w-4 text-green-600" />
+          <AlertDescription className="text-green-800 font-medium">
+            ✓ 報告生成完成！已自動複製到剪貼簿，可直接貼於目標區域 (CTRL-V)
+          </AlertDescription>
+        </Alert>
+      )}
+      
+      <Card className={`hover:shadow-md transition-all duration-300 border-2 ${
+        isFlashing ? 'border-green-400 shadow-lg shadow-green-200 animate-pulse' : 'border-gray-300'
+      }`}>
+        <CardContent className="p-6">
+          <div className="flex items-center justify-between mb-4">
+            <h3 className="text-xl font-extrabold text-slate-800 tracking-tight">步驟4 AI生成報告於此區 已複製於剪貼簿 可直接貼於目標區(CTRL-V) 若有錯誤可編輯</h3>
+            <div className="flex items-center space-x-2">
+              <div className={`w-2 h-2 rounded-full ${
+                status.color === 'text-blue-600' ? 'bg-blue-500' : 
+                status.color === 'text-medical-green' ? 'bg-medical-green' : 'bg-gray-300'
+              }`}></div>
+              <span className={`text-sm font-medium ${status.color}`}>{status.text}</span>
+            </div>
           </div>
-        </div>
         
         {/* Report Content */}
         <div className="mb-4" style={{ minHeight: '200px' }}>
           {currentStep === "generating" ? (
             <div className="bg-gray-50 rounded-lg p-4 h-full flex items-center justify-center">
               <div className="text-center">
-                <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-medical-blue mx-auto mb-2"></div>
-                <p className="text-gray-600">Generating medical report...</p>
+                <Loader2 className="h-8 w-8 animate-spin text-blue-500 mx-auto mb-2" />
+                <p className="text-blue-600 font-medium">AI正在生成報告中...</p>
               </div>
             </div>
           ) : isEditing ? (
@@ -236,5 +262,6 @@ ${report.impression || "N/A"}`;
         </div>
       </CardContent>
     </Card>
+    </div>
   );
 }
