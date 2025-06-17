@@ -8,12 +8,16 @@ import NotFound from "@/pages/not-found";
 import DictationPage from "@/pages/dictation";
 import MobileDictationPage from "@/pages/mobile-dictation";
 import LandingPage from "@/pages/landing";
+import AdminPage from "@/pages/admin";
 
 function Router() {
   const { isAuthenticated, isLoading } = useAuth();
 
   return (
     <Switch>
+      {/* Admin route - accessible without authentication */}
+      <Route path="/admin" component={AdminPage} />
+      
       {isLoading || !isAuthenticated ? (
         <Route path="/" component={LandingPage} />
       ) : (

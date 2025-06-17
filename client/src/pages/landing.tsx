@@ -1,10 +1,51 @@
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import brainIcon from "@assets/image_1750157053064.png";
+import { useState } from "react";
+import { useToast } from "@/hooks/use-toast";
 
 export default function LandingPage() {
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [isLoading, setIsLoading] = useState(false);
+  const { toast } = useToast();
+
   const handleLogin = () => {
     window.location.href = "/api/login";
+  };
+
+  const handleAdminLogin = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setIsLoading(true);
+
+    try {
+      const response = await fetch("/api/admin/login", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ email, password }),
+      });
+
+      if (response.ok) {
+        window.location.href = "/admin";
+      } else {
+        const error = await response.json();
+        toast({
+          title: "登入失敗",
+          description: error.message || "帳號或密碼錯誤",
+          variant: "destructive",
+        });
+      }
+    } catch (error) {
+      toast({
+        title: "登入失敗",
+        description: "連線錯誤，請稍後再試",
+        variant: "destructive",
+      });
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   return (
@@ -52,12 +93,14 @@ export default function LandingPage() {
 
 
           {/* Login Form */}
-          <div className="space-y-6">
+          <form onSubmit={handleAdminLogin} className="space-y-6">
             {/* Email Input */}
             <div>
               <input
-                type="email"
-                placeholder="hisalim.ux@gmail.com"
+                type="text"
+                placeholder="admin"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
                 className="w-full px-0 py-3 text-lg border-0 border-b-2 border-gray-300 bg-transparent focus:border-gray-900 focus:outline-none placeholder-gray-400"
               />
             </div>
@@ -67,21 +110,25 @@ export default function LandingPage() {
               <input
                 type="password"
                 placeholder="Password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
                 className="w-full px-0 py-3 text-lg border-0 border-b-2 border-gray-300 bg-transparent focus:border-gray-900 focus:outline-none placeholder-gray-400"
               />
             </div>
             
             {/* Login Button */}
             <Button 
-              onClick={handleLogin}
+              type="submit"
+              disabled={isLoading}
               className="w-full text-lg py-4 bg-gray-900 hover:bg-gray-800 text-white font-semibold rounded-lg shadow-lg transition-all duration-200 mt-8"
               size="lg"
             >
-              Login Now
+              {isLoading ? "登入中..." : "Login Now"}
             </Button>
             
             {/* Google Login */}
             <Button 
+              type="button"
               onClick={handleLogin}
               variant="outline"
               className="w-full text-lg py-4 border-2 border-gray-300 hover:border-gray-400 text-gray-700 font-semibold rounded-lg transition-all duration-200"
@@ -94,6 +141,7 @@ export default function LandingPage() {
               <span className="text-gray-500 text-sm">
                 沒有帳號？{" "}
                 <button 
+                  type="button"
                   onClick={handleLogin}
                   className="text-gray-900 hover:text-gray-700 font-medium underline"
                 >
@@ -101,7 +149,7 @@ export default function LandingPage() {
                 </button>
               </span>
             </div>
-          </div>
+          </form>
         </div>
       </div>
     </div>
