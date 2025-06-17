@@ -106,6 +106,60 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Step 5 only transcription endpoint - completely isolated
+  app.post("/api/transcribe-step5", upload.single('audio'), async (req, res) => {
+    try {
+      console.log('Step 5 transcribe request received');
+      console.log('File:', req.file);
+      
+      if (!req.file) {
+        console.log('No file found in step 5 request');
+        return res.status(400).json({ message: "No audio file provided" });
+      }
+
+      // Convert audio to WAV format if needed
+      let audioPath = req.file.path;
+      let wavPath = null;
+      
+      if (req.file.mimetype.includes('webm') || req.file.originalname.includes('.webm')) {
+        wavPath = audioPath + '.wav';
+        
+        try {
+          await execAsync(`ffmpeg -i "${audioPath}" -ar 16000 -ac 1 -c:a pcm_s16le -f wav "${wavPath}" -y`);
+          audioPath = wavPath;
+          console.log('Step 5: Successfully converted webm to wav');
+        } catch (conversionError) {
+          console.error('Step 5: Audio conversion failed:', conversionError);
+        }
+      }
+
+      // Transcribe audio using OpenAI Whisper
+      const audioReadStream = fs.createReadStream(audioPath);
+      const transcriptionResult = await openai.audio.transcriptions.create({
+        file: audioReadStream,
+        model: "whisper-1",
+        language: "zh",
+        prompt: "Voice input for AI feedback section",
+      });
+
+      console.log('Step 5: Transcription successful:', transcriptionResult.text);
+
+      // Clean up uploaded files
+      fs.unlinkSync(req.file.path);
+      if (wavPath && fs.existsSync(wavPath)) {
+        fs.unlinkSync(wavPath);
+      }
+
+      res.json({
+        text: transcriptionResult.text,
+        source: "step5" // Clear identification
+      });
+    } catch (error) {
+      console.error("Step 5 transcription error:", error);
+      res.status(500).json({ message: "Failed to transcribe step 5 audio" });
+    }
+  });
+
   // Transcription endpoint
   app.post("/api/transcribe", upload.single('audio'), async (req, res) => {
     try {

@@ -47,8 +47,8 @@ export default function AIFeedbackSection({
   const step5TranscribeMutation = useMutation({
     mutationFn: async (audioBlob: Blob) => {
       const formData = new FormData();
-      formData.append("audio", audioBlob, "ai-feedback-voice-input.webm");
-      const response = await apiRequest("POST", "/api/transcribe", formData);
+      formData.append("audio", audioBlob, "step5-voice-input.webm");
+      const response = await apiRequest("POST", "/api/transcribe-step5", formData);
       return response.json();
     },
     onSuccess: (data) => {
