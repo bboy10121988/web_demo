@@ -213,14 +213,7 @@ export default function MobileDictationPage() {
         <div className="text-center">
           <h1 className="text-2xl font-bold text-gray-900 mb-2">UltraNeuron Mobile</h1>
           
-          {/* Connection Status */}
-          {sessionId && (
-            <div className="mb-3">
-              <Badge variant="outline" className="text-xs">
-                {isConnected ? "🟢 已連接桌面版" : "🔄 連接中..."}
-              </Badge>
-            </div>
-          )}
+
         </div>
 
 
