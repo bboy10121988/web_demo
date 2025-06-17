@@ -44,7 +44,7 @@ export default function AdminPage() {
   const updateUserPasswordMutation = useMutation({
     mutationFn: async (data: { userId: string; password: string }) => {
       try {
-        return await apiRequest(`/api/admin/users/${data.userId}/password`, "POST", { password: data.password });
+        return await apiRequest("POST", `/api/admin/users/${data.userId}/password`, { password: data.password });
       } catch (error) {
         console.error("Password update API error:", error);
         throw error;
@@ -73,7 +73,7 @@ export default function AdminPage() {
   const updateAdminPasswordMutation = useMutation({
     mutationFn: async (data: { currentPassword: string; newPassword: string }) => {
       try {
-        return await apiRequest("/api/admin/change-password", "POST", data);
+        return await apiRequest("POST", "/api/admin/change-password", data);
       } catch (error) {
         console.error("Admin password update API error:", error);
         throw error;
