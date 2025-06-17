@@ -7,6 +7,13 @@ import { useAudioRecorder } from "@/hooks/use-audio-recorder";
 import { apiRequest } from "@/lib/queryClient";
 import { Mic, Square, Pause, RotateCcw, Send } from "lucide-react";
 
+// Type declaration for clipboard permission tracking
+declare global {
+  interface Window {
+    _clipboardPermissionGranted?: boolean;
+  }
+}
+
 interface RecordingInterfaceProps {
   currentStep: string;
   onStepChange: (step: "recording" | "transcribing" | "generating" | "completed") => void;
@@ -163,6 +170,21 @@ export default function RecordingInterface({
 
   const handleStartRecording = async () => {
     try {
+      // Pre-authorize clipboard access in user interaction context
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        try {
+          await navigator.clipboard.writeText(""); // Empty write to establish permission
+          console.log('Clipboard permission established');
+          // Store permission state in window for later use
+          window._clipboardPermissionGranted = true;
+        } catch (err) {
+          console.log('Clipboard permission not available');
+          window._clipboardPermissionGranted = false;
+        }
+      } else {
+        window._clipboardPermissionGranted = false;
+      }
+      
       // Clear previous content when starting new recording
       if (onClearContent) {
         onClearContent();

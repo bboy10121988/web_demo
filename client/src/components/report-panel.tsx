@@ -6,6 +6,13 @@ import { Edit, Download, Copy, Loader2 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 
+// Type declaration for clipboard permission tracking
+declare global {
+  interface Window {
+    _clipboardPermissionGranted?: boolean;
+  }
+}
+
 interface ReportPanelProps {
   reportContent: any;
   currentStep: string;
@@ -14,25 +21,36 @@ interface ReportPanelProps {
   transcription?: string;
 }
 
-// Enhanced copy function with proper user interaction context
+// Enhanced copy function that leverages pre-established clipboard permission
 const copyToClipboard = async (text: string): Promise<boolean> => {
-  try {
-    // Method 1: Modern Clipboard API (requires user gesture)
-    if (navigator.clipboard && navigator.clipboard.writeText) {
+  // Method 1: Use pre-authorized clipboard access if available
+  if (window._clipboardPermissionGranted && navigator.clipboard && navigator.clipboard.writeText) {
+    try {
       await navigator.clipboard.writeText(text);
+      console.log('Clipboard copy successful (pre-authorized)');
       return true;
+    } catch (err) {
+      console.log('Pre-authorized clipboard failed, trying fallback:', err);
     }
-  } catch (err) {
-    console.log('Clipboard API not available or failed');
   }
   
-  // Method 2: Legacy method with proper focus handling
+  // Method 2: Try standard clipboard API 
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    try {
+      await navigator.clipboard.writeText(text);
+      console.log('Clipboard copy successful (standard)');
+      return true;
+    } catch (err) {
+      console.log('Standard clipboard failed, trying legacy method');
+    }
+  }
+  
+  // Method 3: Legacy execCommand method
   try {
-    // Create textarea instead of input for better text handling
     const textarea = document.createElement('textarea');
     textarea.value = text;
     
-    // Position off-screen but make it focusable
+    // Optimize positioning for better compatibility
     textarea.style.position = 'fixed';
     textarea.style.top = '0';
     textarea.style.left = '0';
@@ -43,11 +61,10 @@ const copyToClipboard = async (text: string): Promise<boolean> => {
     textarea.style.outline = 'none';
     textarea.style.boxShadow = 'none';
     textarea.style.background = 'transparent';
-    textarea.style.fontSize = '16px'; // Prevent zoom on iOS
+    textarea.style.fontSize = '16px';
+    textarea.style.opacity = '0';
     
     document.body.appendChild(textarea);
-    
-    // Focus and select with proper handling
     textarea.focus({ preventScroll: true });
     textarea.select();
     textarea.setSelectionRange(0, text.length);
@@ -55,9 +72,10 @@ const copyToClipboard = async (text: string): Promise<boolean> => {
     const successful = document.execCommand('copy');
     document.body.removeChild(textarea);
     
+    console.log('Legacy copy result:', successful);
     return successful;
   } catch (err) {
-    console.log('Legacy copy method failed:', err);
+    console.log('All copy methods failed:', err);
     return false;
   }
 };
