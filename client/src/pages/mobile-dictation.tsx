@@ -26,14 +26,20 @@ export default function MobileDictationPage() {
   const urlParams = new URLSearchParams(window.location.search);
   const sessionId = urlParams.get('session') || '';
   
-  // Debug mobile page loading
-  console.log('Mobile page loaded');
-  console.log('Mobile URL params:', window.location.search);
-  console.log('Mobile session ID:', sessionId);
-  console.log('Mobile current URL:', window.location.href);
-  
   // Sync hook for desktop communication
   const { sendSync, isConnected, onUpdate } = useWebSocket(sessionId);
+  
+  // Debug mobile page loading
+  useEffect(() => {
+    console.log('Mobile page loaded successfully');
+    console.log('Mobile URL params:', window.location.search);
+    console.log('Mobile session ID:', sessionId);
+    console.log('Mobile current URL:', window.location.href);
+  }, [sessionId]);
+  
+  useEffect(() => {
+    console.log('Mobile WebSocket connection status:', isConnected);
+  }, [isConnected]);
   
   // Listen for desktop template selection updates
   useEffect(() => {
@@ -238,6 +244,17 @@ export default function MobileDictationPage() {
         <div className="text-center">
           <h1 className="text-2xl font-bold text-gray-900 mb-2">UltraNeuron Mobile</h1>
           
+          {/* Connection Status */}
+          <div className="mb-4">
+            <div className={`inline-flex items-center px-3 py-1 rounded-full text-sm font-medium ${
+              isConnected ? 'bg-green-100 text-green-800' : 'bg-yellow-100 text-yellow-800'
+            }`}>
+              <div className={`w-2 h-2 rounded-full mr-2 ${
+                isConnected ? 'bg-green-500' : 'bg-yellow-500'
+              }`}></div>
+              {isConnected ? '已連接桌面' : '正在連接...'}
+            </div>
+          </div>
 
         </div>
 
