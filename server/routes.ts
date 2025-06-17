@@ -574,7 +574,8 @@ Respond with only the template ID number that best matches the content and medic
       if (templateId === "ai-selection") {
         // Auto-select template using AI
         try {
-          const templates = await storage.getActivePromptTemplates();
+          const userId = req.user?.claims?.sub || 'system';
+          const templates = await storage.getActivePromptTemplates(userId);
           
           if (templates.length > 0) {
             const templateDescriptions = templates.map(t => 
@@ -859,10 +860,11 @@ Please provide a modified template that incorporates the user's instructions whi
 
       const modifiedContent = response.choices[0].message.content || template.content;
       
-      // Update the template in the database
+      // Update the template in the database with user isolation
+      const userId = req.user?.claims?.sub || 'system';
       const updatedTemplate = await storage.updatePromptTemplate(templateId, {
         content: modifiedContent
-      });
+      }, userId);
 
       if (!updatedTemplate) {
         return res.status(500).json({ message: "Failed to update template" });
