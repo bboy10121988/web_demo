@@ -1,6 +1,5 @@
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import brainIcon from "@assets/image_1750155562075.png";
 
 export default function LandingPage() {
   const handleLogin = () => {
@@ -23,11 +22,21 @@ export default function LandingPage() {
           {/* Icon */}
           <div className="mb-8">
             <div className="w-20 h-20 mx-auto bg-white/20 rounded-xl flex items-center justify-center backdrop-blur-sm">
-              <img 
-                src={brainIcon} 
-                alt="UltraNeuron Brain Icon" 
-                className="w-12 h-12 filter brightness-0 invert"
-              />
+              <svg className="w-12 h-12 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                {/* Brain outline */}
+                <path d="M9.5 2a4.5 4.5 0 0 0-4.5 4.5c0 .8.2 1.5.5 2.2A3.5 3.5 0 0 0 2 12.5c0 1.9 1.6 3.5 3.5 3.5.5 0 1-.1 1.4-.3.4.7 1 1.3 1.8 1.5"/>
+                <path d="M14.5 2a4.5 4.5 0 0 1 4.5 4.5c0 .8-.2 1.5-.5 2.2A3.5 3.5 0 0 1 22 12.5c0 1.9-1.6 3.5-3.5 3.5-.5 0-1-.1-1.4-.3-.4.7-1 1.3-1.8 1.5"/>
+                <path d="M12 5.5v13"/>
+                <path d="M8 9c1 0 2 1 2 2s-1 2-2 2"/>
+                <path d="M16 9c-1 0-2 1-2 2s1 2 2 2"/>
+                {/* Neural connections */}
+                <circle cx="9" cy="18" r="1.5"/>
+                <circle cx="12" cy="20" r="1.5"/>
+                <circle cx="15" cy="18" r="1.5"/>
+                <line x1="9" y1="18" x2="12" y2="20"/>
+                <line x1="12" y1="20" x2="15" y2="18"/>
+                <line x1="9" y1="18" x2="15" y2="18"/>
+              </svg>
             </div>
           </div>
           
