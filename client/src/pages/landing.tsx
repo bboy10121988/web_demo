@@ -1,5 +1,6 @@
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import brainIconPath from "@assets/image_1750155280668.png";
 
 export default function LandingPage() {
   const handleLogin = () => {
@@ -23,7 +24,7 @@ export default function LandingPage() {
           <div className="mb-8">
             <div className="w-20 h-20 mx-auto bg-white/20 rounded-xl flex items-center justify-center backdrop-blur-sm">
               <img 
-                src="/attached_assets/image_1750155280668.png" 
+                src={brainIconPath} 
                 alt="UltraNeuron Brain Icon" 
                 className="w-12 h-12 filter brightness-0 invert"
               />
