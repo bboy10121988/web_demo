@@ -7,7 +7,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Send, FileText, Mic, Square } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
-import { useAudioRecorder } from "@/hooks/use-audio-recorder";
+// Remove shared audio recorder to prevent interference
 import type { PromptTemplate } from "@shared/schema";
 
 interface AIFeedbackSectionProps {
@@ -29,15 +29,11 @@ export default function AIFeedbackSection({
   const { toast } = useToast();
   const queryClient = useQueryClient();
   
-  // Audio recording functionality
-  const {
-    isRecording,
-    duration,
-    audioBlob,
-    startRecording,
-    stopRecording,
-    reset: resetRecording
-  } = useAudioRecorder();
+  // Step 5 independent recording system - completely isolated
+  const [isStep5Recording, setIsStep5Recording] = useState(false);
+  const [step5MediaRecorder, setStep5MediaRecorder] = useState<MediaRecorder | null>(null);
+  const [step5AudioBlob, setStep5AudioBlob] = useState<Blob | null>(null);
+  const [step5Stream, setStep5Stream] = useState<MediaStream | null>(null);
 
   const { data: templates = [] } = useQuery<PromptTemplate[]>({
     queryKey: ["/api/prompt-templates"],
@@ -57,12 +53,13 @@ export default function AIFeedbackSection({
       // ONLY set feedback text - no other actions whatsoever
       setFeedback(transcribedText);
       setIsTranscribing(false);
-      resetRecording();
+      setStep5AudioBlob(null);
+      setProcessedBlob(null);
     },
     onError: (error) => {
       setIsTranscribing(false);
       setProcessedBlob(null);
-      resetRecording();
+      setStep5AudioBlob(null);
       console.error("Step 5 transcription failed:", error);
     },
   });
@@ -133,10 +130,33 @@ export default function AIFeedbackSection({
     },
   });
 
-  // Audio recording handlers
-  const handleStartRecording = async () => {
+  // Step 5 independent recording handlers
+  const handleStep5StartRecording = async () => {
     try {
-      await startRecording();
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      setStep5Stream(stream);
+      
+      const mediaRecorder = new MediaRecorder(stream);
+      setStep5MediaRecorder(mediaRecorder);
+      
+      const chunks: BlobPart[] = [];
+      mediaRecorder.ondataavailable = (event) => {
+        if (event.data.size > 0) {
+          chunks.push(event.data);
+        }
+      };
+      
+      mediaRecorder.onstop = () => {
+        const blob = new Blob(chunks, { type: 'audio/webm;codecs=opus' });
+        setStep5AudioBlob(blob);
+        
+        // Stop all tracks to release microphone
+        stream.getTracks().forEach(track => track.stop());
+        setStep5Stream(null);
+      };
+      
+      mediaRecorder.start();
+      setIsStep5Recording(true);
     } catch (error) {
       toast({
         title: "錄音失敗",
@@ -146,8 +166,11 @@ export default function AIFeedbackSection({
     }
   };
 
-  const handleStopRecording = () => {
-    stopRecording();
+  const handleStep5StopRecording = () => {
+    if (step5MediaRecorder && step5MediaRecorder.state === 'recording') {
+      step5MediaRecorder.stop();
+      setIsStep5Recording(false);
+    }
   };
 
   // State to track if current blob has been processed
@@ -155,18 +178,18 @@ export default function AIFeedbackSection({
 
   // Step 5 voice input - only trigger once per recording session
   useEffect(() => {
-    if (audioBlob && 
-        audioBlob.size > 0 && 
-        !isRecording && 
+    if (step5AudioBlob && 
+        step5AudioBlob.size > 0 && 
+        !isStep5Recording && 
         !isTranscribing && 
-        processedBlob !== audioBlob) {
+        processedBlob !== step5AudioBlob) {
       
-      console.log("Step 5: Starting transcription for blob size:", audioBlob.size);
-      setProcessedBlob(audioBlob);
+      console.log("Step 5: Starting transcription for blob size:", step5AudioBlob.size);
+      setProcessedBlob(step5AudioBlob);
       setIsTranscribing(true);
-      step5TranscribeMutation.mutate(audioBlob);
+      step5TranscribeMutation.mutate(step5AudioBlob);
     }
-  }, [audioBlob, isRecording]); // Simplified dependencies
+  }, [step5AudioBlob, isStep5Recording]); // Use step 5 specific variables
 
   const handleAction = (action: "improve-report" | "modify-prompt") => {
     if (!feedback.trim()) {
@@ -215,16 +238,16 @@ export default function AIFeedbackSection({
             <Textarea
               value={feedback}
               onChange={(e) => setFeedback(e.target.value)}
-              placeholder={isTranscribing ? "正在轉錄語音..." : isRecording ? "錄音中..." : "輸入您的指示，或點擊麥克風使用語音輸入..."}
+              placeholder={isTranscribing ? "正在轉錄語音..." : isStep5Recording ? "錄音中..." : "輸入您的指示，或點擊麥克風使用語音輸入..."}
               className="text-sm h-16 resize-none pr-12"
-              disabled={isRecording || isTranscribing}
+              disabled={isStep5Recording || isTranscribing}
             />
             
             {/* Voice Recording Button */}
             <div className="absolute right-2 top-2">
-              {!isRecording ? (
+              {!isStep5Recording ? (
                 <Button
-                  onClick={handleStartRecording}
+                  onClick={handleStep5StartRecording}
                   disabled={isTranscribing || step5TranscribeMutation.isPending}
                   size="sm"
                   variant="ghost"
@@ -234,7 +257,7 @@ export default function AIFeedbackSection({
                 </Button>
               ) : (
                 <Button
-                  onClick={handleStopRecording}
+                  onClick={handleStep5StopRecording}
                   size="sm"
                   variant="ghost"
                   className="h-8 w-8 p-0 hover:bg-red-50 animate-pulse"
@@ -244,10 +267,10 @@ export default function AIFeedbackSection({
               )}
             </div>
             
-            {/* Recording Duration Display */}
-            {isRecording && (
+            {/* Recording Status Display */}
+            {isStep5Recording && (
               <div className="absolute right-12 top-2 text-xs text-red-600 font-mono">
-                {Math.floor(duration / 60)}:{String(duration % 60).padStart(2, '0')}
+                錄音中
               </div>
             )}
           </div>
