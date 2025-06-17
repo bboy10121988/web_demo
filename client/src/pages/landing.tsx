@@ -22,30 +22,11 @@ export default function LandingPage() {
           {/* Icon */}
           <div className="mb-8">
             <div className="w-20 h-20 mx-auto bg-white/20 rounded-xl flex items-center justify-center backdrop-blur-sm">
-              <svg className="w-12 h-12 text-white" viewBox="0 0 64 64" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
-                {/* Main brain outline - wavy cloud-like shape */}
-                <path d="M16 28C12 24 12 18 16 14C20 10 26 8 32 12C36 8 42 10 46 14C52 18 52 24 48 28C50 32 48 38 44 40C48 42 48 48 44 50C40 54 34 54 32 52C30 54 24 54 20 50C16 48 16 42 20 40C16 38 14 32 16 28Z"/>
-                
-                {/* Internal brain folds */}
-                <path d="M20 20C24 16 28 18 32 22"/>
-                <path d="M32 22C36 18 40 16 44 20"/>
-                <path d="M22 34C26 32 30 34 34 36"/>
-                <path d="M38 36C42 34 46 32 50 34"/>
-                
-                {/* Neural network nodes */}
-                <circle cx="24" cy="54" r="2.5"/>
-                <circle cx="32" cy="58" r="2.5"/>
-                <circle cx="40" cy="54" r="2.5"/>
-                
-                {/* Network connections */}
-                <line x1="24" y1="54" x2="32" y2="58"/>
-                <line x1="32" y1="58" x2="40" y2="54"/>
-                <line x1="24" y1="54" x2="40" y2="54"/>
-                
-                {/* Neural branch extending from bottom right */}
-                <path d="M40 54L44 58L48 56"/>
-                <path d="M44 58L46 62"/>
-              </svg>
+              <img 
+                src="/attached_assets/image_1750155562075.png" 
+                alt="UltraNeuron Brain Icon" 
+                className="w-12 h-12 brightness-0 invert"
+              />
             </div>
           </div>
           
