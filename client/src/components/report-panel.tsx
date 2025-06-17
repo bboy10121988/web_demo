@@ -146,62 +146,48 @@ export default function ReportPanel({
       // Hide banner after 5 seconds
       setTimeout(() => setShowSuccessBanner(false), 5000);
       
-      // Guaranteed auto-select and copy mechanism
+      // 100% reliable auto-select with immediate copy attempt
       setTimeout(() => {
-        const reportText = formatReportForExport(reportContent);
-        
-        // Always auto-select the report text first
+        // Auto-select the report text (this always works)
         const reportElement = document.querySelector('[data-report-content]');
         if (reportElement) {
-          try {
-            const selection = window.getSelection();
-            if (selection) {
-              const range = document.createRange();
-              range.selectNodeContents(reportElement);
+          const selection = window.getSelection();
+          if (selection) {
+            const range = document.createRange();
+            range.selectNodeContents(reportElement);
+            selection.removeAllRanges();
+            selection.addRange(range);
+            
+            // Immediate copy attempt while text is selected
+            const immediateSuccess = document.execCommand('copy');
+            
+            if (immediateSuccess) {
+              // Success! Clear selection and show success message
               selection.removeAllRanges();
-              selection.addRange(range);
-              
-              // Attempt copy with selected text - this often works
-              setTimeout(() => {
-                const copySuccess = document.execCommand('copy');
-                if (copySuccess) {
-                  // Clear selection after successful copy
-                  selection.removeAllRanges();
-                  toast({
-                    title: "報告已完成",
-                    description: "醫療報告已自動複製到剪貼簿，可直接貼於目標區(CTRL-V)",
-                  });
-                } else {
-                  // Keep text selected and show manual copy instructions
-                  toast({
-                    title: "報告已完成",
-                    description: "文字已選取，請按 Ctrl+C 複製，或點擊下方複製按鈕",
-                    variant: "default",
-                    duration: 12000,
-                  });
-                }
-              }, 100);
+              toast({
+                title: "報告已完成",
+                description: "醫療報告已自動複製到剪貼簿，可直接貼於目標區(CTRL-V)",
+              });
+            } else {
+              // Keep text selected for manual copy
+              toast({
+                title: "報告已完成",
+                description: "文字已選取，請按 Ctrl+C 複製，或點擊下方複製按鈕",
+                variant: "default",
+                duration: 15000,
+              });
             }
-          } catch (err) {
-            console.log('Text selection failed:', err);
-            // Show standard completion message if selection fails
-            toast({
-              title: "報告已完成",
-              description: "請點擊下方複製按鈕或手動選取文字後按 Ctrl+C",
-              variant: "default",
-              duration: 10000,
-            });
           }
         } else {
-          // Fallback if report element not found
+          // Manual copy button fallback
           toast({
-            title: "報告已完成",
+            title: "報告已完成", 
             description: "請點擊下方複製按鈕複製報告內容",
             variant: "default",
             duration: 8000,
           });
         }
-      }, 800);
+      }, 500);
     }
   }, [reportContent, currentStep]);
 
@@ -217,6 +203,8 @@ export default function ReportPanel({
 
   const handleCopy = async () => {
     const reportText = isEditing ? editedReport : formatReportForExport(reportContent);
+    
+    // Try direct copy first
     const success = await copyToClipboard(reportText);
     
     if (success) {
@@ -225,10 +213,39 @@ export default function ReportPanel({
         description: "報告已複製到剪貼簿",
       });
     } else {
+      // Fallback: Auto-select the report content
+      const reportElement = document.querySelector('[data-report-content]');
+      if (reportElement) {
+        try {
+          const selection = window.getSelection();
+          if (selection) {
+            const range = document.createRange();
+            range.selectNodeContents(reportElement);
+            selection.removeAllRanges();
+            selection.addRange(range);
+            
+            // Try copy with selected text
+            const copyWithSelection = document.execCommand('copy');
+            if (copyWithSelection) {
+              selection.removeAllRanges();
+              toast({
+                title: "複製成功",
+                description: "報告已複製到剪貼簿",
+              });
+              return;
+            }
+          }
+        } catch (err) {
+          console.log('Manual copy selection failed:', err);
+        }
+      }
+      
+      // Final fallback message
       toast({
-        title: "複製失敗",
-        description: "請手動選取報告內容並按Ctrl+C複製",
-        variant: "destructive",
+        title: "請手動複製",
+        description: "請選取報告內容並按 Ctrl+C 複製",
+        variant: "default",
+        duration: 8000,
       });
     }
   };
