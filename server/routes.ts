@@ -50,8 +50,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const { email, password } = req.body;
       
+      // Get current admin password from session or use default
+      const currentAdminPassword = (req.session as any)?.adminPassword || '1234';
+      
       // Simple admin authentication
-      if (email === 'admin' && password === '1234') {
+      if (email === 'admin' && password === currentAdminPassword) {
         // Set admin session
         (req.session as any).isAdmin = true;
         res.json({ success: true, message: "Admin login successful" });
@@ -112,7 +115,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       const { currentPassword, newPassword } = req.body;
 
-      if (currentPassword !== "1234") {
+      // Get current admin password from session or use default
+      const currentAdminPassword = (req.session as any)?.adminPassword || '1234';
+
+      if (currentPassword !== currentAdminPassword) {
         return res.status(400).json({ message: "當前密碼錯誤" });
       }
 
@@ -120,8 +126,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ message: "新密碼不能為空" });
       }
 
-      // Update admin password in session or storage
-      // For now, we'll store it in a simple way
+      // Update admin password in session
       (req.session as any).adminPassword = newPassword;
       
       res.json({ success: true, message: "管理員密碼更新成功" });
