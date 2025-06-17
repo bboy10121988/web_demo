@@ -25,7 +25,7 @@ export default function AbbreviationManagement() {
 
   const createMutation = useMutation({
     mutationFn: async (data: InsertAbbreviation) => {
-      return await apiRequest("/api/abbreviations", "POST", data);
+      return await apiRequest("POST", "/api/abbreviations", data);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/abbreviations"] });
@@ -48,7 +48,7 @@ export default function AbbreviationManagement() {
 
   const updateMutation = useMutation({
     mutationFn: async (data: { id: number; updates: Partial<Abbreviation> }) => {
-      return await apiRequest(`/api/abbreviations/${data.id}`, "PATCH", data.updates);
+      return await apiRequest("PATCH", `/api/abbreviations/${data.id}`, data.updates);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/abbreviations"] });
@@ -72,7 +72,7 @@ export default function AbbreviationManagement() {
 
   const deleteMutation = useMutation({
     mutationFn: async (id: number) => {
-      return await apiRequest(`/api/abbreviations/${id}`, "DELETE");
+      return await apiRequest("DELETE", `/api/abbreviations/${id}`);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/abbreviations"] });
