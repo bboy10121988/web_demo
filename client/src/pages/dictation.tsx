@@ -6,7 +6,7 @@ import { useWebSocket } from "@/hooks/useWebSocket";
 import RecordingInterface from "@/components/recording-interface";
 import TranscriptionPanel from "@/components/transcription-panel";
 import ReportPanel from "@/components/report-panel";
-import AIFeedbackSection from "@/components/ai-feedback-section";
+import AIFeedbackSection from "@/components/ai-feedback-section-new";
 import PromptManagement from "@/components/prompt-management";
 import TextInputSection from "@/components/text-input-section";
 import QRCodeGenerator from "@/components/qr-code";
