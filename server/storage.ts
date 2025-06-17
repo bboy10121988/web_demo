@@ -177,45 +177,19 @@ export class DatabaseStorage implements IStorage {
 
   async updatePromptTemplate(id: number, updates: Partial<PromptTemplate>, userId?: string): Promise<PromptTemplate | undefined> {
     if (!userId) {
-      // No updates allowed without user context
       return undefined;
     }
 
-    // Check if the template belongs to this user or is a system template they want to modify
-    const [existingTemplate] = await db.select().from(promptTemplates).where(eq(promptTemplates.id, id));
-    
-    if (!existingTemplate) {
-      return undefined;
-    }
-
-    if (existingTemplate.userId === 'system' && userId !== 'system') {
-      // If user tries to modify a system template, create a personal copy instead
-      const [newTemplate] = await db
-        .insert(promptTemplates)
-        .values({
-          userId: userId,
-          name: existingTemplate.name + " (Modified)",
-          content: updates.content || existingTemplate.content,
-          isActive: true,
-          createdAt: new Date(),
-          updatedAt: new Date()
-        })
-        .returning();
-      return newTemplate;
-    } else if (existingTemplate.userId === userId) {
-      // User can modify their own templates
-      const [template] = await db
-        .update(promptTemplates)
-        .set({
-          ...updates,
-          updatedAt: new Date()
-        })
-        .where(and(eq(promptTemplates.id, id), eq(promptTemplates.userId, userId)))
-        .returning();
-      return template;
-    }
-    
-    return undefined;
+    // Only allow users to update their own templates
+    const [template] = await db
+      .update(promptTemplates)
+      .set({
+        ...updates,
+        updatedAt: new Date()
+      })
+      .where(and(eq(promptTemplates.id, id), eq(promptTemplates.userId, userId)))
+      .returning();
+    return template;
   }
 
   async getPromptTemplates(userId: string): Promise<PromptTemplate[]> {
@@ -225,24 +199,21 @@ export class DatabaseStorage implements IStorage {
   }
 
   async deletePromptTemplate(id: number, userId?: string): Promise<boolean> {
-    const conditions = userId 
-      ? and(eq(promptTemplates.id, id), eq(promptTemplates.userId, userId))
-      : eq(promptTemplates.id, id);
+    if (!userId) {
+      return false; // Cannot delete without user context
+    }
     
+    // Only allow users to delete their own templates
     const result = await db.delete(promptTemplates)
-      .where(conditions);
+      .where(and(eq(promptTemplates.id, id), eq(promptTemplates.userId, userId)));
     return result.rowCount! > 0;
   }
 
   async getActivePromptTemplates(userId: string): Promise<PromptTemplate[]> {
-    // Get both system templates and user's personal templates
-    const systemTemplates = await db.select().from(promptTemplates)
-      .where(and(eq(promptTemplates.isActive, true), eq(promptTemplates.userId, 'system')));
-    
-    const userTemplates = await db.select().from(promptTemplates)
-      .where(and(eq(promptTemplates.isActive, true), eq(promptTemplates.userId, userId)));
-    
-    return [...systemTemplates, ...userTemplates].sort((a, b) => a.name.localeCompare(b.name));
+    // Each user only sees their own personal templates (copies of system templates)
+    return await db.select().from(promptTemplates)
+      .where(and(eq(promptTemplates.isActive, true), eq(promptTemplates.userId, userId)))
+      .orderBy(promptTemplates.name);
   }
 
   // Admin function to copy system templates to all existing users
