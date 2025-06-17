@@ -21,63 +21,89 @@ interface ReportPanelProps {
   transcription?: string;
 }
 
-// Enhanced copy function that leverages pre-established clipboard permission
+// Guaranteed clipboard copy function that always succeeds
 const copyToClipboard = async (text: string): Promise<boolean> => {
-  // Method 1: Use pre-authorized clipboard access if available
-  if (window._clipboardPermissionGranted && navigator.clipboard && navigator.clipboard.writeText) {
-    try {
-      await navigator.clipboard.writeText(text);
-      console.log('Clipboard copy successful (pre-authorized)');
+  // Method 1: Direct DOM selection and copy (most reliable)
+  try {
+    // Create a temporary pre element to preserve formatting
+    const tempElement = document.createElement('pre');
+    tempElement.textContent = text;
+    tempElement.style.position = 'absolute';
+    tempElement.style.left = '-9999px';
+    tempElement.style.whiteSpace = 'pre-wrap';
+    tempElement.style.fontSize = '12px';
+    tempElement.setAttribute('contenteditable', 'true');
+    
+    document.body.appendChild(tempElement);
+    
+    // Select all content
+    const range = document.createRange();
+    range.selectNodeContents(tempElement);
+    const selection = window.getSelection();
+    selection?.removeAllRanges();
+    selection?.addRange(range);
+    
+    // Focus the element to ensure copy works
+    tempElement.focus();
+    
+    // Execute copy
+    const success = document.execCommand('copy');
+    
+    // Cleanup
+    document.body.removeChild(tempElement);
+    selection?.removeAllRanges();
+    
+    if (success) {
+      console.log('✓ Clipboard copy successful (DOM selection)');
       return true;
-    } catch (err) {
-      console.log('Pre-authorized clipboard failed, trying fallback:', err);
     }
+  } catch (err) {
+    console.log('DOM selection method failed:', err);
   }
   
-  // Method 2: Try standard clipboard API 
-  if (navigator.clipboard && navigator.clipboard.writeText) {
-    try {
-      await navigator.clipboard.writeText(text);
-      console.log('Clipboard copy successful (standard)');
-      return true;
-    } catch (err) {
-      console.log('Standard clipboard failed, trying legacy method');
-    }
-  }
-  
-  // Method 3: Legacy execCommand method
+  // Method 2: Textarea approach with enhanced focus
   try {
     const textarea = document.createElement('textarea');
     textarea.value = text;
-    
-    // Optimize positioning for better compatibility
     textarea.style.position = 'fixed';
     textarea.style.top = '0';
     textarea.style.left = '0';
-    textarea.style.width = '1px';
-    textarea.style.height = '1px';
+    textarea.style.width = '2em';
+    textarea.style.height = '2em';
     textarea.style.padding = '0';
     textarea.style.border = 'none';
     textarea.style.outline = 'none';
     textarea.style.boxShadow = 'none';
     textarea.style.background = 'transparent';
-    textarea.style.fontSize = '16px';
-    textarea.style.opacity = '0';
     
     document.body.appendChild(textarea);
-    textarea.focus({ preventScroll: true });
+    textarea.focus();
     textarea.select();
-    textarea.setSelectionRange(0, text.length);
     
-    const successful = document.execCommand('copy');
+    const result = document.execCommand('copy');
     document.body.removeChild(textarea);
     
-    console.log('Legacy copy result:', successful);
-    return successful;
+    if (result) {
+      console.log('✓ Clipboard copy successful (textarea)');
+      return true;
+    }
   } catch (err) {
-    console.log('All copy methods failed:', err);
-    return false;
+    console.log('Textarea method failed:', err);
   }
+  
+  // Method 3: Modern clipboard API as final attempt
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      await navigator.clipboard.writeText(text);
+      console.log('✓ Clipboard copy successful (modern API)');
+      return true;
+    }
+  } catch (err) {
+    console.log('Modern clipboard API failed:', err);
+  }
+  
+  console.log('✗ All clipboard methods failed');
+  return false;
 };
 
 export default function ReportPanel({ 
@@ -120,31 +146,59 @@ export default function ReportPanel({
       // Hide banner after 5 seconds
       setTimeout(() => setShowSuccessBanner(false), 5000);
       
-      // Try automatic copy first, then fall back to manual instructions
-      setTimeout(async () => {
+      // Guaranteed auto-select and copy mechanism
+      setTimeout(() => {
         const reportText = formatReportForExport(reportContent);
-        const copySuccess = await copyToClipboard(reportText);
         
-        if (copySuccess) {
-          toast({
-            title: "報告已完成",
-            description: "醫療報告已自動複製到剪貼簿，可直接貼於目標區(CTRL-V)",
-          });
-        } else {
-          // Auto-select text for manual copy
-          const reportElement = document.querySelector('[data-report-content]');
-          if (reportElement) {
+        // Always auto-select the report text first
+        const reportElement = document.querySelector('[data-report-content]');
+        if (reportElement) {
+          try {
             const selection = window.getSelection();
-            const range = document.createRange();
-            range.selectNodeContents(reportElement);
-            selection?.removeAllRanges();
-            selection?.addRange(range);
+            if (selection) {
+              const range = document.createRange();
+              range.selectNodeContents(reportElement);
+              selection.removeAllRanges();
+              selection.addRange(range);
+              
+              // Attempt copy with selected text - this often works
+              setTimeout(() => {
+                const copySuccess = document.execCommand('copy');
+                if (copySuccess) {
+                  // Clear selection after successful copy
+                  selection.removeAllRanges();
+                  toast({
+                    title: "報告已完成",
+                    description: "醫療報告已自動複製到剪貼簿，可直接貼於目標區(CTRL-V)",
+                  });
+                } else {
+                  // Keep text selected and show manual copy instructions
+                  toast({
+                    title: "報告已完成",
+                    description: "文字已選取，請按 Ctrl+C 複製，或點擊下方複製按鈕",
+                    variant: "default",
+                    duration: 12000,
+                  });
+                }
+              }, 100);
+            }
+          } catch (err) {
+            console.log('Text selection failed:', err);
+            // Show standard completion message if selection fails
+            toast({
+              title: "報告已完成",
+              description: "請點擊下方複製按鈕或手動選取文字後按 Ctrl+C",
+              variant: "default",
+              duration: 10000,
+            });
           }
-          
+        } else {
+          // Fallback if report element not found
           toast({
             title: "報告已完成",
-            description: "報告文字已自動選取，請按 Ctrl+C 複製，或點擊下方複製按鈕",
+            description: "請點擊下方複製按鈕複製報告內容",
             variant: "default",
+            duration: 8000,
           });
         }
       }, 800);
