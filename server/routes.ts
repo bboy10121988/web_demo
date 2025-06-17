@@ -454,12 +454,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
             prompt: "Medical dictation, radiology report, clinical findings",
           });
         })(),
-        templateId ? storage.getPromptTemplate(templateId) : Promise.resolve(null),
+        templateId ? storage.getPromptTemplate(parseInt(templateId.toString()), userId) : Promise.resolve(null),
         storage.getAbbreviations(userId)
       ]);
 
       const transcription = transcriptionResult.text;
       let promptTemplate = "Generate a professional medical report based on this transcription:";
+      
+      console.log("Step 2 Template Selection - Template ID:", templateId);
+      console.log("Step 2 Template Selection - Template Result:", templateResult ? templateResult.name : "null");
       
       if (templateResult) {
         promptTemplate = templateResult.content;
@@ -656,9 +659,14 @@ Template ID:`;
           // Continue with default template if AI selection fails
         }
       } else if (templateId) {
-        const template = await storage.getPromptTemplate(templateId);
+        const templateIdNumber = parseInt(templateId);
+        console.log("Manual Template Selection - Template ID:", templateIdNumber);
+        const template = await storage.getPromptTemplate(templateIdNumber, userId);
         if (template) {
+          console.log("Manual Template Selection - Found template:", template.name);
           promptTemplate = template.content;
+        } else {
+          console.log("Manual Template Selection - Template not found for ID:", templateIdNumber);
         }
       }
 
