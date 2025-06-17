@@ -111,12 +111,6 @@ export default function LandingPage() {
       {/* Right Panel - Login Form */}
       <div className="flex-1 bg-white flex flex-col justify-center items-center p-12">
         <div className="w-full max-w-md">
-          {/* Welcome Header */}
-          <div className="text-center mb-10">
-            <h2 className="text-3xl font-bold text-gray-900 mb-3">歡迎回來</h2>
-            <p className="text-gray-600">請登入您的帳號以繼續使用</p>
-          </div>
-
           {/* Login Form */}
           <form onSubmit={handleLogin} className="space-y-8">
             {/* Email Input */}
