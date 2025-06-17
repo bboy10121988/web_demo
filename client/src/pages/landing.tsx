@@ -31,14 +31,12 @@ export default function LandingPage() {
             </div>
           </div>
           
-          <h1 className="text-5xl font-bold mb-6 drop-shadow-sm">
-            Hello<br />UltraNeuron!
-            <span className="inline-block ml-2 text-4xl">👋</span>
+          <h1 className="text-6xl font-bold mb-2 drop-shadow-sm leading-tight">
+            Hello<br />UltraNeuron!<span className="inline-block ml-3 text-5xl">👋</span>
           </h1>
           
-          <p className="text-xl text-slate-200 leading-relaxed mb-8">
-            專業醫療語音轉譯系統，透過 AI 技術自動化<br />
-            繁瑣的報告撰寫流程，大幅節省時間！
+          <p className="text-lg text-slate-200 leading-relaxed mb-8 max-w-md">
+            專業醫療語音轉譯系統，透過 AI 技術自動化繁瑣的報告撰寫流程，大幅節省時間！
           </p>
         </div>
         
@@ -52,10 +50,10 @@ export default function LandingPage() {
       <div className="flex-1 bg-white flex flex-col justify-center items-center p-12">
         <div className="w-full max-w-md space-y-8">
           {/* Header */}
-          <div className="text-center">
-            <h2 className="text-2xl font-bold text-gray-900 mb-2">UltraNeuron</h2>
-            <h3 className="text-xl font-semibold text-gray-800 mb-4">Welcome Back!</h3>
-            <p className="text-gray-600 mb-6">
+          <div className="text-left">
+            <h2 className="text-3xl font-bold text-gray-900 mb-1">UltraNeuron</h2>
+            <h3 className="text-4xl font-bold text-gray-900 mb-4">Welcome Back!</h3>
+            <p className="text-gray-600 mb-6 text-sm">
               請登入以使用您的專屬模板和工作區
             </p>
           </div>
