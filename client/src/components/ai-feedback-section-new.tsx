@@ -3,7 +3,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+// Removed Select components as they are no longer needed
 import { Send, FileText, Mic, Square } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
@@ -23,7 +23,6 @@ export default function AIFeedbackSection({
   onReportImproved
 }: AIFeedbackSectionProps) {
   const [feedback, setFeedback] = useState("");
-  const [actionType, setActionType] = useState<"improve-report" | "modify-prompt">("improve-report");
   const [isTranscribing, setIsTranscribing] = useState(false);
   const { toast } = useToast();
   const queryClient = useQueryClient();
@@ -209,20 +208,6 @@ export default function AIFeedbackSection({
       </CardHeader>
       <CardContent className="space-y-4">
         <div className="space-y-4">
-          {/* Action Type Selection */}
-          <div className="space-y-2">
-            <label className="text-sm font-medium">選擇動作類型:</label>
-            <Select value={actionType} onValueChange={(value: "improve-report" | "modify-prompt") => setActionType(value)}>
-              <SelectTrigger>
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="improve-report">優化當前報告</SelectItem>
-                <SelectItem value="modify-prompt">修改目前使用的模板</SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
-          
           {/* Feedback Input with Voice Recording */}
           <div className="relative">
             <Textarea
