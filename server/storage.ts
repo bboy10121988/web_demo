@@ -10,7 +10,7 @@ import {
   type UpsertUser,
 } from "@shared/schema";
 import { db } from "./db";
-import { eq, desc, and } from "drizzle-orm";
+import { eq, desc, and, or } from "drizzle-orm";
 
 export interface IStorage {
   // User operations
@@ -236,17 +236,13 @@ export class DatabaseStorage implements IStorage {
 
   async getActivePromptTemplates(userId: string): Promise<PromptTemplate[]> {
     // Get both system templates and user's personal templates
-    return await db.select().from(promptTemplates)
-      .where(
-        and(
-          eq(promptTemplates.isActive, true),
-          or(
-            eq(promptTemplates.userId, 'system'),
-            eq(promptTemplates.userId, userId)
-          )
-        )
-      )
-      .orderBy(promptTemplates.userId, promptTemplates.name);
+    const systemTemplates = await db.select().from(promptTemplates)
+      .where(and(eq(promptTemplates.isActive, true), eq(promptTemplates.userId, 'system')));
+    
+    const userTemplates = await db.select().from(promptTemplates)
+      .where(and(eq(promptTemplates.isActive, true), eq(promptTemplates.userId, userId)));
+    
+    return [...systemTemplates, ...userTemplates].sort((a, b) => a.name.localeCompare(b.name));
   }
 
   // Admin function to copy system templates to all existing users
