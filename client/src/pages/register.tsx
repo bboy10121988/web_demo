@@ -1,7 +1,6 @@
 import { Button } from "@/components/ui/button";
 import { useState } from "react";
 import { useToast } from "@/hooks/use-toast";
-import brainIcon from "@assets/image_1750157053064.png";
 
 export default function RegisterPage() {
   const [email, setEmail] = useState("");
@@ -63,33 +62,9 @@ export default function RegisterPage() {
   };
 
   return (
-    <div className="min-h-screen flex">
-      {/* Left Panel - Brand Showcase */}
-      <div className="flex-1 bg-gradient-to-br from-blue-500 via-purple-600 to-indigo-700 flex flex-col justify-center items-center text-white p-12 relative overflow-hidden">
-        {/* Background Pattern */}
-        <div className="absolute inset-0 bg-black/10"></div>
-        
-        {/* Content */}
-        <div className="relative z-10 text-center">
-          {/* Brain Icon */}
-          <div className="mb-8">
-            <img 
-              src={brainIcon} 
-              alt="UltraNeuron" 
-              className="w-24 h-24 mx-auto"
-            />
-          </div>
-          
-          {/* Title */}
-          <h1 className="text-5xl font-bold mb-4 tracking-tight">
-            UltraNeuron
-          </h1>
-        </div>
-      </div>
-
-      {/* Right Panel - Registration Form */}
-      <div className="flex-1 bg-white flex flex-col justify-center items-center p-12">
-        <div className="w-full max-w-md space-y-8">
+    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50 flex items-center justify-center p-6">
+      <div className="w-full max-w-md">
+        <div className="bg-white rounded-2xl shadow-xl p-8 border border-gray-100">
           {/* Registration Form */}
           <form onSubmit={handleRegister} className="space-y-6">
             {/* Title */}
@@ -129,7 +104,7 @@ export default function RegisterPage() {
               className="w-full text-lg py-4 bg-gray-900 hover:bg-gray-800 text-white font-semibold rounded-lg shadow-lg transition-all duration-200 mt-8"
               size="lg"
             >
-              {isLoading ? "建立中..." : "建立帳號"}
+              {isLoading ? "建立中..." : "建立帳號並進入網站"}
             </Button>
             
             {/* Back to Login */}
