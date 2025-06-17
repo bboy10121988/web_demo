@@ -146,45 +146,115 @@ export default function ReportPanel({
       // Hide banner after 5 seconds
       setTimeout(() => setShowSuccessBanner(false), 5000);
       
-      // 100% reliable auto-select with immediate copy attempt
-      setTimeout(() => {
-        // Auto-select the report text (this always works)
+      // 智能重試複製系統 - 最多嘗試10次直到成功
+      setTimeout(async () => {
+        const reportText = formatReportForExport(reportContent);
         const reportElement = document.querySelector('[data-report-content]');
-        if (reportElement) {
-          const selection = window.getSelection();
-          if (selection) {
-            const range = document.createRange();
-            range.selectNodeContents(reportElement);
-            selection.removeAllRanges();
-            selection.addRange(range);
-            
-            // Immediate copy attempt while text is selected
-            const immediateSuccess = document.execCommand('copy');
-            
-            if (immediateSuccess) {
-              // Success! Clear selection and show success message
-              selection.removeAllRanges();
-              toast({
-                title: "報告已完成",
-                description: "醫療報告已自動複製到剪貼簿，可直接貼於目標區(CTRL-V)",
-              });
-            } else {
-              // Keep text selected for manual copy
-              toast({
-                title: "報告已完成",
-                description: "文字已選取，請按 Ctrl+C 複製，或點擊下方複製按鈕",
-                variant: "default",
-                duration: 15000,
-              });
+        let copySuccess = false;
+        const maxAttempts = 10;
+        
+        // 嘗試多種複製方法，重複直到成功
+        for (let attempt = 1; attempt <= maxAttempts && !copySuccess; attempt++) {
+          console.log(`複製嘗試 ${attempt}/${maxAttempts}`);
+          
+          // 方法1: 先選取文字再複製 (最可靠)
+          if (reportElement) {
+            try {
+              const selection = window.getSelection();
+              if (selection) {
+                const range = document.createRange();
+                range.selectNodeContents(reportElement);
+                selection.removeAllRanges();
+                selection.addRange(range);
+                
+                // 短暫延遲確保選取完成
+                await new Promise(resolve => setTimeout(resolve, 50));
+                
+                copySuccess = document.execCommand('copy');
+                
+                if (copySuccess) {
+                  console.log(`✓ 複製成功 (選取方法, 第${attempt}次嘗試)`);
+                  selection.removeAllRanges(); // 清除選取
+                  break;
+                }
+              }
+            } catch (err) {
+              console.log(`選取複製失敗 (第${attempt}次):`, err);
             }
           }
-        } else {
-          // Manual copy button fallback
+          
+          // 方法2: 直接clipboard API
+          if (!copySuccess) {
+            try {
+              if (navigator.clipboard?.writeText) {
+                await navigator.clipboard.writeText(reportText);
+                copySuccess = true;
+                console.log(`✓ 複製成功 (Clipboard API, 第${attempt}次嘗試)`);
+                break;
+              }
+            } catch (err) {
+              console.log(`Clipboard API失敗 (第${attempt}次):`, err);
+            }
+          }
+          
+          // 方法3: 創建暫時元素複製
+          if (!copySuccess) {
+            try {
+              const tempTextarea = document.createElement('textarea');
+              tempTextarea.value = reportText;
+              tempTextarea.style.position = 'fixed';
+              tempTextarea.style.opacity = '0';
+              tempTextarea.style.left = '-9999px';
+              
+              document.body.appendChild(tempTextarea);
+              tempTextarea.focus();
+              tempTextarea.select();
+              
+              copySuccess = document.execCommand('copy');
+              document.body.removeChild(tempTextarea);
+              
+              if (copySuccess) {
+                console.log(`✓ 複製成功 (Textarea方法, 第${attempt}次嘗試)`);
+                break;
+              }
+            } catch (err) {
+              console.log(`Textarea複製失敗 (第${attempt}次):`, err);
+            }
+          }
+          
+          // 每次嘗試間隔100ms
+          if (attempt < maxAttempts) {
+            await new Promise(resolve => setTimeout(resolve, 100));
+          }
+        }
+        
+        // 根據結果顯示訊息
+        if (copySuccess) {
           toast({
-            title: "報告已完成", 
-            description: "請點擊下方複製按鈕複製報告內容",
+            title: "報告已完成",
+            description: "醫療報告已自動複製到剪貼簿，可直接貼於目標區(CTRL-V)",
+          });
+        } else {
+          // 所有自動複製都失敗，保持文字選取狀態並提示手動複製
+          if (reportElement) {
+            try {
+              const selection = window.getSelection();
+              if (selection) {
+                const range = document.createRange();
+                range.selectNodeContents(reportElement);
+                selection.removeAllRanges();
+                selection.addRange(range);
+              }
+            } catch (err) {
+              console.log('最終文字選取失敗:', err);
+            }
+          }
+          
+          toast({
+            title: "報告已完成",
+            description: "自動複製失敗，文字已選取，請按 Ctrl+C 手動複製，或點擊下方複製按鈕",
             variant: "default",
-            duration: 8000,
+            duration: 15000,
           });
         }
       }, 500);
@@ -203,18 +273,15 @@ export default function ReportPanel({
 
   const handleCopy = async () => {
     const reportText = isEditing ? editedReport : formatReportForExport(reportContent);
+    const reportElement = document.querySelector('[data-report-content]');
+    let copySuccess = false;
+    const maxAttempts = 10;
     
-    // Try direct copy first
-    const success = await copyToClipboard(reportText);
-    
-    if (success) {
-      toast({
-        title: "複製成功",
-        description: "報告已複製到剪貼簿",
-      });
-    } else {
-      // Fallback: Auto-select the report content
-      const reportElement = document.querySelector('[data-report-content]');
+    // 手動複製按鈕使用相同的重試邏輯
+    for (let attempt = 1; attempt <= maxAttempts && !copySuccess; attempt++) {
+      console.log(`手動複製嘗試 ${attempt}/${maxAttempts}`);
+      
+      // 方法1: 選取文字後複製
       if (reportElement) {
         try {
           const selection = window.getSelection();
@@ -224,28 +291,93 @@ export default function ReportPanel({
             selection.removeAllRanges();
             selection.addRange(range);
             
-            // Try copy with selected text
-            const copyWithSelection = document.execCommand('copy');
-            if (copyWithSelection) {
+            await new Promise(resolve => setTimeout(resolve, 50));
+            
+            copySuccess = document.execCommand('copy');
+            
+            if (copySuccess) {
+              console.log(`✓ 手動複製成功 (選取方法, 第${attempt}次嘗試)`);
               selection.removeAllRanges();
-              toast({
-                title: "複製成功",
-                description: "報告已複製到剪貼簿",
-              });
-              return;
+              break;
             }
           }
         } catch (err) {
-          console.log('Manual copy selection failed:', err);
+          console.log(`手動選取複製失敗 (第${attempt}次):`, err);
         }
       }
       
-      // Final fallback message
+      // 方法2: Clipboard API
+      if (!copySuccess) {
+        try {
+          if (navigator.clipboard?.writeText) {
+            await navigator.clipboard.writeText(reportText);
+            copySuccess = true;
+            console.log(`✓ 手動複製成功 (Clipboard API, 第${attempt}次嘗試)`);
+            break;
+          }
+        } catch (err) {
+          console.log(`手動Clipboard API失敗 (第${attempt}次):`, err);
+        }
+      }
+      
+      // 方法3: Textarea方法
+      if (!copySuccess) {
+        try {
+          const tempTextarea = document.createElement('textarea');
+          tempTextarea.value = reportText;
+          tempTextarea.style.position = 'fixed';
+          tempTextarea.style.opacity = '0';
+          tempTextarea.style.left = '-9999px';
+          
+          document.body.appendChild(tempTextarea);
+          tempTextarea.focus();
+          tempTextarea.select();
+          
+          copySuccess = document.execCommand('copy');
+          document.body.removeChild(tempTextarea);
+          
+          if (copySuccess) {
+            console.log(`✓ 手動複製成功 (Textarea方法, 第${attempt}次嘗試)`);
+            break;
+          }
+        } catch (err) {
+          console.log(`手動Textarea複製失敗 (第${attempt}次):`, err);
+        }
+      }
+      
+      // 嘗試間隔
+      if (attempt < maxAttempts) {
+        await new Promise(resolve => setTimeout(resolve, 100));
+      }
+    }
+    
+    // 顯示結果
+    if (copySuccess) {
       toast({
-        title: "請手動複製",
-        description: "請選取報告內容並按 Ctrl+C 複製",
-        variant: "default",
-        duration: 8000,
+        title: "複製成功",
+        description: "報告已複製到剪貼簿",
+      });
+    } else {
+      // 最終失敗，保持文字選取
+      if (reportElement) {
+        try {
+          const selection = window.getSelection();
+          if (selection) {
+            const range = document.createRange();
+            range.selectNodeContents(reportElement);
+            selection.removeAllRanges();
+            selection.addRange(range);
+          }
+        } catch (err) {
+          console.log('最終手動選取失敗:', err);
+        }
+      }
+      
+      toast({
+        title: "複製失敗",
+        description: "文字已選取，請按 Ctrl+C 手動複製",
+        variant: "destructive",
+        duration: 12000,
       });
     }
   };
