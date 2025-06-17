@@ -1,12 +1,11 @@
 import { Button } from "@/components/ui/button";
 import { useState } from "react";
 import { useToast } from "@/hooks/use-toast";
-import { Eye, EyeOff, Mail, Lock } from "lucide-react";
+import brainIcon from "@assets/image_1750157053064.png";
 
 export default function RegisterPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const { toast } = useToast();
 
@@ -64,83 +63,86 @@ export default function RegisterPage() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50 flex items-center justify-center p-6">
-      <div className="w-full max-w-md">
-        <div className="bg-white rounded-2xl shadow-xl p-8 border border-gray-100">
-          {/* Title */}
-          <div className="text-center mb-8">
-            <h1 className="text-3xl font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">
-              Create Your
-            </h1>
-            <h1 className="text-3xl font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">
-              Account
-            </h1>
+    <div className="min-h-screen flex">
+      {/* Left Panel - Brand Showcase */}
+      <div className="flex-1 bg-gradient-to-br from-blue-500 via-purple-600 to-indigo-700 flex flex-col justify-center items-center text-white p-12 relative overflow-hidden">
+        {/* Background Pattern */}
+        <div className="absolute inset-0 bg-black/10"></div>
+        
+        {/* Content */}
+        <div className="relative z-10 text-center">
+          {/* Brain Icon */}
+          <div className="mb-8">
+            <img 
+              src={brainIcon} 
+              alt="UltraNeuron" 
+              className="w-24 h-24 mx-auto"
+            />
           </div>
+          
+          {/* Title */}
+          <h1 className="text-5xl font-bold mb-4 tracking-tight">
+            UltraNeuron
+          </h1>
+        </div>
+      </div>
 
+      {/* Right Panel - Registration Form */}
+      <div className="flex-1 bg-white flex flex-col justify-center items-center p-12">
+        <div className="w-full max-w-md space-y-8">
           {/* Registration Form */}
           <form onSubmit={handleRegister} className="space-y-6">
+            {/* Title */}
+            <div className="text-center mb-8">
+              <h2 className="text-3xl font-bold text-gray-900 mb-2">建立新帳號</h2>
+              <p className="text-gray-600">歡迎加入 UltraNeuron</p>
+            </div>
+
             {/* Email Input */}
-            <div className="relative">
-              <div className="absolute left-0 top-4 text-gray-400">
-                <Mail size={20} />
-              </div>
+            <div>
               <input
                 type="email"
-                placeholder="Email address"
+                placeholder="電子郵件"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                className="w-full pl-8 pr-4 py-4 text-lg border-0 border-b-2 border-gray-200 bg-transparent focus:border-blue-500 focus:outline-none placeholder-gray-400 transition-colors"
+                className="w-full px-0 py-3 text-lg border-0 border-b-2 border-gray-300 bg-transparent focus:border-gray-900 focus:outline-none placeholder-gray-400"
                 required
               />
             </div>
-
+            
             {/* Password Input */}
-            <div className="relative">
-              <div className="absolute left-0 top-4 text-gray-400">
-                <Lock size={20} />
-              </div>
+            <div>
               <input
-                type={showPassword ? "text" : "password"}
-                placeholder="Password"
+                type="password"
+                placeholder="密碼"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                className="w-full pl-8 pr-12 py-4 text-lg border-0 border-b-2 border-gray-200 bg-transparent focus:border-blue-500 focus:outline-none placeholder-gray-400 transition-colors"
+                className="w-full px-0 py-3 text-lg border-0 border-b-2 border-gray-300 bg-transparent focus:border-gray-900 focus:outline-none placeholder-gray-400"
                 required
               />
-              <button
-                type="button"
-                onClick={() => setShowPassword(!showPassword)}
-                className="absolute right-0 top-4 text-gray-400 hover:text-gray-600 transition-colors"
-              >
-                {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
-              </button>
             </div>
-
+            
             {/* Create Account Button */}
-            <div className="pt-4">
-              <Button
-                type="submit"
-                disabled={isLoading}
-                className="w-full text-lg py-4 bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white font-semibold rounded-xl shadow-lg transition-all duration-200 transform hover:scale-[1.02]"
-                size="lg"
+            <Button 
+              type="submit"
+              disabled={isLoading}
+              className="w-full text-lg py-4 bg-gray-900 hover:bg-gray-800 text-white font-semibold rounded-lg shadow-lg transition-all duration-200 mt-8"
+              size="lg"
+            >
+              {isLoading ? "建立中..." : "建立帳號"}
+            </Button>
+            
+            {/* Back to Login */}
+            <div className="text-center">
+              <button 
+                type="button"
+                onClick={() => window.location.href = "/"}
+                className="text-gray-600 hover:text-gray-900 font-medium underline text-sm"
               >
-                {isLoading ? "建立中..." : "Create Account"}
-              </Button>
+                回到登入頁
+              </button>
             </div>
           </form>
-
-          {/* Back to Login */}
-          <div className="text-center mt-6">
-            <span className="text-gray-500 text-sm">
-              已有帳號？{" "}
-              <button 
-                onClick={() => window.location.href = "/"}
-                className="text-blue-600 hover:text-blue-700 font-medium underline"
-              >
-                立即登入
-              </button>
-            </span>
-          </div>
         </div>
       </div>
     </div>
