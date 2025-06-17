@@ -67,14 +67,7 @@ export default function LandingPage() {
     }
   };
 
-  const handleGoogleLogin = () => {
-    // Temporary: Show message that Google login is being configured
-    toast({
-      title: "Google 登入設置中",
-      description: "Google 登入功能正在配置中，請暫時使用電子郵件登入。",
-      variant: "default",
-    });
-  };
+
 
   return (
     <div className="min-h-screen flex">
@@ -117,67 +110,65 @@ export default function LandingPage() {
 
       {/* Right Panel - Login Form */}
       <div className="flex-1 bg-white flex flex-col justify-center items-center p-12">
-        <div className="w-full max-w-md space-y-8">
-
+        <div className="w-full max-w-md">
+          {/* Welcome Header */}
+          <div className="text-center mb-10">
+            <h2 className="text-3xl font-bold text-gray-900 mb-3">歡迎回來</h2>
+            <p className="text-gray-600">請登入您的帳號以繼續使用</p>
+          </div>
 
           {/* Login Form */}
-          <form onSubmit={handleLogin} className="space-y-6">
+          <form onSubmit={handleLogin} className="space-y-8">
             {/* Email Input */}
             <div>
+              <label className="block text-sm font-medium text-gray-700 mb-2">電子郵件</label>
               <input
                 type="text"
-                placeholder="電子郵件"
+                placeholder="請輸入您的電子郵件"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                className="w-full px-0 py-3 text-lg border-0 border-b-2 border-gray-300 bg-transparent focus:border-gray-900 focus:outline-none placeholder-gray-400"
+                className="w-full px-4 py-3 text-lg border-2 border-gray-300 rounded-lg bg-white focus:border-gray-900 focus:outline-none placeholder-gray-400 transition-colors duration-200"
               />
             </div>
             
             {/* Password Input */}
             <div>
+              <label className="block text-sm font-medium text-gray-700 mb-2">密碼</label>
               <input
                 type="password"
-                placeholder="密碼"
+                placeholder="請輸入您的密碼"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                className="w-full px-0 py-3 text-lg border-0 border-b-2 border-gray-300 bg-transparent focus:border-gray-900 focus:outline-none placeholder-gray-400"
+                className="w-full px-4 py-3 text-lg border-2 border-gray-300 rounded-lg bg-white focus:border-gray-900 focus:outline-none placeholder-gray-400 transition-colors duration-200"
               />
             </div>
             
             {/* Login Button */}
-            <Button 
-              type="submit"
-              disabled={isLoading}
-              className="w-full text-lg py-4 bg-gray-900 hover:bg-gray-800 text-white font-semibold rounded-lg shadow-lg transition-all duration-200 mt-8"
-              size="lg"
-            >
-              {isLoading ? "登入中..." : "Login Now"}
-            </Button>
-            
-            {/* Google Login */}
-            <Button 
-              type="button"
-              onClick={handleGoogleLogin}
-              variant="outline"
-              className="w-full text-lg py-4 border-2 border-gray-300 hover:border-gray-400 text-gray-700 font-semibold rounded-lg transition-all duration-200"
-              size="lg"
-            >
-              使用 Google 帳號登入
-            </Button>
-            
-            <div className="text-center">
-              <span className="text-gray-500 text-sm">
-                沒有帳號？{" "}
-                <button 
-                  type="button"
-                  onClick={() => window.location.href = "/register"}
-                  className="text-gray-900 hover:text-gray-700 font-medium underline"
-                >
-                  立即註冊
-                </button>
-              </span>
+            <div className="mt-10">
+              <Button 
+                type="submit"
+                disabled={isLoading}
+                className="w-full text-lg py-4 bg-gray-900 hover:bg-gray-800 disabled:bg-gray-400 text-white font-semibold rounded-lg shadow-lg hover:shadow-xl transition-all duration-200"
+                size="lg"
+              >
+                {isLoading ? "登入中..." : "立即登入"}
+              </Button>
             </div>
           </form>
+          
+          {/* Register Link */}
+          <div className="text-center mt-8">
+            <span className="text-gray-500 text-base">
+              沒有帳號？{" "}
+              <button 
+                type="button"
+                onClick={() => window.location.href = "/register"}
+                className="text-gray-900 hover:text-gray-700 font-semibold underline decoration-2 underline-offset-2 transition-colors duration-200"
+              >
+                立即註冊
+              </button>
+            </span>
+          </div>
         </div>
       </div>
     </div>
