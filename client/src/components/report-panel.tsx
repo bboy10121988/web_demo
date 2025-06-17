@@ -14,6 +14,42 @@ interface ReportPanelProps {
   transcription?: string;
 }
 
+// Enhanced copy function with multiple fallbacks
+const copyToClipboard = async (text: string): Promise<boolean> => {
+  // Method 1: Modern Clipboard API
+  if (navigator.clipboard && window.isSecureContext) {
+    try {
+      await navigator.clipboard.writeText(text);
+      return true;
+    } catch (err) {
+      console.log('Clipboard API failed, trying fallback');
+    }
+  }
+  
+  // Method 2: document.execCommand fallback
+  try {
+    const textArea = document.createElement('textarea');
+    textArea.value = text;
+    textArea.style.position = 'fixed';
+    textArea.style.left = '-999999px';
+    textArea.style.top = '-999999px';
+    document.body.appendChild(textArea);
+    textArea.focus();
+    textArea.select();
+    
+    const successful = document.execCommand('copy');
+    document.body.removeChild(textArea);
+    
+    if (successful) {
+      return true;
+    }
+  } catch (err) {
+    console.log('execCommand failed');
+  }
+  
+  return false;
+};
+
 export default function ReportPanel({ 
   reportContent, 
   currentStep, 
@@ -54,14 +90,25 @@ export default function ReportPanel({
       // Hide banner after 5 seconds
       setTimeout(() => setShowSuccessBanner(false), 5000);
       
-      navigator.clipboard.writeText(reportText).then(() => {
-        toast({
-          title: "報告已完成",
-          description: "醫療報告已自動複製到剪貼簿，可直接貼於目標區(CTRL-V)",
-        });
-      }).catch(() => {
-        console.log("Auto-copy failed, manual copy available");
-      });
+      // Use the shared copy function in async function
+      const performCopy = async () => {
+        const success = await copyToClipboard(reportText);
+        
+        if (success) {
+          toast({
+            title: "報告已完成",
+            description: "醫療報告已自動複製到剪貼簿，可直接貼於目標區(CTRL-V)",
+          });
+        } else {
+          toast({
+            title: "報告已完成",
+            description: "請手動選取並複製報告內容",
+            variant: "destructive",
+          });
+        }
+      };
+      
+      performCopy();
     }
   }, [reportContent, currentStep]);
 
@@ -75,20 +122,22 @@ export default function ReportPanel({
     }
   };
 
-  const handleCopy = () => {
+  const handleCopy = async () => {
     const reportText = isEditing ? editedReport : formatReportForExport(reportContent);
-    navigator.clipboard.writeText(reportText).then(() => {
+    const success = await copyToClipboard(reportText);
+    
+    if (success) {
       toast({
-        title: "Report Copied",
-        description: "Medical report copied to clipboard.",
+        title: "複製成功",
+        description: "報告已複製到剪貼簿",
       });
-    }).catch(() => {
+    } else {
       toast({
-        title: "Copy Failed",
-        description: "Unable to copy to clipboard. Please copy manually.",
+        title: "複製失敗",
+        description: "請手動選取報告內容並按Ctrl+C複製",
         variant: "destructive",
       });
-    });
+    }
   };
 
   const handleExport = () => {
