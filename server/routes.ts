@@ -952,18 +952,14 @@ Make the prompt professional, medically accurate, and suitable for AI-assisted r
   // Prompt template routes
   app.get("/api/prompt-templates", async (req: any, res) => {
     try {
-      // Allow guest access to system templates or user-specific templates
       const userId = req.user?.claims?.sub;
-      let templates;
       
-      if (userId) {
-        // Authenticated user - get their templates
-        templates = await storage.getPromptTemplates(userId);
-      } else {
-        // Guest user - get system templates
-        templates = await storage.getPromptTemplates('system');
+      if (!userId) {
+        return res.status(401).json({ message: "Unauthorized" });
       }
       
+      // Only return user's personal templates
+      const templates = await storage.getPromptTemplates(userId);
       res.json(templates);
     } catch (error) {
       res.status(500).json({ message: "Failed to fetch prompt templates" });
@@ -972,18 +968,14 @@ Make the prompt professional, medically accurate, and suitable for AI-assisted r
 
   app.get("/api/prompt-templates/active", async (req: any, res) => {
     try {
-      // Allow guest access to system templates or user-specific templates
       const userId = req.user?.claims?.sub;
-      let templates;
       
-      if (userId) {
-        // Authenticated user - get their templates
-        templates = await storage.getActivePromptTemplates(userId);
-      } else {
-        // Guest user - get system templates
-        templates = await storage.getActivePromptTemplates('system');
+      if (!userId) {
+        return res.status(401).json({ message: "Unauthorized" });
       }
       
+      // Only return user's personal active templates
+      const templates = await storage.getActivePromptTemplates(userId);
       res.json(templates);
     } catch (error) {
       res.status(500).json({ message: "Failed to fetch active templates" });
@@ -992,7 +984,12 @@ Make the prompt professional, medically accurate, and suitable for AI-assisted r
 
   app.post("/api/prompt-templates", async (req: any, res) => {
     try {
-      const userId = req.user?.claims?.sub || 'system';
+      const userId = req.user?.claims?.sub;
+      
+      if (!userId) {
+        return res.status(401).json({ message: "Unauthorized" });
+      }
+      
       const data = insertPromptTemplateSchema.parse(req.body);
       const template = await storage.createPromptTemplate(data, userId);
       res.json(template);
@@ -1005,7 +1002,12 @@ Make the prompt professional, medically accurate, and suitable for AI-assisted r
     try {
       const id = parseInt(req.params.id);
       const updates = req.body;
-      const userId = req.user?.claims?.sub || 'system';
+      const userId = req.user?.claims?.sub;
+      
+      if (!userId) {
+        return res.status(401).json({ message: "Unauthorized" });
+      }
+      
       const template = await storage.updatePromptTemplate(id, updates, userId);
       if (!template) {
         return res.status(404).json({ message: "Template not found" });
@@ -1019,7 +1021,12 @@ Make the prompt professional, medically accurate, and suitable for AI-assisted r
   app.delete("/api/prompt-templates/:id", async (req: any, res) => {
     try {
       const id = parseInt(req.params.id);
-      const userId = req.user?.claims?.sub || 'system';
+      const userId = req.user?.claims?.sub;
+      
+      if (!userId) {
+        return res.status(401).json({ message: "Unauthorized" });
+      }
+      
       const deleted = await storage.deletePromptTemplate(id, userId);
       if (!deleted) {
         return res.status(404).json({ message: "Template not found" });
