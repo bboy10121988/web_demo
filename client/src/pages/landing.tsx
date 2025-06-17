@@ -26,7 +26,7 @@ export default function LandingPage() {
               <img 
                 src={brainIcon} 
                 alt="UltraNeuron Brain Icon" 
-                className="w-12 h-12 brightness-0 invert"
+                className="w-12 h-12"
               />
             </div>
           </div>
