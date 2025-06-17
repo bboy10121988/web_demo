@@ -1123,6 +1123,8 @@ Make the prompt professional, medically accurate, and suitable for AI-assisted r
 
   app.post("/api/abbreviations", async (req: any, res) => {
     try {
+      console.log("Creating abbreviation with body:", req.body);
+      
       // Check session user first
       const sessionUser = (req.session as any)?.user;
       let userId = sessionUser?.claims?.sub;
@@ -1136,10 +1138,18 @@ Make the prompt professional, medically accurate, and suitable for AI-assisted r
         return res.status(401).json({ message: "Unauthorized" });
       }
 
+      // Validate request body
+      if (!req.body.abbreviation || !req.body.fullForm) {
+        return res.status(400).json({ message: "Abbreviation and fullForm are required" });
+      }
+
+      console.log("Creating abbreviation for user:", userId);
       const abbreviation = await storage.createAbbreviation(req.body, userId);
+      console.log("Created abbreviation:", abbreviation);
       res.json(abbreviation);
     } catch (error) {
-      res.status(500).json({ message: "Failed to create abbreviation" });
+      console.error("Error creating abbreviation:", error);
+      res.status(500).json({ message: "Failed to create abbreviation", error: error instanceof Error ? error.message : "Unknown error" });
     }
   });
 
