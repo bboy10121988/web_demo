@@ -23,7 +23,7 @@ export default function LandingPage() {
           <div className="mb-8">
             <div className="w-20 h-20 mx-auto bg-white/20 rounded-xl flex items-center justify-center backdrop-blur-sm">
               <img 
-                src="/attached_assets/image_1750155562075.png" 
+                src="/attached_assets/image_1750157053064.png" 
                 alt="UltraNeuron Brain Icon" 
                 className="w-12 h-12 brightness-0 invert"
               />
