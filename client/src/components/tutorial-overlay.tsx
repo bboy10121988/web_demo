@@ -96,11 +96,31 @@ export default function TutorialOverlay({ isVisible, onComplete, onSkip }: Tutor
         const element = document.querySelector(step.targetSelector) as HTMLElement;
         setTargetElement(element);
         
-        // Scroll element into view
+        // Scroll element into view with proper centering
         if (element) {
           setTimeout(() => {
-            element.scrollIntoView({ behavior: "smooth", block: "center" });
-          }, 100);
+            element.scrollIntoView({ 
+              behavior: "smooth", 
+              block: "center",
+              inline: "center"
+            });
+            
+            // Additional scroll adjustment to ensure centering
+            setTimeout(() => {
+              const rect = element.getBoundingClientRect();
+              const viewportHeight = window.innerHeight;
+              const elementCenter = rect.top + rect.height / 2;
+              const viewportCenter = viewportHeight / 2;
+              const scrollOffset = elementCenter - viewportCenter;
+              
+              if (Math.abs(scrollOffset) > 50) {
+                window.scrollBy({
+                  top: scrollOffset,
+                  behavior: "smooth"
+                });
+              }
+            }, 300);
+          }, 200);
         }
       } else {
         setTargetElement(null);
@@ -110,7 +130,7 @@ export default function TutorialOverlay({ isVisible, onComplete, onSkip }: Tutor
     // Reset transition state and find element
     setIsStepTransitioning(false);
     findElement();
-    const timeout = setTimeout(findElement, 300);
+    const timeout = setTimeout(findElement, 500);
     
     return () => clearTimeout(timeout);
   }, [currentStep, isVisible, step?.targetSelector]);
