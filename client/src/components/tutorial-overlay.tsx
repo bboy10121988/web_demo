@@ -28,11 +28,11 @@ const tutorialSteps: TutorialStep[] = [
     showArrow: true
   },
   {
-    id: "audio-recording",
+    id: "audio-recording", 
     title: "步驟2：電腦錄音",
     description: "點擊錄音開始語音輸入，支援中英文混合",
     targetSelector: "[data-tutorial='audio-section']",
-    position: "bottom",
+    position: "right",
     showArrow: true
   },
   {
@@ -215,6 +215,7 @@ export default function TutorialOverlay({ isVisible, onComplete, onSkip }: Tutor
         position.left = Math.max(20, rect.left - tooltipOffset - tooltipWidth);
         break;
       case "right":
+        // For right position, place tooltip to the right of the element
         position.top = Math.min(
           Math.max(20, rect.top + rect.height / 2 - tooltipHeight / 2),
           viewportHeight - tooltipHeight - 20
@@ -223,6 +224,10 @@ export default function TutorialOverlay({ isVisible, onComplete, onSkip }: Tutor
           rect.right + tooltipOffset,
           viewportWidth - tooltipWidth - 20
         );
+        // If there's not enough space on the right, position it on the left
+        if (position.left + tooltipWidth > viewportWidth - 20) {
+          position.left = Math.max(20, rect.left - tooltipOffset - tooltipWidth);
+        }
         break;
       case "center":
       default:
