@@ -187,10 +187,10 @@ export default function DictationPage() {
             {/* Control Panel Row */}
             <div className="mb-6">
               {/* Report Template */}
-              <Card className="hover:shadow-md transition-shadow border-2 border-gray-300" data-tutorial="template-section">
-                <CardContent className="p-6">
-                  <div className="mb-4 flex items-center justify-between">
-                    <h3 className="text-xl font-extrabold text-slate-800 tracking-tight">步驟1 選擇或建立報告模板</h3>
+              <Card className="hover:shadow-lg transition-all duration-300 border-4 border-blue-500 bg-gradient-to-r from-blue-50 to-indigo-50 shadow-lg" data-tutorial="template-section">
+                <CardContent className="p-8">
+                  <div className="mb-6 flex items-center justify-between">
+                    <h3 className="text-2xl font-black text-blue-800 tracking-tight bg-blue-100 px-4 py-2 rounded-lg shadow-sm">步驟1 選擇或建立報告模板</h3>
 
                   </div>
                   <Select 
@@ -208,13 +208,13 @@ export default function DictationPage() {
                       }
                     }}
                   >
-                    <SelectTrigger className="w-full">
-                      <SelectValue placeholder="選擇報告模板" />
+                    <SelectTrigger className="w-full h-16 text-xl font-bold border-3 border-blue-400 bg-white shadow-md hover:shadow-lg transition-all duration-300 focus:ring-4 focus:ring-blue-300">
+                      <SelectValue placeholder="選擇報告模板" className="text-xl font-bold text-blue-800" />
                     </SelectTrigger>
-                    <SelectContent>
+                    <SelectContent className="border-2 border-blue-300 shadow-xl">
 
                       {[...templates].sort((a, b) => a.name.localeCompare(b.name)).map((template) => (
-                        <SelectItem key={template.id} value={template.id.toString()}>
+                        <SelectItem key={template.id} value={template.id.toString()} className="text-lg font-semibold py-3 hover:bg-blue-50">
                           {template.name}
                         </SelectItem>
                       ))}
