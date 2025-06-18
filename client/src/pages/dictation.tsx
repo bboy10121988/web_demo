@@ -531,7 +531,7 @@ export default function DictationPage() {
         <header className="bg-gradient-to-r from-slate-800 to-slate-900 text-white px-6 py-8 shadow-lg">
           <div className="flex items-center justify-between">
             <div className="bg-white/20 backdrop-blur-sm rounded-xl px-8 py-6 border border-white/30 shadow-xl flex-1 mr-6">
-              <h1 className="text-5xl font-bold text-white mb-3 drop-shadow-sm">UltraNeuron</h1>
+              <h1 className="text-5xl font-bold text-white mb-3 drop-shadow-sm">UltraNeuron 從語音到報告，只需幾秒</h1>
               <p className="text-gray-100 text-xl font-medium mb-4">AI-Powered Medical Dictation System</p>
               <div className="text-gray-200 text-base font-medium">OpenAI Whisper + GPT-4o</div>
             </div>
