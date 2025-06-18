@@ -86,26 +86,40 @@ export default function TutorialOverlay({ isVisible, onComplete, onSkip }: Tutor
   const [targetElement, setTargetElement] = useState<HTMLElement | null>(null);
 
   const step = tutorialSteps[currentStep];
+  
+  console.log('Tutorial visible:', isVisible, 'Current step:', currentStep, 'Step:', step);
 
   useEffect(() => {
     if (!isVisible) return;
 
-    if (step.targetSelector) {
-      const element = document.querySelector(step.targetSelector) as HTMLElement;
-      setTargetElement(element);
-      
-      // Scroll element into view
-      if (element) {
-        element.scrollIntoView({ behavior: "smooth", block: "center" });
+    const findElement = () => {
+      if (step.targetSelector) {
+        const element = document.querySelector(step.targetSelector) as HTMLElement;
+        console.log('Looking for element:', step.targetSelector, 'Found:', !!element);
+        setTargetElement(element);
+        
+        // Scroll element into view
+        if (element) {
+          setTimeout(() => {
+            element.scrollIntoView({ behavior: "smooth", block: "center" });
+          }, 100);
+        }
+      } else {
+        setTargetElement(null);
       }
-    } else {
-      setTargetElement(null);
-    }
+    };
+
+    // Try immediately and then with a delay to handle DOM updates
+    findElement();
+    const timeout = setTimeout(findElement, 200);
+    
+    return () => clearTimeout(timeout);
   }, [currentStep, isVisible, step.targetSelector]);
 
   const nextStep = () => {
+    console.log('Next step clicked, current step:', currentStep, 'total steps:', tutorialSteps.length);
     if (currentStep < tutorialSteps.length - 1) {
-      setCurrentStep(currentStep + 1);
+      setCurrentStep(prev => prev + 1);
     } else {
       onComplete();
     }
@@ -113,14 +127,18 @@ export default function TutorialOverlay({ isVisible, onComplete, onSkip }: Tutor
 
   const prevStep = () => {
     if (currentStep > 0) {
-      setCurrentStep(currentStep - 1);
+      setCurrentStep(prev => prev - 1);
     }
   };
 
   const getTooltipPosition = () => {
-    if (!targetElement) return { top: "50%", left: "50%", transform: "translate(-50%, -50%)" };
+    if (!targetElement) {
+      console.log('No target element, centering tooltip');
+      return { top: "50%", left: "50%", transform: "translate(-50%, -50%)" };
+    }
 
     const rect = targetElement.getBoundingClientRect();
+    console.log('Target element rect:', rect);
     const tooltipOffset = 20;
 
     switch (step.position) {
