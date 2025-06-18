@@ -565,36 +565,7 @@ export default function DictationPage() {
                 <CardContent className="p-8">
                   <div className="mb-6 flex items-center justify-between">
                     <h3 className="text-2xl font-black text-blue-800 tracking-tight bg-blue-100 px-4 py-2 rounded-lg shadow-sm">步驟1 選擇或建立報告模板</h3>
-                    <div className="flex space-x-3">
-                      <Dialog open={isWizardOpen} onOpenChange={setIsWizardOpen}>
-                        <DialogTrigger asChild>
-                          <Button className="bg-purple-600 hover:bg-purple-700 text-white font-semibold shadow-lg">
-                            <Wand2 className="mr-2 h-4 w-4" />
-                            模板建立精靈
-                          </Button>
-                        </DialogTrigger>
-                        <DialogContent className="max-w-2xl">
-                          <DialogHeader>
-                            <DialogTitle>AI Prompt Wizard</DialogTitle>
-                          </DialogHeader>
-                          <PromptWizard onComplete={handleCreate} onClose={() => setIsWizardOpen(false)} />
-                        </DialogContent>
-                      </Dialog>
-                      <Dialog open={isCreateOpen} onOpenChange={setIsCreateOpen}>
-                        <DialogTrigger asChild>
-                          <Button className="bg-green-600 hover:bg-green-700 text-white font-semibold shadow-lg">
-                            <Plus className="mr-2 h-4 w-4" />
-                            手動新增模板
-                          </Button>
-                        </DialogTrigger>
-                        <DialogContent>
-                          <DialogHeader>
-                            <DialogTitle>Create New Prompt Template</DialogTitle>
-                          </DialogHeader>
-                          <PromptForm onSubmit={handleCreate} />
-                        </DialogContent>
-                      </Dialog>
-                    </div>
+
                   </div>
                   <Select 
                     value={selectedTemplate} 

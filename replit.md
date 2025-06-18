@@ -208,6 +208,7 @@ Changelog:
 - June 18, 2025: Fixed template wizard question 3 typo - corrected "這個檢查的的參術為何" to "這個檢查的參數為何" for proper Chinese grammar
 - June 18, 2025: Enhanced template wizard question 2 with additional body parts - added "頭頸部" and "乳房" options to provide more comprehensive medical imaging area coverage
 - June 18, 2025: Fixed template wizard step progression issue - corrected button logic to show "生成模板" at step 9 instead of step 6, ensuring all 9 questionnaire steps are accessible and functional
+- June 18, 2025: Removed template creation wizard buttons from Step 1 section - eliminated both "模板建立精靈" and "手動新增模板" buttons for cleaner interface design
 - June 18, 2025: Fixed AI Selection template logic for mobile recording - changed from fixed radiology prompt to using user's first available template when "自動選擇" is selected, ensuring proper template utilization and personalized report generation
 - June 18, 2025: Removed AI Selection option from template dropdown - simplified interface by removing "自動選擇" and setting default to first available template in user's list, streamlined template selection process
 - June 18, 2025: Enhanced Step 1 template dropdown visual prominence - added blue gradient background, thick blue border (4px), larger dropdown height (64px), bold typography, hover/focus animations, and blue background label for title to make template selection more visible and user-friendly
