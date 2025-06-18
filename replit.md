@@ -213,6 +213,7 @@ Changelog:
 - June 18, 2025: Fixed template wizard button text at step 6 - corrected button to show "Next" instead of "Generate Prompt" until reaching final step 9
 - June 18, 2025: Duplicated AI feedback section (Step 5) - added identical copy below original section with same functionality for enhanced user workflow
 - June 18, 2025: Modified upper Step 5 dialog box title - removed "或修改目前模板以符合需求" text to simplify the interface title to focus only on report improvement functionality
+- June 18, 2025: Removed "修改模板" button from upper Step 5 dialog box - simplified interface to only include "優化報告" button for focused report improvement functionality
 - June 18, 2025: Fixed AI Selection template logic for mobile recording - changed from fixed radiology prompt to using user's first available template when "自動選擇" is selected, ensuring proper template utilization and personalized report generation
 - June 18, 2025: Removed AI Selection option from template dropdown - simplified interface by removing "自動選擇" and setting default to first available template in user's list, streamlined template selection process
 - June 18, 2025: Enhanced Step 1 template dropdown visual prominence - added blue gradient background, thick blue border (4px), larger dropdown height (64px), bold typography, hover/focus animations, and blue background label for title to make template selection more visible and user-friendly

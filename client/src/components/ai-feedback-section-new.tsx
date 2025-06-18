@@ -252,15 +252,6 @@ export default function AIFeedbackSection({
           
           <div className="flex justify-end gap-2">
             <Button
-              onClick={() => handleAction("modify-prompt")}
-              disabled={feedbackMutation.isPending || promptModifyMutation.isPending || !feedback.trim()}
-              variant="outline"
-              size="sm"
-            >
-              <FileText className="mr-1 h-4 w-4" />
-              修改模板
-            </Button>
-            <Button
               onClick={() => handleAction("improve-report")}
               disabled={feedbackMutation.isPending || promptModifyMutation.isPending || !feedback.trim()}
               size="sm"
