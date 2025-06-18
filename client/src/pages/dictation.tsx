@@ -235,12 +235,14 @@ export default function DictationPage() {
               </div>
 
               {/* Text Input */}
-              <TextInputSection 
-                selectedTemplate={selectedTemplate}
-                selectedModel="gpt-4o"
-                onReportGenerated={handleReportGenerated}
-                onClearContent={handleClearContent}
-              />
+              <div data-tutorial="text-input-section">
+                <TextInputSection 
+                  selectedTemplate={selectedTemplate}
+                  selectedModel="gpt-4o"
+                  onReportGenerated={handleReportGenerated}
+                  onClearContent={handleClearContent}
+                />
+              </div>
             </div>
 
             {/* Transcription, Report & AI Feedback - Vertical Layout */}

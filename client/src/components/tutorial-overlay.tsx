@@ -32,7 +32,7 @@ const tutorialSteps: TutorialStep[] = [
     title: "步驟2：電腦錄音",
     description: "點擊錄音開始語音輸入，支援中英文混合",
     targetSelector: "[data-tutorial='audio-section']",
-    position: "right",
+    position: "bottom",
     showArrow: true
   },
   {
@@ -48,6 +48,14 @@ const tutorialSteps: TutorialStep[] = [
     title: "步驟3：轉譯確認",
     description: "語音自動轉為文字，可編輯修正",
     targetSelector: "[data-tutorial='transcription-section']",
+    position: "top",
+    showArrow: true
+  },
+  {
+    id: "text-input-alternative",
+    title: "或者手動輸入關鍵字",
+    description: "你也可以手動輸入關鍵字，由AI完成報告生成",
+    targetSelector: "[data-tutorial='text-input-section']",
     position: "top",
     showArrow: true
   },
