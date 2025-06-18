@@ -444,7 +444,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         }
       }
 
-      const userId = req.user?.claims?.sub;
+      const userId = (req as any).user?.id || 'guest';
       
       // Get template and abbreviations in parallel with transcription
       const [transcriptionResult, templateResult, userAbbreviations] = await Promise.all([
@@ -592,7 +592,7 @@ Respond with only the template ID number that best matches the content and medic
         return res.status(400).json({ message: "Transcription text is required" });
       }
 
-      const userId = req.user?.claims?.sub;
+      const userId = (req as any).user?.id || 'guest';
       
       // Get user's custom abbreviations
       const userAbbreviations = await storage.getAbbreviations(userId);
