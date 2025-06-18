@@ -15,10 +15,10 @@ import TutorialOverlay from "@/components/tutorial-overlay";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { StopCircle, Wand2, LogOut } from "lucide-react";
+import { StopCircle, LogOut } from "lucide-react";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import type { PromptTemplate, InsertPromptTemplate } from "@shared/schema";
 
@@ -28,7 +28,7 @@ export default function DictationPage() {
 
   const [transcription, setTranscription] = useState("");
   const [reportContent, setReportContent] = useState<any>(null);
-  const [isWizardOpen, setIsWizardOpen] = useState(false);
+
   const [sessionId] = useState(() => Math.random().toString(36).substring(7));
   const [showTutorial, setShowTutorial] = useState(false);
   const { toast } = useToast();
@@ -87,32 +87,7 @@ export default function DictationPage() {
   console.log("Selected template:", selectedTemplate);
   console.log("Templates loaded:", templates?.length || 0);
 
-  const createMutation = useMutation({
-    mutationFn: async (data: InsertPromptTemplate) => {
-      const response = await apiRequest("POST", "/api/prompt-templates", data);
-      return response.json();
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["/api/prompt-templates"] });
-      queryClient.invalidateQueries({ queryKey: ["/api/prompt-templates/active"] });
-      setIsWizardOpen(false);
-      toast({
-        title: "Template Created",
-        description: "Prompt template has been created successfully.",
-      });
-    },
-    onError: () => {
-      toast({
-        title: "Creation Failed",
-        description: "Failed to create prompt template.",
-        variant: "destructive",
-      });
-    },
-  });
 
-  const handleWizardComplete = (data: InsertPromptTemplate) => {
-    createMutation.mutate(data);
-  };
 
   const handleEmergencyStop = () => {
     setCurrentStep("recording");
@@ -209,20 +184,7 @@ export default function DictationPage() {
                 <CardContent className="p-6">
                   <div className="mb-4 flex items-center justify-between">
                     <h3 className="text-xl font-extrabold text-slate-800 tracking-tight">步驟1 選擇或建立報告模板</h3>
-                    <Dialog open={isWizardOpen} onOpenChange={setIsWizardOpen}>
-                      <DialogTrigger asChild>
-                        <Button className="bg-purple-600 hover:bg-purple-700 text-white font-semibold shadow-lg ml-2" size="sm">
-                          <Wand2 className="mr-2 h-4 w-4" />
-                          模板建立小幫手
-                        </Button>
-                      </DialogTrigger>
-                      <DialogContent className="max-w-2xl">
-                        <DialogHeader>
-                          <DialogTitle>AI Prompt Wizard</DialogTitle>
-                        </DialogHeader>
-                        <PromptWizard onComplete={handleWizardComplete} onClose={() => setIsWizardOpen(false)} />
-                      </DialogContent>
-                    </Dialog>
+
                   </div>
                   <Select 
                     value={selectedTemplate} 
