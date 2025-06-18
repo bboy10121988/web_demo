@@ -122,7 +122,9 @@ export default function TutorialOverlay({ isVisible, onComplete, onSkip }: Tutor
               
               // Force re-calculate tooltip position after scroll
               setTimeout(() => {
-                setTargetElement(document.querySelector(step.targetSelector) as HTMLElement);
+                if (step?.targetSelector) {
+                  setTargetElement(document.querySelector(step.targetSelector) as HTMLElement);
+                }
               }, 200);
             }, 300);
           }, 200);
@@ -164,44 +166,73 @@ export default function TutorialOverlay({ isVisible, onComplete, onSkip }: Tutor
 
   const getTooltipPosition = () => {
     if (!targetElement) {
-      return { top: "50%", left: "50%", transform: "translate(-50%, -50%)" };
+      return { 
+        position: "fixed" as const,
+        top: "50%", 
+        left: "50%", 
+        transform: "translate(-50%, -50%)",
+        zIndex: 9999
+      };
     }
 
     const rect = targetElement.getBoundingClientRect();
     const tooltipOffset = 20;
+    const viewportWidth = window.innerWidth;
+    const viewportHeight = window.innerHeight;
+
+    // Calculate tooltip dimensions (estimated)
+    const tooltipWidth = 320; // w-80 = 320px
+    const tooltipHeight = 200; // estimated height
+
+    let position: any = {
+      position: "fixed" as const,
+      zIndex: 9999
+    };
 
     switch (step.position) {
       case "top":
-        return {
-          top: rect.top - tooltipOffset,
-          left: rect.left + rect.width / 2,
-          transform: "translate(-50%, -100%)"
-        };
+        position.top = Math.max(20, rect.top - tooltipOffset - tooltipHeight);
+        position.left = Math.min(
+          Math.max(20, rect.left + rect.width / 2 - tooltipWidth / 2),
+          viewportWidth - tooltipWidth - 20
+        );
+        break;
       case "bottom":
-        return {
-          top: rect.bottom + tooltipOffset,
-          left: rect.left + rect.width / 2,
-          transform: "translate(-50%, 0)"
-        };
+        position.top = Math.min(
+          rect.bottom + tooltipOffset,
+          viewportHeight - tooltipHeight - 20
+        );
+        position.left = Math.min(
+          Math.max(20, rect.left + rect.width / 2 - tooltipWidth / 2),
+          viewportWidth - tooltipWidth - 20
+        );
+        break;
       case "left":
-        return {
-          top: rect.top + rect.height / 2,
-          left: rect.left - tooltipOffset,
-          transform: "translate(-100%, -50%)"
-        };
+        position.top = Math.min(
+          Math.max(20, rect.top + rect.height / 2 - tooltipHeight / 2),
+          viewportHeight - tooltipHeight - 20
+        );
+        position.left = Math.max(20, rect.left - tooltipOffset - tooltipWidth);
+        break;
       case "right":
-        return {
-          top: rect.top + rect.height / 2,
-          left: rect.right + tooltipOffset,
-          transform: "translate(0, -50%)"
-        };
+        position.top = Math.min(
+          Math.max(20, rect.top + rect.height / 2 - tooltipHeight / 2),
+          viewportHeight - tooltipHeight - 20
+        );
+        position.left = Math.min(
+          rect.right + tooltipOffset,
+          viewportWidth - tooltipWidth - 20
+        );
+        break;
+      case "center":
       default:
-        return {
-          top: "50%",
-          left: "50%",
-          transform: "translate(-50%, -50%)"
-        };
+        position.top = "50%";
+        position.left = "50%";
+        position.transform = "translate(-50%, -50%)";
+        break;
     }
+
+    return position;
   };
 
   const getSpotlightStyle = () => {
