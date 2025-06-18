@@ -3,7 +3,7 @@ import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { insertDictationSchema, insertPromptTemplateSchema } from "@shared/schema";
 import { setupAuth, isAuthenticated } from "./replitAuth";
-import multer from "multer";
+import multer, { MulterError } from "multer";
 import OpenAI from "openai";
 import fs from "fs";
 import path from "path";
@@ -15,7 +15,7 @@ const execAsync = promisify(exec);
 // Configure multer for audio file uploads
 const upload = multer({ 
   dest: 'uploads/',
-  fileFilter: (req, file, cb) => {
+  fileFilter: (req: any, file: any, cb: any) => {
     // Accept all files for now - we'll validate based on filename extension
     cb(null, true);
   },
@@ -244,21 +244,23 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post("/api/dictations", async (req, res) => {
+  app.post("/api/dictations", isAuthenticated, async (req, res) => {
     try {
       const data = insertDictationSchema.parse(req.body);
-      const dictation = await storage.createDictation(data);
+      const userId = (req as any).user?.id || 'guest';
+      const dictation = await storage.createDictation(data, userId);
       res.json(dictation);
     } catch (error) {
       res.status(400).json({ message: "Invalid dictation data" });
     }
   });
 
-  app.patch("/api/dictations/:id", async (req, res) => {
+  app.patch("/api/dictations/:id", isAuthenticated, async (req, res) => {
     try {
       const id = parseInt(req.params.id);
       const updates = req.body;
-      const dictation = await storage.updateDictation(id, updates);
+      const userId = (req as any).user?.id || 'guest';
+      const dictation = await storage.updateDictation(id, updates, userId);
       if (!dictation) {
         return res.status(404).json({ message: "Dictation not found" });
       }
@@ -268,10 +270,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.delete("/api/dictations/:id", async (req, res) => {
+  app.delete("/api/dictations/:id", isAuthenticated, async (req, res) => {
     try {
       const id = parseInt(req.params.id);
-      const deleted = await storage.deleteDictation(id);
+      const userId = (req as any).user?.id || 'guest';
+      const deleted = await storage.deleteDictation(id, userId);
       if (!deleted) {
         return res.status(404).json({ message: "Dictation not found" });
       }
@@ -525,7 +528,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
 
       // Get all available templates
-      const templates = await storage.getActivePromptTemplates();
+      const userId = (req as any).user?.id || 'guest';
+      const templates = await storage.getActivePromptTemplates(userId);
       
       if (templates.length === 0) {
         return res.status(400).json({ message: "No templates available" });
