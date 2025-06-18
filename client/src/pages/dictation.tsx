@@ -364,7 +364,7 @@ const PromptWizard = ({ onComplete, onClose }: PromptWizardProps) => {
 
 export default function DictationPage() {
   const [currentStep, setCurrentStep] = useState<"recording" | "transcribing" | "generating" | "completed">("recording");
-  const [selectedTemplate, setSelectedTemplate] = useState<string | undefined>("ai-selection");
+  const [selectedTemplate, setSelectedTemplate] = useState<string | undefined>(undefined);
 
   const [transcription, setTranscription] = useState("");
   const [reportContent, setReportContent] = useState<any>(null);
@@ -461,9 +461,15 @@ export default function DictationPage() {
   // Set default template to first available when templates load
   useEffect(() => {
     if (templates && templates.length > 0 && !selectedTemplate) {
-      setSelectedTemplate(templates[0].id.toString());
+      const firstTemplateId = templates[0].id.toString();
+      setSelectedTemplate(firstTemplateId);
+      
+      // Immediately sync to mobile if connected
+      if (sessionId) {
+        sendSync({ selectedTemplate: firstTemplateId }).catch(console.error);
+      }
     }
-  }, [templates, selectedTemplate]);
+  }, [templates, selectedTemplate, sessionId, sendSync]);
 
   // Debug log to check the current state
   console.log("Selected template:", selectedTemplate);

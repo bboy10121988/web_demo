@@ -80,10 +80,11 @@ export default function MobileDictationPage() {
       const convertedBlob = await AudioUtils.convertBlobToWav(audioBlob);
       formData.append('audio', convertedBlob, 'recording.wav');
       
-      // Use synced template from desktop
-      formData.append('templateId', selectedTemplate);
+      // Use synced template from desktop - ensure we have a valid template
+      const templateToUse = selectedTemplate || '1'; // Fallback to template 1 if no sync yet
+      formData.append('templateId', templateToUse);
       formData.append('model', 'gpt-4o');
-      console.log('Mobile using template:', selectedTemplate);
+      console.log('Mobile using template ID:', templateToUse, 'Original selectedTemplate:', selectedTemplate);
 
       const response = await fetch('/api/transcribe-and-generate', {
         method: 'POST',
