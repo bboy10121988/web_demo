@@ -464,17 +464,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
       console.log("Step 2 Template Selection - Template ID:", templateId);
       console.log("Step 2 Template Selection - Template Result:", templateResult ? templateResult.name : "null");
       
-      // Handle AI selection for Step 2 audio processing
-      if (templateId && templateId.toString() === "ai-selection") {
-        // Use the fixed radiology prompt for AI Selection
-        promptTemplate = `Based on input, do the following:
-
-Identify the most likely imaging modality used (e.g., Chest X-ray, Brain CT, Abdomen MRI). If modality is unclear, make the best reasonable assumption based on the wording.
-
-Convert the input into a structured plain-text radiology report with the a title, 4 findings listed in numbers, and a brief impression. No special symbols, bullet points, punctuation marks for emphasis, or formatting styles.`;
-        
-        console.log("Step 2 AI Selection - Using fixed radiology prompt");
-      } else if (templateResult) {
+      // Use template for Step 2 audio processing
+      if (templateResult) {
         promptTemplate = templateResult.content;
       }
 
@@ -604,16 +595,7 @@ Respond with only the template ID number that best matches the content and medic
       
       let promptTemplate = "Generate a professional medical report based on this transcription:";
       
-      if (templateId === "ai-selection") {
-        // Use the fixed radiology prompt for AI Selection
-        promptTemplate = `Based on input, do the following:
-
-Identify the most likely imaging modality used (e.g., Chest X-ray, Brain CT, Abdomen MRI). If modality is unclear, make the best reasonable assumption based on the wording.
-
-Convert the input into a structured plain-text radiology report with the a title, 4 findings listed in numbers, and a brief impression. No special symbols, bullet points, punctuation marks for emphasis, or formatting styles.`;
-        
-        console.log("Desktop AI Selection - Using fixed radiology prompt");
-      } else if (templateId) {
+      if (templateId) {
         const templateIdNumber = parseInt(templateId);
         console.log("Manual Template Selection - Template ID:", templateIdNumber);
         const template = await storage.getPromptTemplate(templateIdNumber, userId);
