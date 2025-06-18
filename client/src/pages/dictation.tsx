@@ -11,7 +11,7 @@ import PromptManagement from "@/components/prompt-management";
 import AbbreviationManagement from "@/components/abbreviation-management";
 import TextInputSection from "@/components/text-input-section";
 import QRCodeGenerator from "@/components/qr-code";
-import TutorialOverlay from "@/components/tutorial-overlay";
+import VideoTutorial from "@/components/video-tutorial";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
