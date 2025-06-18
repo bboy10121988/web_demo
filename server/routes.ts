@@ -878,7 +878,19 @@ Please provide a modified template that incorporates the user's instructions whi
     try {
       const { modality, bodyPart, clinicalHistory, language, reportStyle, findingsCount, findingsDetail, reportSections, specialRequirements } = req.body;
 
+      // Add debug logging to see what data is received
+      console.log("Wizard data received:", { modality, bodyPart, clinicalHistory, language, reportStyle, findingsCount, findingsDetail, reportSections, specialRequirements });
+
       if (!modality || !bodyPart || !language || !reportStyle || !findingsCount || !findingsDetail || !reportSections) {
+        console.log("Missing required fields:", {
+          modality: !modality,
+          bodyPart: !bodyPart,
+          language: !language,
+          reportStyle: !reportStyle,
+          findingsCount: !findingsCount,
+          findingsDetail: !findingsDetail,
+          reportSections: !reportSections
+        });
         return res.status(400).json({ message: "Required wizard fields are missing" });
       }
 
