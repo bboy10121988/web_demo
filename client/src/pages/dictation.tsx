@@ -297,7 +297,7 @@ export default function DictationPage() {
       </div>
 
       {/* Tutorial Overlay */}
-      <TutorialOverlay
+      <VideoTutorial
         isVisible={showTutorial}
         onComplete={handleTutorialComplete}
         onSkip={handleTutorialSkip}
