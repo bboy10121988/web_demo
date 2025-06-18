@@ -375,6 +375,39 @@ export default function DictationPage() {
   const [isWizardOpen, setIsWizardOpen] = useState(false);
   const { toast } = useToast();
 
+  // Template creation mutation
+  const createMutation = useMutation({
+    mutationFn: async (data: InsertPromptTemplate) => {
+      const response = await apiRequest("POST", "/api/prompt-templates", data);
+      return response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/prompt-templates"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/prompt-templates/active"] });
+      setIsCreateOpen(false);
+      setIsWizardOpen(false);
+      toast({
+        title: "模板創建成功",
+        description: "新的提示模板已創建",
+      });
+    },
+    onError: () => {
+      toast({
+        title: "創建失敗",
+        description: "無法創建模板，請重試",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const handleCreate = (data: InsertPromptTemplate) => {
+    createMutation.mutate(data);
+  };
+
+  const handleWizardComplete = (data: InsertPromptTemplate) => {
+    createMutation.mutate(data);
+  };
+
   // WebSocket connection for syncing with mobile
   const { isConnected, onUpdate, sendSync } = useWebSocket(sessionId);
 
@@ -431,35 +464,6 @@ export default function DictationPage() {
       setSelectedTemplate(templates[0].id.toString());
     }
   }, [templates, selectedTemplate]);
-
-  // Template creation mutation
-  const createMutation = useMutation({
-    mutationFn: async (data: InsertPromptTemplate) => {
-      const response = await apiRequest("POST", "/api/prompt-templates", data);
-      return response.json();
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["/api/prompt-templates"] });
-      queryClient.invalidateQueries({ queryKey: ["/api/prompt-templates/active"] });
-      setIsCreateOpen(false);
-      setIsWizardOpen(false);
-      toast({
-        title: "模板創建成功",
-        description: "新的提示模板已創建",
-      });
-    },
-    onError: () => {
-      toast({
-        title: "創建失敗",
-        description: "無法創建模板，請重試",
-        variant: "destructive",
-      });
-    },
-  });
-
-  const handleCreate = (data: InsertPromptTemplate) => {
-    createMutation.mutate(data);
-  };
 
   // Debug log to check the current state
   console.log("Selected template:", selectedTemplate);
@@ -565,7 +569,45 @@ export default function DictationPage() {
                 <CardContent className="p-8">
                   <div className="mb-6 flex items-center justify-between">
                     <h3 className="text-2xl font-black text-blue-800 tracking-tight bg-blue-100 px-4 py-2 rounded-lg shadow-sm">步驟1 選擇或建立報告模板</h3>
-
+                    <div className="flex gap-3">
+                      <Dialog open={isWizardOpen} onOpenChange={setIsWizardOpen}>
+                        <DialogTrigger asChild>
+                          <Button 
+                            variant="default" 
+                            size="default"
+                            className="bg-purple-600 hover:bg-purple-700 text-white shadow-lg hover:shadow-xl transition-all duration-300"
+                          >
+                            <Wand2 className="mr-2 h-4 w-4" />
+                            模板建立精靈
+                          </Button>
+                        </DialogTrigger>
+                        <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+                          <PromptWizard 
+                            onComplete={handleWizardComplete} 
+                            onClose={() => setIsWizardOpen(false)} 
+                          />
+                        </DialogContent>
+                      </Dialog>
+                      
+                      <Dialog open={isCreateOpen} onOpenChange={setIsCreateOpen}>
+                        <DialogTrigger asChild>
+                          <Button 
+                            variant="default" 
+                            size="default"
+                            className="bg-green-600 hover:bg-green-700 text-white shadow-lg hover:shadow-xl transition-all duration-300"
+                          >
+                            <Plus className="mr-2 h-4 w-4" />
+                            手動新增模板
+                          </Button>
+                        </DialogTrigger>
+                        <DialogContent className="max-w-2xl">
+                          <DialogHeader>
+                            <DialogTitle>手動新增模板</DialogTitle>
+                          </DialogHeader>
+                          <PromptForm onSubmit={handleCreate} />
+                        </DialogContent>
+                      </Dialog>
+                    </div>
                   </div>
                   <Select 
                     value={selectedTemplate} 
