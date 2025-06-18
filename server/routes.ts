@@ -847,7 +847,7 @@ Please provide a modified template that incorporates the user's instructions whi
       
       // Fallback to req.user for Replit Auth
       if (!userId) {
-        userId = req.user?.claims?.sub;
+        userId = (req.user as any)?.claims?.sub;
       }
       
       if (!userId) {
@@ -950,7 +950,7 @@ Make the prompt professional, medically accurate, and suitable for AI-assisted r
       
       // Fallback to req.user for Replit Auth
       if (!userId) {
-        userId = req.user?.claims?.sub;
+        userId = (req.user as any)?.claims?.sub;
       }
       
       if (!userId) {
@@ -973,7 +973,7 @@ Make the prompt professional, medically accurate, and suitable for AI-assisted r
       
       // Fallback to req.user for Replit Auth
       if (!userId) {
-        userId = req.user?.claims?.sub;
+        userId = (req.user as any)?.claims?.sub;
       }
       
       if (!userId) {
@@ -997,7 +997,7 @@ Make the prompt professional, medically accurate, and suitable for AI-assisted r
       
       // Fallback to req.user for Replit Auth
       if (!userId) {
-        userId = req.user?.claims?.sub;
+        userId = (req.user as any)?.claims?.sub;
       }
       
       if (!userId) {
@@ -1023,7 +1023,7 @@ Make the prompt professional, medically accurate, and suitable for AI-assisted r
       
       // Fallback to req.user for Replit Auth
       if (!userId) {
-        userId = req.user?.claims?.sub;
+        userId = (req.user as any)?.claims?.sub;
       }
       
       if (!userId) {
@@ -1050,7 +1050,7 @@ Make the prompt professional, medically accurate, and suitable for AI-assisted r
       
       // Fallback to req.user for Replit Auth
       if (!userId) {
-        userId = req.user?.claims?.sub;
+        userId = (req.user as any)?.claims?.sub;
       }
       
       if (!userId) {
@@ -1087,7 +1087,7 @@ Make the prompt professional, medically accurate, and suitable for AI-assisted r
       
       // Fallback to req.user for Replit Auth
       if (!userId) {
-        userId = req.user?.claims?.sub;
+        userId = (req.user as any)?.claims?.sub;
       }
       
       if (!userId) {
@@ -1111,7 +1111,7 @@ Make the prompt professional, medically accurate, and suitable for AI-assisted r
       
       // Fallback to req.user for Replit Auth
       if (!userId) {
-        userId = req.user?.claims?.sub;
+        userId = (req.user as any)?.claims?.sub;
       }
       
       if (!userId) {
@@ -1141,7 +1141,7 @@ Make the prompt professional, medically accurate, and suitable for AI-assisted r
       
       // Fallback to req.user for Replit Auth
       if (!userId) {
-        userId = req.user?.claims?.sub;
+        userId = (req.user as any)?.claims?.sub;
       }
       
       if (!userId) {
@@ -1167,7 +1167,7 @@ Make the prompt professional, medically accurate, and suitable for AI-assisted r
       
       // Fallback to req.user for Replit Auth
       if (!userId) {
-        userId = req.user?.claims?.sub;
+        userId = (req.user as any)?.claims?.sub;
       }
       
       if (!userId) {
