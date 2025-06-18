@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { X } from "lucide-react";
+import doctorImage from "@assets/image_1750232064874.png";
 
 interface VideoTutorialProps {
   isVisible: boolean;
@@ -31,11 +32,19 @@ export default function VideoTutorial({ isVisible, onComplete, onSkip }: VideoTu
           {/* Video Container */}
           <div className="bg-gradient-to-br from-blue-50 to-purple-50 rounded-lg p-8 mb-6">
             <div className="text-center space-y-6">
-              <div className="w-24 h-24 mx-auto bg-blue-100 rounded-full flex items-center justify-center">
-                <div className="w-0 h-0 border-l-[20px] border-l-blue-600 border-t-[15px] border-t-transparent border-b-[15px] border-b-transparent ml-2"></div>
+              {/* Professional Medical Image */}
+              <div className="w-full max-w-md mx-auto rounded-lg overflow-hidden shadow-lg">
+                <img 
+                  src={doctorImage}
+                  alt="醫師使用 UltraNeuron 語音錄音系統進行醫療報告生成"
+                  className="w-full h-auto object-cover"
+                />
               </div>
               
-              <h3 className="text-xl font-semibold text-slate-800">快速入門指南</h3>
+              <h3 className="text-xl font-semibold text-slate-800">UltraNeuron AI 醫療語音轉譯系統</h3>
+              <p className="text-sm text-slate-600 max-w-lg mx-auto">
+                專為醫療專業人員設計的智能語音轉譯系統，讓您輕鬆完成醫療報告撰寫
+              </p>
               
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-left">
                 <div className="bg-white rounded-lg p-4 shadow-sm">
