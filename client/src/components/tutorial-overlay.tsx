@@ -84,6 +84,7 @@ interface TutorialOverlayProps {
 export default function TutorialOverlay({ isVisible, onComplete, onSkip }: TutorialOverlayProps) {
   const [currentStep, setCurrentStep] = useState(0);
   const [targetElement, setTargetElement] = useState<HTMLElement | null>(null);
+  const [isStepTransitioning, setIsStepTransitioning] = useState(false);
 
   const step = tutorialSteps[currentStep];
 
@@ -91,7 +92,7 @@ export default function TutorialOverlay({ isVisible, onComplete, onSkip }: Tutor
     if (!isVisible) return;
 
     const findElement = () => {
-      if (step.targetSelector) {
+      if (step?.targetSelector) {
         const element = document.querySelector(step.targetSelector) as HTMLElement;
         setTargetElement(element);
         
@@ -106,14 +107,19 @@ export default function TutorialOverlay({ isVisible, onComplete, onSkip }: Tutor
       }
     };
 
-    // Try immediately and then with a delay to handle DOM updates
+    // Reset transition state and find element
+    setIsStepTransitioning(false);
     findElement();
-    const timeout = setTimeout(findElement, 200);
+    const timeout = setTimeout(findElement, 300);
     
     return () => clearTimeout(timeout);
-  }, [currentStep, isVisible, step.targetSelector]);
+  }, [currentStep, isVisible, step?.targetSelector]);
 
   const nextStep = () => {
+    if (isStepTransitioning) return;
+    
+    setIsStepTransitioning(true);
+    
     if (currentStep < tutorialSteps.length - 1) {
       setCurrentStep(prev => prev + 1);
     } else {
@@ -122,6 +128,10 @@ export default function TutorialOverlay({ isVisible, onComplete, onSkip }: Tutor
   };
 
   const prevStep = () => {
+    if (isStepTransitioning) return;
+    
+    setIsStepTransitioning(true);
+    
     if (currentStep > 0) {
       setCurrentStep(prev => prev - 1);
     }
@@ -261,7 +271,7 @@ export default function TutorialOverlay({ isVisible, onComplete, onSkip }: Tutor
               <Button
                 variant="outline"
                 onClick={prevStep}
-                disabled={currentStep === 0}
+                disabled={currentStep === 0 || isStepTransitioning}
                 className="flex items-center"
               >
                 <ChevronLeft className="h-4 w-4 mr-1" />
@@ -272,13 +282,15 @@ export default function TutorialOverlay({ isVisible, onComplete, onSkip }: Tutor
                 <Button
                   variant="ghost"
                   onClick={onSkip}
+                  disabled={isStepTransitioning}
                   className="text-gray-600"
                 >
                   跳過教學
                 </Button>
                 <Button
                   onClick={nextStep}
-                  className="bg-blue-600 hover:bg-blue-700 text-white flex items-center"
+                  disabled={isStepTransitioning}
+                  className="bg-blue-600 hover:bg-blue-700 text-white flex items-center disabled:opacity-50"
                 >
                   {currentStep === tutorialSteps.length - 1 ? "完成" : "下一步"}
                   <ChevronRight className="h-4 w-4 ml-1" />
