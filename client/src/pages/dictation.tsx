@@ -36,10 +36,10 @@ export default function DictationPage() {
   // WebSocket connection for syncing with mobile
   const { isConnected, onUpdate, sendSync } = useWebSocket(sessionId);
 
-  // Check if user has seen tutorial
+  // Check if user wants to hide tutorial
   useEffect(() => {
-    const hasSeenTutorial = localStorage.getItem('ultraneuron-tutorial-seen');
-    if (!hasSeenTutorial) {
+    const hideTutorial = localStorage.getItem('hideTutorial');
+    if (!hideTutorial) {
       setShowTutorial(true);
     }
   }, []);
