@@ -224,10 +224,12 @@ function PromptWizard({ onComplete, onClose }: PromptWizardProps) {
     modality: "",
     bodyPart: "",
     clinicalHistory: "",
+    language: "",
+    reportStyle: "",
+    findingsCount: "",
     findingsDetail: "",
-    impressionStyle: "",
-    structureFormat: "",
-    templateType: ""
+    reportSections: "",
+    specialRequirements: ""
   });
   const { toast } = useToast();
 
@@ -257,7 +259,7 @@ function PromptWizard({ onComplete, onClose }: PromptWizardProps) {
   });
 
   const handleNext = () => {
-    if (currentStep < 6) {
+    if (currentStep < 9) {
       setCurrentStep(currentStep + 1);
     } else {
       setIsGenerating(true);
@@ -280,130 +282,161 @@ function PromptWizard({ onComplete, onClose }: PromptWizardProps) {
       case 1:
         return (
           <div className="space-y-4">
-            <Label>What imaging modality?</Label>
+            <Label>這次影像的模態是什麼？勾選</Label>
             <Select value={wizardData.modality} onValueChange={(value) => updateWizardData("modality", value)}>
               <SelectTrigger>
-                <SelectValue placeholder="Select imaging modality" />
+                <SelectValue placeholder="選擇影像模態" />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="CT">CT Scan</SelectItem>
-                <SelectItem value="MRI">MRI</SelectItem>
                 <SelectItem value="X-ray">X-ray</SelectItem>
+                <SelectItem value="CT">CT</SelectItem>
+                <SelectItem value="MRI">MRI</SelectItem>
                 <SelectItem value="Ultrasound">Ultrasound</SelectItem>
-                <SelectItem value="Nuclear Medicine">Nuclear Medicine</SelectItem>
                 <SelectItem value="Mammography">Mammography</SelectItem>
-                <SelectItem value="Fluoroscopy">Fluoroscopy</SelectItem>
-                <SelectItem value="PET/CT">PET/CT</SelectItem>
-                <SelectItem value="Other">Other</SelectItem>
+                <SelectItem value="其他">其他</SelectItem>
               </SelectContent>
             </Select>
           </div>
         );
-      
       case 2:
         return (
           <div className="space-y-4">
-            <Label>What body part?</Label>
+            <Label>影像檢查的部位是哪裡？勾選</Label>
             <Select value={wizardData.bodyPart} onValueChange={(value) => updateWizardData("bodyPart", value)}>
               <SelectTrigger>
-                <SelectValue placeholder="Select body part" />
+                <SelectValue placeholder="選擇檢查部位" />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="Head/Brain">Head/Brain</SelectItem>
-                <SelectItem value="Neck">Neck</SelectItem>
-                <SelectItem value="Chest">Chest</SelectItem>
-                <SelectItem value="Abdomen">Abdomen</SelectItem>
-                <SelectItem value="Pelvis">Pelvis</SelectItem>
-                <SelectItem value="Spine">Spine</SelectItem>
-                <SelectItem value="Extremities">Extremities</SelectItem>
-                <SelectItem value="Musculoskeletal">Musculoskeletal</SelectItem>
-                <SelectItem value="Cardiovascular">Cardiovascular</SelectItem>
-                <SelectItem value="Whole Body">Whole Body</SelectItem>
+                <SelectItem value="腦部">腦部</SelectItem>
+                <SelectItem value="胸部">胸部</SelectItem>
+                <SelectItem value="腹部與骨盆">腹部與骨盆</SelectItem>
+                <SelectItem value="脊椎">脊椎</SelectItem>
+                <SelectItem value="四肢">四肢</SelectItem>
+                <SelectItem value="心血管">心血管</SelectItem>
+                <SelectItem value="全身掃描">全身掃描</SelectItem>
               </SelectContent>
             </Select>
           </div>
         );
-      
       case 3:
         return (
           <div className="space-y-4">
-            <Label>Include clinical history in report?</Label>
-            <Select value={wizardData.clinicalHistory} onValueChange={(value) => updateWizardData("clinicalHistory", value)}>
-              <SelectTrigger>
-                <SelectValue placeholder="Select clinical history inclusion" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="Yes">Yes - Include clinical history</SelectItem>
-                <SelectItem value="No">No - Skip clinical history</SelectItem>
-                <SelectItem value="Brief">Brief - Summary only</SelectItem>
-              </SelectContent>
-            </Select>
+            <Label>這個檢查的的參術為何？</Label>
+            <p className="text-sm text-gray-600">（請使用者輸入或選無）</p>
+            <Textarea 
+              value={wizardData.clinicalHistory}
+              onChange={(e) => updateWizardData("clinicalHistory", e.target.value)}
+              placeholder="請輸入檢查參術，或留空選擇無"
+              className="min-h-[100px]"
+            />
           </div>
         );
-      
       case 4:
         return (
           <div className="space-y-4">
-            <Label>Findings Detail Level</Label>
-            <Select value={wizardData.findingsDetail} onValueChange={(value) => updateWizardData("findingsDetail", value)}>
+            <Label>您希望報告使用什麼語言？單選</Label>
+            <Select value={wizardData.language} onValueChange={(value) => updateWizardData("language", value)}>
               <SelectTrigger>
-                <SelectValue placeholder="Select findings detail level" />
+                <SelectValue placeholder="選擇報告語言" />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="Brief">Brief - Focus only on significant abnormalities or clinically relevant findings</SelectItem>
-                <SelectItem value="Moderate">Moderate - Include some normal structures and abnormalities</SelectItem>
-                <SelectItem value="Comprehensive">Comprehensive - Systematically describe all visible anatomical structures</SelectItem>
+                <SelectItem value="中文">中文</SelectItem>
+                <SelectItem value="英文">英文</SelectItem>
+                <SelectItem value="中英文對照">中英文對照</SelectItem>
+                <SelectItem value="其他">其他</SelectItem>
               </SelectContent>
             </Select>
           </div>
         );
-      
       case 5:
         return (
           <div className="space-y-4">
-            <Label>Impression Style</Label>
-            <Select value={wizardData.impressionStyle} onValueChange={(value) => updateWizardData("impressionStyle", value)}>
+            <Label>您希望報告的風格或語氣如何？</Label>
+            <Select value={wizardData.reportStyle} onValueChange={(value) => updateWizardData("reportStyle", value)}>
               <SelectTrigger>
-                <SelectValue placeholder="Select impression style" />
+                <SelectValue placeholder="選擇報告風格" />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="Diagnosis Only">Diagnosis Only - List diagnoses without supporting rationale</SelectItem>
-                <SelectItem value="Diagnosis with Rationale">Diagnosis with Rationale - Include diagnosis and supporting evidence</SelectItem>
-                <SelectItem value="Include Recommendations">Include Recommendations - Add follow-up or additional imaging suggestions</SelectItem>
+                <SelectItem value="述敘式">述敘式</SelectItem>
+                <SelectItem value="條列式">條列式</SelectItem>
+                <SelectItem value="其他">其他</SelectItem>
               </SelectContent>
             </Select>
           </div>
         );
-      
       case 6:
         return (
           <div className="space-y-4">
-            <Label>Structure Format</Label>
-            <Select value={wizardData.structureFormat} onValueChange={(value) => updateWizardData("structureFormat", value)}>
+            <Label>條列式的話，要大約幾個findings？(2-10或跳過)</Label>
+            <Select value={wizardData.findingsCount} onValueChange={(value) => updateWizardData("findingsCount", value)}>
               <SelectTrigger>
-                <SelectValue placeholder="Select structure format" />
+                <SelectValue placeholder="選擇findings數量" />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="prose">Prose - Narrative paragraph format</SelectItem>
-                <SelectItem value="bulleted">Bulleted List - Structured findings and impression</SelectItem>
-                <SelectItem value="ACR">Template Format - ACR standard template</SelectItem>
-                <SelectItem value="institutional">Template Format - Institutional template</SelectItem>
-                <SelectItem value="custom">Template Format - Custom template</SelectItem>
+                <SelectItem value="2-3個">2-3個</SelectItem>
+                <SelectItem value="4-5個">4-5個</SelectItem>
+                <SelectItem value="6-7個">6-7個</SelectItem>
+                <SelectItem value="8-10個">8-10個</SelectItem>
+                <SelectItem value="跳過">跳過</SelectItem>
               </SelectContent>
             </Select>
-            {wizardData.structureFormat === "custom" && (
-              <div className="mt-4">
-                <Label>Custom Template Type</Label>
-                <Input
-                  value={wizardData.templateType}
-                  onChange={(e) => updateWizardData("templateType", e.target.value)}
-                  placeholder="Describe your custom template format"
-                />
-              </div>
-            )}
           </div>
         );
-      
+      case 7:
+        return (
+          <div className="space-y-4">
+            <Label>您希望findings的內容的詳細程度？單選 (簡明/中等/詳細)</Label>
+            <Select value={wizardData.findingsDetail} onValueChange={(value) => updateWizardData("findingsDetail", value)}>
+              <SelectTrigger>
+                <SelectValue placeholder="選擇詳細程度" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="簡明">簡明</SelectItem>
+                <SelectItem value="中等">中等</SelectItem>
+                <SelectItem value="詳細">詳細</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+        );
+      case 8:
+        return (
+          <div className="space-y-4">
+            <Label>您希望報告包含哪些部份？複選題 (影像參數/病史/findings/impression/其他)</Label>
+            <div className="space-y-2">
+              {["影像參數", "病史", "findings", "impression", "其他"].map((section) => (
+                <div key={section} className="flex items-center space-x-2">
+                  <input
+                    type="checkbox"
+                    id={section}
+                    checked={wizardData.reportSections.includes(section)}
+                    onChange={(e) => {
+                      const currentSections = wizardData.reportSections.split(',').filter(Boolean);
+                      if (e.target.checked) {
+                        updateWizardData("reportSections", [...currentSections, section].join(','));
+                      } else {
+                        updateWizardData("reportSections", currentSections.filter(s => s !== section).join(','));
+                      }
+                    }}
+                    className="rounded border-gray-300"
+                  />
+                  <label htmlFor={section} className="text-sm">{section}</label>
+                </div>
+              ))}
+            </div>
+          </div>
+        );
+      case 9:
+        return (
+          <div className="space-y-4">
+            <Label>您還有其他特殊需求嗎？自行輸入</Label>
+            <Textarea 
+              value={wizardData.specialRequirements}
+              onChange={(e) => updateWizardData("specialRequirements", e.target.value)}
+              placeholder="請輸入任何特殊需求或要求"
+              className="min-h-[100px]"
+            />
+          </div>
+        );
       default:
         return null;
     }
@@ -413,10 +446,13 @@ function PromptWizard({ onComplete, onClose }: PromptWizardProps) {
     switch (currentStep) {
       case 1: return wizardData.modality !== "";
       case 2: return wizardData.bodyPart !== "";
-      case 3: return wizardData.clinicalHistory !== "";
-      case 4: return wizardData.findingsDetail !== "";
-      case 5: return wizardData.impressionStyle !== "";
-      case 6: return wizardData.structureFormat !== "" && (wizardData.structureFormat !== "custom" || wizardData.templateType !== "");
+      case 3: return true; // Optional field
+      case 4: return wizardData.language !== "";
+      case 5: return wizardData.reportStyle !== "";
+      case 6: return wizardData.findingsCount !== "";
+      case 7: return wizardData.findingsDetail !== "";
+      case 8: return wizardData.reportSections !== "";
+      case 9: return true; // Optional field
       default: return false;
     }
   };
@@ -425,12 +461,12 @@ function PromptWizard({ onComplete, onClose }: PromptWizardProps) {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div className="text-sm text-gray-500">
-          Step {currentStep} of 6
+          Step {currentStep} of 9
         </div>
         <div className="w-full max-w-xs bg-gray-200 rounded-full h-2 ml-4">
           <div 
             className="bg-purple-600 h-2 rounded-full transition-all duration-300"
-            style={{ width: `${(currentStep / 6) * 100}%` }}
+            style={{ width: `${(currentStep / 9) * 100}%` }}
           ></div>
         </div>
       </div>

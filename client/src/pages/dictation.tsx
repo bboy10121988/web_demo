@@ -86,10 +86,12 @@ const PromptWizard = ({ onComplete, onClose }: PromptWizardProps) => {
     modality: "",
     bodyPart: "",
     clinicalHistory: "",
+    language: "",
+    reportStyle: "",
+    findingsCount: "",
     findingsDetail: "",
-    impressionStyle: "",
-    structureFormat: "",
-    templateType: ""
+    reportSections: "",
+    specialRequirements: ""
   });
   const { toast } = useToast();
 
@@ -119,7 +121,7 @@ const PromptWizard = ({ onComplete, onClose }: PromptWizardProps) => {
   });
 
   const handleNext = () => {
-    if (currentStep < 6) {
+    if (currentStep < 9) {
       setCurrentStep(currentStep + 1);
     } else {
       setIsGenerating(true);
@@ -260,10 +262,13 @@ const PromptWizard = ({ onComplete, onClose }: PromptWizardProps) => {
     switch (currentStep) {
       case 1: return wizardData.modality !== "";
       case 2: return wizardData.bodyPart !== "";
-      case 3: return wizardData.clinicalHistory !== "";
-      case 4: return wizardData.findingsDetail !== "";
-      case 5: return wizardData.impressionStyle !== "";
-      case 6: return wizardData.structureFormat !== "" && (wizardData.structureFormat !== "custom" || wizardData.templateType !== "");
+      case 3: return true; // Optional field
+      case 4: return wizardData.language !== "";
+      case 5: return wizardData.reportStyle !== "";
+      case 6: return wizardData.findingsCount !== "";
+      case 7: return wizardData.findingsDetail !== "";
+      case 8: return wizardData.reportSections !== "";
+      case 9: return true; // Optional field
       default: return false;
     }
   };
@@ -272,12 +277,12 @@ const PromptWizard = ({ onComplete, onClose }: PromptWizardProps) => {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div className="text-sm text-gray-500">
-          步驟 {currentStep} / 6
+          步驟 {currentStep} / 9
         </div>
         <div className="w-full max-w-xs bg-gray-200 rounded-full h-2 ml-4">
           <div 
             className="bg-purple-600 h-2 rounded-full transition-all duration-300"
-            style={{ width: `${(currentStep / 6) * 100}%` }}
+            style={{ width: `${(currentStep / 9) * 100}%` }}
           ></div>
         </div>
       </div>
