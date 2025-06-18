@@ -98,7 +98,7 @@ export default function LandingPage() {
           </h1>
           
           <p className="text-lg text-slate-200 leading-relaxed mb-8 max-w-md">
-            專業醫療語音轉譯系統，透過 AI 技術自動化繁瑣的報告撰寫流程，大幅節省時間！
+            口述即報告，醫師的 AI 寫手
           </p>
         </div>
         
