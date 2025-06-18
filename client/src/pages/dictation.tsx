@@ -15,12 +15,295 @@ import VideoTutorial from "@/components/video-tutorial";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { StopCircle, LogOut } from "lucide-react";
+import { Textarea } from "@/components/ui/textarea";
+import { StopCircle, LogOut, Plus, Wand2 } from "lucide-react";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import type { PromptTemplate, InsertPromptTemplate } from "@shared/schema";
+
+// PromptForm component for manual template creation
+interface PromptFormProps {
+  template?: PromptTemplate;
+  onSubmit: (data: any) => void;
+}
+
+function PromptForm({ template, onSubmit }: PromptFormProps) {
+  const [formData, setFormData] = useState({
+    name: template?.name || "",
+    content: template?.content || ""
+  });
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    onSubmit(formData);
+  };
+
+  return (
+    <form onSubmit={handleSubmit} className="space-y-4">
+      <div>
+        <Label htmlFor="name">名稱</Label>
+        <Input
+          id="name"
+          value={formData.name}
+          onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+          placeholder="模板名稱"
+          required
+        />
+      </div>
+      
+      <div>
+        <Label htmlFor="content">提示內容</Label>
+        <Textarea
+          id="content"
+          value={formData.content}
+          onChange={(e) => setFormData({ ...formData, content: e.target.value })}
+          placeholder="輸入提示模板內容..."
+          rows={8}
+          required
+        />
+      </div>
+      
+      <Button type="submit" className="w-full">
+        {template ? "更新模板" : "創建模板"}
+      </Button>
+    </form>
+  );
+}
+
+// PromptWizard component for AI-assisted template creation
+interface PromptWizardProps {
+  onComplete: (data: InsertPromptTemplate) => void;
+  onClose: () => void;
+}
+
+function PromptWizard({ onComplete, onClose }: PromptWizardProps) {
+  const [currentStep, setCurrentStep] = useState(1);
+  const [isGenerating, setIsGenerating] = useState(false);
+  const [wizardData, setWizardData] = useState({
+    modality: "",
+    bodyPart: "",
+    clinicalHistory: "",
+    findingsDetail: "",
+    impressionStyle: "",
+    structureFormat: "",
+    templateType: ""
+  });
+  const { toast } = useToast();
+
+  const generatePromptMutation = useMutation({
+    mutationFn: async (data: typeof wizardData) => {
+      const response = await apiRequest("POST", "/api/generate-wizard-prompt", data);
+      return response.json();
+    },
+    onSuccess: (result) => {
+      onComplete({
+        name: result.name,
+        content: result.content
+      });
+      onClose();
+      toast({
+        title: "模板創建成功",
+        description: "AI生成的提示模板已創建成功",
+      });
+    },
+    onError: () => {
+      toast({
+        title: "生成失敗",
+        description: "無法生成提示模板，請重試",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const handleNext = () => {
+    if (currentStep < 6) {
+      setCurrentStep(currentStep + 1);
+    } else {
+      setIsGenerating(true);
+      generatePromptMutation.mutate(wizardData);
+    }
+  };
+
+  const handleBack = () => {
+    if (currentStep > 1) {
+      setCurrentStep(currentStep - 1);
+    }
+  };
+
+  const updateWizardData = (key: string, value: string) => {
+    setWizardData(prev => ({ ...prev, [key]: value }));
+  };
+
+  const renderStep = () => {
+    switch (currentStep) {
+      case 1:
+        return (
+          <div className="space-y-4">
+            <Label>影像模式</Label>
+            <Select value={wizardData.modality} onValueChange={(value) => updateWizardData("modality", value)}>
+              <SelectTrigger>
+                <SelectValue placeholder="選擇影像模式" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="CT">CT</SelectItem>
+                <SelectItem value="MRI">MRI</SelectItem>
+                <SelectItem value="X-ray">X-ray</SelectItem>
+                <SelectItem value="Ultrasound">Ultrasound</SelectItem>
+                <SelectItem value="Nuclear Medicine">Nuclear Medicine</SelectItem>
+                <SelectItem value="Mammography">Mammography</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+        );
+      
+      case 2:
+        return (
+          <div className="space-y-4">
+            <Label>身體部位</Label>
+            <Input
+              value={wizardData.bodyPart}
+              onChange={(e) => updateWizardData("bodyPart", e.target.value)}
+              placeholder="例如：胸部、腹部、頭部等"
+            />
+          </div>
+        );
+      
+      case 3:
+        return (
+          <div className="space-y-4">
+            <Label>臨床病史包含</Label>
+            <Select value={wizardData.clinicalHistory} onValueChange={(value) => updateWizardData("clinicalHistory", value)}>
+              <SelectTrigger>
+                <SelectValue placeholder="選擇臨床病史要求" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="Brief">簡要 - 僅包含主要症狀和相關病史</SelectItem>
+                <SelectItem value="Moderate">中等 - 包含症狀、病史和相關檢查</SelectItem>
+                <SelectItem value="Comprehensive">詳細 - 完整的臨床背景和檢查史</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+        );
+      
+      case 4:
+        return (
+          <div className="space-y-4">
+            <Label>發現描述詳細程度</Label>
+            <Select value={wizardData.findingsDetail} onValueChange={(value) => updateWizardData("findingsDetail", value)}>
+              <SelectTrigger>
+                <SelectValue placeholder="選擇發現詳細程度" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="Brief">簡要 - 僅描述重要異常或臨床相關發現</SelectItem>
+                <SelectItem value="Moderate">中等 - 包含一些正常結構和異常</SelectItem>
+                <SelectItem value="Comprehensive">詳細 - 系統性描述所有可見解剖結構</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+        );
+      
+      case 5:
+        return (
+          <div className="space-y-4">
+            <Label>診斷印象風格</Label>
+            <Select value={wizardData.impressionStyle} onValueChange={(value) => updateWizardData("impressionStyle", value)}>
+              <SelectTrigger>
+                <SelectValue placeholder="選擇診斷印象風格" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="Diagnosis Only">僅診斷 - 列出診斷不含支持理由</SelectItem>
+                <SelectItem value="Diagnosis with Rationale">診斷含理由 - 包含診斷和支持證據</SelectItem>
+                <SelectItem value="Include Recommendations">含建議 - 添加追蹤或額外影像建議</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+        );
+      
+      case 6:
+        return (
+          <div className="space-y-4">
+            <Label>結構格式</Label>
+            <Select value={wizardData.structureFormat} onValueChange={(value) => updateWizardData("structureFormat", value)}>
+              <SelectTrigger>
+                <SelectValue placeholder="選擇結構格式" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="prose">散文 - 敘述段落格式</SelectItem>
+                <SelectItem value="bulleted">項目符號 - 結構化發現和印象</SelectItem>
+                <SelectItem value="ACR">ACR標準模板格式</SelectItem>
+                <SelectItem value="institutional">機構模板格式</SelectItem>
+                <SelectItem value="custom">自定義模板格式</SelectItem>
+              </SelectContent>
+            </Select>
+            {wizardData.structureFormat === "custom" && (
+              <div className="mt-4">
+                <Label>自定義模板類型</Label>
+                <Input
+                  value={wizardData.templateType}
+                  onChange={(e) => updateWizardData("templateType", e.target.value)}
+                  placeholder="描述您的自定義模板格式"
+                />
+              </div>
+            )}
+          </div>
+        );
+      
+      default:
+        return null;
+    }
+  };
+
+  const isStepValid = () => {
+    switch (currentStep) {
+      case 1: return wizardData.modality !== "";
+      case 2: return wizardData.bodyPart !== "";
+      case 3: return wizardData.clinicalHistory !== "";
+      case 4: return wizardData.findingsDetail !== "";
+      case 5: return wizardData.impressionStyle !== "";
+      case 6: return wizardData.structureFormat !== "" && (wizardData.structureFormat !== "custom" || wizardData.templateType !== "");
+      default: return false;
+    }
+  };
+
+  return (
+    <div className="space-y-6">
+      <div className="flex items-center justify-between">
+        <div className="text-sm text-gray-500">
+          步驟 {currentStep} / 6
+        </div>
+        <div className="w-full max-w-xs bg-gray-200 rounded-full h-2 ml-4">
+          <div 
+            className="bg-purple-600 h-2 rounded-full transition-all duration-300"
+            style={{ width: `${(currentStep / 6) * 100}%` }}
+          ></div>
+        </div>
+      </div>
+      
+      <div className="min-h-[120px]">
+        {renderStep()}
+      </div>
+      
+      <div className="flex justify-between">
+        <Button 
+          variant="outline" 
+          onClick={handleBack}
+          disabled={currentStep === 1}
+        >
+          上一步
+        </Button>
+        <Button 
+          onClick={handleNext}
+          disabled={!isStepValid() || isGenerating}
+        >
+          {currentStep === 6 ? (isGenerating ? "生成中..." : "生成模板") : "下一步"}
+        </Button>
+      </div>
+    </div>
+  );
+}
 
 export default function DictationPage() {
   const [currentStep, setCurrentStep] = useState<"recording" | "transcribing" | "generating" | "completed">("recording");
@@ -31,6 +314,8 @@ export default function DictationPage() {
 
   const [sessionId] = useState(() => Math.random().toString(36).substring(7));
   const [showTutorial, setShowTutorial] = useState(false);
+  const [isCreateOpen, setIsCreateOpen] = useState(false);
+  const [isWizardOpen, setIsWizardOpen] = useState(false);
   const { toast } = useToast();
 
   // WebSocket connection for syncing with mobile
@@ -89,6 +374,35 @@ export default function DictationPage() {
       setSelectedTemplate(templates[0].id.toString());
     }
   }, [templates, selectedTemplate]);
+
+  // Template creation mutation
+  const createMutation = useMutation({
+    mutationFn: async (data: InsertPromptTemplate) => {
+      const response = await apiRequest("POST", "/api/prompt-templates", data);
+      return response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/prompt-templates"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/prompt-templates/active"] });
+      setIsCreateOpen(false);
+      setIsWizardOpen(false);
+      toast({
+        title: "模板創建成功",
+        description: "新的提示模板已創建",
+      });
+    },
+    onError: () => {
+      toast({
+        title: "創建失敗",
+        description: "無法創建模板，請重試",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const handleCreate = (data: InsertPromptTemplate) => {
+    createMutation.mutate(data);
+  };
 
   // Debug log to check the current state
   console.log("Selected template:", selectedTemplate);
@@ -191,7 +505,36 @@ export default function DictationPage() {
                 <CardContent className="p-8">
                   <div className="mb-6 flex items-center justify-between">
                     <h3 className="text-2xl font-black text-blue-800 tracking-tight bg-blue-100 px-4 py-2 rounded-lg shadow-sm">步驟1 選擇或建立報告模板</h3>
-
+                    <div className="flex space-x-3">
+                      <Dialog open={isWizardOpen} onOpenChange={setIsWizardOpen}>
+                        <DialogTrigger asChild>
+                          <Button className="bg-purple-600 hover:bg-purple-700 text-white font-semibold shadow-lg">
+                            <Wand2 className="mr-2 h-4 w-4" />
+                            模板建立精靈
+                          </Button>
+                        </DialogTrigger>
+                        <DialogContent className="max-w-2xl">
+                          <DialogHeader>
+                            <DialogTitle>AI Prompt Wizard</DialogTitle>
+                          </DialogHeader>
+                          <PromptWizard onComplete={handleCreate} onClose={() => setIsWizardOpen(false)} />
+                        </DialogContent>
+                      </Dialog>
+                      <Dialog open={isCreateOpen} onOpenChange={setIsCreateOpen}>
+                        <DialogTrigger asChild>
+                          <Button className="bg-green-600 hover:bg-green-700 text-white font-semibold shadow-lg">
+                            <Plus className="mr-2 h-4 w-4" />
+                            手動新增模板
+                          </Button>
+                        </DialogTrigger>
+                        <DialogContent>
+                          <DialogHeader>
+                            <DialogTitle>Create New Prompt Template</DialogTitle>
+                          </DialogHeader>
+                          <PromptForm onSubmit={handleCreate} />
+                        </DialogContent>
+                      </Dialog>
+                    </div>
                   </div>
                   <Select 
                     value={selectedTemplate} 
