@@ -1208,7 +1208,7 @@ Make the prompt professional, medically accurate, and suitable for AI-assisted r
   const httpServer = createServer(app);
   
   // Store session data for synchronization
-  const sessionData = new Map<string, { transcription: string; report: any; step: string }>();
+  const sessionData = new Map<string, { transcription?: string; report?: any; step?: string; selectedTemplate?: string }>();
   const sessionClients = new Map<string, Set<any>>();
 
   // SSE endpoint for desktop to receive updates
@@ -1250,15 +1250,23 @@ Make the prompt professional, medically accurate, and suitable for AI-assisted r
   // Sync endpoint for mobile to send updates
   app.post('/api/sync/:sessionId', (req, res) => {
     const sessionId = req.params.sessionId;
-    const { transcription, report, step } = req.body;
+    const { transcription, report, step, selectedTemplate } = req.body;
 
-    // Store session data
-    sessionData.set(sessionId, { transcription, report, step });
+    // Store session data including selectedTemplate
+    const currentData = sessionData.get(sessionId) || {};
+    const updatedData = { 
+      ...currentData,
+      ...(transcription !== undefined && { transcription }),
+      ...(report !== undefined && { report }),
+      ...(step !== undefined && { step }),
+      ...(selectedTemplate !== undefined && { selectedTemplate })
+    };
+    sessionData.set(sessionId, updatedData);
 
     // Broadcast to all connected clients in this session
     if (sessionClients.has(sessionId)) {
       const clients = sessionClients.get(sessionId)!;
-      const message = `data: ${JSON.stringify({ transcription, report, step })}\n\n`;
+      const message = `data: ${JSON.stringify({ transcription, report, step, selectedTemplate })}\n\n`;
       
       clients.forEach(client => {
         try {
