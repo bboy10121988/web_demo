@@ -184,6 +184,13 @@ export default function TutorialOverlay({ isVisible, onComplete, onSkip }: Tutor
     const tooltipWidth = 320; // w-80 = 320px
     const tooltipHeight = 200; // estimated height
 
+    console.log('Tooltip positioning:', {
+      rect,
+      step: step.position,
+      viewportWidth,
+      viewportHeight
+    });
+
     let position: any = {
       position: "fixed" as const,
       zIndex: 9999
@@ -191,11 +198,12 @@ export default function TutorialOverlay({ isVisible, onComplete, onSkip }: Tutor
 
     switch (step.position) {
       case "top":
-        position.top = Math.max(20, rect.top - tooltipOffset - tooltipHeight);
+        position.top = Math.max(20, rect.top - tooltipOffset);
         position.left = Math.min(
           Math.max(20, rect.left + rect.width / 2 - tooltipWidth / 2),
           viewportWidth - tooltipWidth - 20
         );
+        position.transform = "translateY(-100%)";
         break;
       case "bottom":
         position.top = Math.min(
@@ -212,7 +220,8 @@ export default function TutorialOverlay({ isVisible, onComplete, onSkip }: Tutor
           Math.max(20, rect.top + rect.height / 2 - tooltipHeight / 2),
           viewportHeight - tooltipHeight - 20
         );
-        position.left = Math.max(20, rect.left - tooltipOffset - tooltipWidth);
+        position.left = Math.max(20, rect.left - tooltipOffset);
+        position.transform = "translateX(-100%)";
         break;
       case "right":
         // For right position, place tooltip to the right of the element
@@ -220,13 +229,11 @@ export default function TutorialOverlay({ isVisible, onComplete, onSkip }: Tutor
           Math.max(20, rect.top + rect.height / 2 - tooltipHeight / 2),
           viewportHeight - tooltipHeight - 20
         );
-        position.left = Math.min(
-          rect.right + tooltipOffset,
-          viewportWidth - tooltipWidth - 20
-        );
+        position.left = rect.right + tooltipOffset;
         // If there's not enough space on the right, position it on the left
         if (position.left + tooltipWidth > viewportWidth - 20) {
-          position.left = Math.max(20, rect.left - tooltipOffset - tooltipWidth);
+          position.left = rect.left - tooltipOffset;
+          position.transform = "translateX(-100%)";
         }
         break;
       case "center":
@@ -237,6 +244,7 @@ export default function TutorialOverlay({ isVisible, onComplete, onSkip }: Tutor
         break;
     }
 
+    console.log('Final position:', position);
     return position;
   };
 
