@@ -477,7 +477,10 @@ export default function DictationPage() {
             
             <div className="flex flex-col items-center space-y-2" data-tutorial="qr-code">
               <QRCodeGenerator url={mobileUrl} size={150} />
-              <p className="text-gray-200 text-sm font-medium text-center">用你的手機直接進行語音輸入 光速完成報告</p>
+              <div className="text-gray-200 text-sm font-medium text-center">
+                <p>掃瞄QR code</p>
+                <p>用你的手機直接進行語音輸入</p>
+              </div>
             </div>
             
             <div className="ml-4">
