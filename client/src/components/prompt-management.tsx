@@ -108,9 +108,9 @@ export default function PromptManagement() {
   }
 
   return (
-    <div className="mt-8">
-      <Card className="hover:shadow-md transition-shadow">
-        <CardContent className="p-6">
+    <div className="mt-8 h-full">
+      <Card className="hover:shadow-md transition-shadow border-2 border-gray-300 h-full">
+        <CardContent className="p-6 h-full flex flex-col">
           <div className="flex items-center justify-between mb-6">
             <h3 className="text-xl font-extrabold text-slate-800 tracking-tight">模板列表管理區</h3>
             <div className="flex space-x-3">
@@ -145,7 +145,7 @@ export default function PromptManagement() {
             </div>
           </div>
 
-          <div className="space-y-4 ml-6">
+          <div className="space-y-4 ml-6 flex-1 overflow-y-auto">
             {[...templates].sort((a, b) => a.name.localeCompare(b.name)).map((template) => (
               <div key={template.id} className="border border-gray-200 rounded-lg p-4 hover:shadow-md transition-shadow bg-white">
                 <div className="flex items-center justify-between">

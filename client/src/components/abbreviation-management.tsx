@@ -137,22 +137,21 @@ export default function AbbreviationManagement() {
   };
 
   return (
-    <Card className="hover:shadow-md transition-shadow border-2 border-gray-300">
-      <CardHeader>
-        <div className="flex items-center justify-between">
-          <CardTitle className="text-xl font-extrabold text-slate-800 tracking-tight">
-            自定簡寫表設定區
-          </CardTitle>
-          <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
-            <DialogTrigger asChild>
-              <Button 
-                onClick={openCreateDialog}
-                className="bg-blue-600 hover:bg-blue-700 text-white shadow-md hover:shadow-lg transition-all duration-200"
-              >
-                <Plus className="h-4 w-4 mr-2" />
-                新增簡寫
-              </Button>
-            </DialogTrigger>
+    <Card className="hover:shadow-md transition-shadow border-2 border-gray-300 h-full">
+      <CardContent className="p-6 h-full flex flex-col">
+        <div className="flex items-center justify-between mb-6">
+          <h3 className="text-xl font-extrabold text-slate-800 tracking-tight">自定簡寫表設定區</h3>
+          <div className="flex space-x-3">
+            <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
+              <DialogTrigger asChild>
+                <Button 
+                  onClick={openCreateDialog}
+                  className="bg-blue-600 hover:bg-blue-700 text-white font-semibold shadow-lg"
+                >
+                  <Plus className="h-4 w-4 mr-2" />
+                  新增簡寫
+                </Button>
+              </DialogTrigger>
             <DialogContent>
               <DialogHeader>
                 <DialogTitle>
@@ -197,26 +196,28 @@ export default function AbbreviationManagement() {
                 </div>
               </form>
             </DialogContent>
-          </Dialog>
-        </div>
-      </CardHeader>
-      <CardContent>
-        {isLoading ? (
-          <div className="text-center py-4 text-gray-500">載入中...</div>
-        ) : abbreviations.length === 0 ? (
-          <div className="text-center py-8 text-gray-500">
-            <p>尚未設定任何自定義簡寫</p>
-            <p className="text-sm mt-2">點擊「新增簡寫」開始建立您的縮寫字典</p>
+            </Dialog>
           </div>
-        ) : (
-          <div className="space-y-2">
+        </div>
+
+        <div className="flex-1 overflow-y-auto ml-6">
+          {isLoading ? (
+            <div className="text-center py-4 text-gray-500">載入中...</div>
+          ) : abbreviations.length === 0 ? (
+            <div className="text-center py-8 text-gray-500">
+              <p>尚未設定任何自定義簡寫</p>
+              <p className="text-sm mt-2">點擊「新增簡寫」開始建立您的縮寫字典</p>
+            </div>
+          ) : (
+            <div className="space-y-4">
             {abbreviations.map((abbreviation) => (
               <div
                 key={abbreviation.id}
-                className="flex items-center justify-between p-3 bg-gray-50 rounded-lg border"
+                className="border border-gray-200 rounded-lg p-4 hover:shadow-md transition-shadow bg-white"
               >
-                <div className="flex-1">
-                  <div className="flex items-center space-x-3">
+                <div className="flex items-center justify-between">
+                  <div className="flex-1">
+                    <div className="flex items-center space-x-3">
                     <span className="font-bold text-blue-600 bg-blue-50 px-2 py-1 rounded">
                       {abbreviation.abbreviation}
                     </span>
@@ -261,11 +262,13 @@ export default function AbbreviationManagement() {
                       </AlertDialogFooter>
                     </AlertDialogContent>
                   </AlertDialog>
+                  </div>
                 </div>
               </div>
             ))}
-          </div>
-        )}
+            </div>
+          )}
+        </div>
       </CardContent>
     </Card>
   );
