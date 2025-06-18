@@ -659,6 +659,14 @@ export default function DictationPage() {
                 selectedModel="gpt-4o"
                 onReportImproved={handleReportImproved}
               />
+              
+              {/* AI Feedback Section - Copy */}
+              <AIFeedbackSection
+                reportContent={reportContent}
+                selectedTemplate={selectedTemplate}
+                selectedModel="gpt-4o"
+                onReportImproved={handleReportImproved}
+              />
             </div>
 
             {/* Management Sections */}
