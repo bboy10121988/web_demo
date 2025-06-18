@@ -30,7 +30,7 @@ interface PromptFormProps {
   onSubmit: (data: any) => void;
 }
 
-function PromptForm({ template, onSubmit }: PromptFormProps) {
+const PromptForm = ({ template, onSubmit }: PromptFormProps) => {
   const [formData, setFormData] = useState({
     name: template?.name || "",
     content: template?.content || ""
@@ -71,7 +71,7 @@ function PromptForm({ template, onSubmit }: PromptFormProps) {
       </Button>
     </form>
   );
-}
+};
 
 // PromptWizard component for AI-assisted template creation
 interface PromptWizardProps {
@@ -79,7 +79,7 @@ interface PromptWizardProps {
   onClose: () => void;
 }
 
-function PromptWizard({ onComplete, onClose }: PromptWizardProps) {
+const PromptWizard = ({ onComplete, onClose }: PromptWizardProps) => {
   const [currentStep, setCurrentStep] = useState(1);
   const [isGenerating, setIsGenerating] = useState(false);
   const [wizardData, setWizardData] = useState({
@@ -303,7 +303,7 @@ function PromptWizard({ onComplete, onClose }: PromptWizardProps) {
       </div>
     </div>
   );
-}
+};
 
 export default function DictationPage() {
   const [currentStep, setCurrentStep] = useState<"recording" | "transcribing" | "generating" | "completed">("recording");
