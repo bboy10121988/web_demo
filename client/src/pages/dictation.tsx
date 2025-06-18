@@ -83,6 +83,13 @@ export default function DictationPage() {
     refetchInterval: 2000 // Auto-refresh every 2 seconds to sync with template changes
   });
 
+  // Set default template to first available when templates load
+  useEffect(() => {
+    if (templates && templates.length > 0 && !selectedTemplate) {
+      setSelectedTemplate(templates[0].id.toString());
+    }
+  }, [templates, selectedTemplate]);
+
   // Debug log to check the current state
   console.log("Selected template:", selectedTemplate);
   console.log("Templates loaded:", templates?.length || 0);
@@ -205,7 +212,7 @@ export default function DictationPage() {
                       <SelectValue placeholder="選擇報告模板" />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="ai-selection">🤖 自動選擇</SelectItem>
+
                       {[...templates].sort((a, b) => a.name.localeCompare(b.name)).map((template) => (
                         <SelectItem key={template.id} value={template.id.toString()}>
                           {template.name}
