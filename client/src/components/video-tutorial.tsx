@@ -33,7 +33,7 @@ export default function VideoTutorial({ isVisible, onComplete, onSkip }: VideoTu
           <div className="bg-gradient-to-br from-blue-50 to-purple-50 rounded-lg p-8 mb-6">
             <div className="text-center space-y-6">
               {/* Professional Medical Image */}
-              <div className="w-full max-w-md mx-auto rounded-lg overflow-hidden shadow-lg">
+              <div className="w-full max-w-2xl mx-auto rounded-lg overflow-hidden shadow-lg">
                 <img 
                   src={doctorImage}
                   alt="醫師使用 UltraNeuron 語音錄音系統進行醫療報告生成"
