@@ -44,17 +44,18 @@ export default function MobileDictationPage() {
   // Listen for desktop template selection updates
   useEffect(() => {
     onUpdate((data: any) => {
-      if (data.selectedTemplate) {
+      console.log('Mobile received full sync data:', data);
+      if (data.selectedTemplate !== undefined) {
         setSelectedTemplate(data.selectedTemplate);
-        console.log('Mobile received template selection:', data.selectedTemplate);
+        console.log('Mobile updated template to:', data.selectedTemplate);
       }
-      if (data.transcription) {
+      if (data.transcription !== undefined) {
         setTranscription(data.transcription);
       }
-      if (data.report) {
+      if (data.report !== undefined) {
         setReportContent(data.report);
       }
-      if (data.step) {
+      if (data.step !== undefined) {
         setCurrentStep(data.step as "recording" | "transcribing" | "generating" | "completed");
       }
     });
