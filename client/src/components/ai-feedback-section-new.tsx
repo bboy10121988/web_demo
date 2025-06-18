@@ -203,7 +203,7 @@ export default function AIFeedbackSection({
     <Card className="hover:shadow-md transition-shadow duration-200 border-2 border-gray-300">
       <CardHeader>
         <CardTitle className="text-xl font-extrabold text-slate-800 tracking-tight">
-          步驟5 請AI修正報告(更詳細、更簡明、去除第2點...) 或修改目前模板以符合需求
+          步驟5 請AI修正報告(更詳細、更簡明、去除第2點...)
         </CardTitle>
       </CardHeader>
       <CardContent className="space-y-4">
