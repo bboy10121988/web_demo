@@ -15,7 +15,7 @@ import { AudioUtils } from "@/lib/audio-utils";
 import type { PromptTemplate } from "@shared/schema";
 
 export default function MobileDictationPage() {
-  const [selectedTemplate, setSelectedTemplate] = useState<string>("ai-selection");
+  const [selectedTemplate, setSelectedTemplate] = useState<string>("");
   const [transcription, setTranscription] = useState("");
   const [reportContent, setReportContent] = useState<any>(null);
   const [currentStep, setCurrentStep] = useState<"recording" | "transcribing" | "generating" | "completed">("recording");
@@ -80,11 +80,14 @@ export default function MobileDictationPage() {
       const convertedBlob = await AudioUtils.convertBlobToWav(audioBlob);
       formData.append('audio', convertedBlob, 'recording.wav');
       
-      // Use synced template from desktop - ensure we have a valid template
-      const templateToUse = selectedTemplate || '1'; // Fallback to template 1 if no sync yet
-      formData.append('templateId', templateToUse);
+      // Use synced template from desktop - must have valid template
+      if (!selectedTemplate) {
+        console.error('No template selected from desktop, aborting recording');
+        throw new Error('請先在桌面版選擇模板');
+      }
+      formData.append('templateId', selectedTemplate);
       formData.append('model', 'gpt-4o');
-      console.log('Mobile using template ID:', templateToUse, 'Original selectedTemplate:', selectedTemplate);
+      console.log('Mobile using template ID:', selectedTemplate);
 
       const response = await fetch('/api/transcribe-and-generate', {
         method: 'POST',
@@ -125,7 +128,7 @@ export default function MobileDictationPage() {
       console.error('Transcription error:', error);
       toast({
         title: "錯誤",
-        description: "音頻轉譯和報告生成失敗。",
+        description: error.message || "音頻轉譯和報告生成失敗。",
         variant: "destructive",
       });
       setCurrentStep("recording");

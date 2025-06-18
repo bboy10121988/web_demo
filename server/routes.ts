@@ -426,7 +426,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ message: "No audio file provided" });
       }
       
-      const templateId = req.body.templateId ? parseInt(req.body.templateId) : undefined;
+      const templateId = req.body.templateId && req.body.templateId !== 'ai-selection' && req.body.templateId !== '' 
+        ? parseInt(req.body.templateId) 
+        : undefined;
       const patientInfo = req.body.patientInfo ? JSON.parse(req.body.patientInfo) : {};
 
       // Convert audio to WAV format if needed
@@ -467,7 +469,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const transcription = transcriptionResult.text;
       let promptTemplate = "Generate a professional medical report based on this transcription:";
       
-      console.log("Step 2 Template Selection - Template ID:", templateId);
+      console.log("Step 2 Template Selection - Raw templateId from body:", req.body.templateId);
+      console.log("Step 2 Template Selection - Parsed Template ID:", templateId);
       console.log("Step 2 Template Selection - Template Result:", templateResult ? templateResult.name : "null");
       
       // Use template for Step 2 audio processing
