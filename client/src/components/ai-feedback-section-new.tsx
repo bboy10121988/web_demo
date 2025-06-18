@@ -226,18 +226,18 @@ export default function AIFeedbackSection({
                   disabled={isTranscribing || step5TranscribeMutation.isPending}
                   size="sm"
                   variant="ghost"
-                  className="h-8 w-8 p-0 hover:bg-blue-50"
+                  className="h-10 w-10 p-0 hover:bg-blue-50"
                 >
-                  <Mic className="h-4 w-4 text-blue-600" />
+                  <Mic className="h-6 w-6 text-blue-600" />
                 </Button>
               ) : (
                 <Button
                   onClick={handleStep5StopRecording}
                   size="sm"
                   variant="ghost"
-                  className="h-8 w-8 p-0 hover:bg-red-50 animate-pulse"
+                  className="h-10 w-10 p-0 hover:bg-red-50 animate-pulse"
                 >
-                  <Square className="h-4 w-4 text-red-600" />
+                  <Square className="h-6 w-6 text-red-600" />
                 </Button>
               )}
             </div>
