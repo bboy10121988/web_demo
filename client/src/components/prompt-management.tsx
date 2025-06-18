@@ -321,12 +321,12 @@ function PromptWizard({ onComplete, onClose }: PromptWizardProps) {
       case 3:
         return (
           <div className="space-y-4">
-            <Label>這個檢查的的參術為何？</Label>
+            <Label>這個檢查的參數為何？</Label>
             <p className="text-sm text-gray-600">（請使用者輸入或選無）</p>
             <Textarea 
               value={wizardData.clinicalHistory}
               onChange={(e) => updateWizardData("clinicalHistory", e.target.value)}
-              placeholder="請輸入檢查參術，或留空選擇無"
+              placeholder="請輸入檢查參數，或留空選擇無"
               className="min-h-[100px]"
             />
           </div>

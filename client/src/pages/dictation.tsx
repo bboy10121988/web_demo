@@ -144,18 +144,18 @@ const PromptWizard = ({ onComplete, onClose }: PromptWizardProps) => {
       case 1:
         return (
           <div className="space-y-4">
-            <Label>影像模式</Label>
+            <Label>這次影像的模態是什麼？勾選</Label>
             <Select value={wizardData.modality} onValueChange={(value) => updateWizardData("modality", value)}>
               <SelectTrigger>
-                <SelectValue placeholder="選擇影像模式" />
+                <SelectValue placeholder="選擇影像模態" />
               </SelectTrigger>
               <SelectContent>
+                <SelectItem value="X-ray">X-ray</SelectItem>
                 <SelectItem value="CT">CT</SelectItem>
                 <SelectItem value="MRI">MRI</SelectItem>
-                <SelectItem value="X-ray">X-ray</SelectItem>
                 <SelectItem value="Ultrasound">Ultrasound</SelectItem>
-                <SelectItem value="Nuclear Medicine">Nuclear Medicine</SelectItem>
                 <SelectItem value="Mammography">Mammography</SelectItem>
+                <SelectItem value="其他">其他</SelectItem>
               </SelectContent>
             </Select>
           </div>
@@ -164,29 +164,35 @@ const PromptWizard = ({ onComplete, onClose }: PromptWizardProps) => {
       case 2:
         return (
           <div className="space-y-4">
-            <Label>身體部位</Label>
-            <Input
-              value={wizardData.bodyPart}
-              onChange={(e) => updateWizardData("bodyPart", e.target.value)}
-              placeholder="例如：胸部、腹部、頭部等"
-            />
+            <Label>影像檢查的部位是哪裡？勾選</Label>
+            <Select value={wizardData.bodyPart} onValueChange={(value) => updateWizardData("bodyPart", value)}>
+              <SelectTrigger>
+                <SelectValue placeholder="選擇檢查部位" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="腦部">腦部</SelectItem>
+                <SelectItem value="胸部">胸部</SelectItem>
+                <SelectItem value="腹部與骨盆">腹部與骨盆</SelectItem>
+                <SelectItem value="脊椎">脊椎</SelectItem>
+                <SelectItem value="四肢">四肢</SelectItem>
+                <SelectItem value="心血管">心血管</SelectItem>
+                <SelectItem value="全身掃描">全身掃描</SelectItem>
+              </SelectContent>
+            </Select>
           </div>
         );
       
       case 3:
         return (
           <div className="space-y-4">
-            <Label>臨床病史包含</Label>
-            <Select value={wizardData.clinicalHistory} onValueChange={(value) => updateWizardData("clinicalHistory", value)}>
-              <SelectTrigger>
-                <SelectValue placeholder="選擇臨床病史要求" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="Brief">簡要 - 僅包含主要症狀和相關病史</SelectItem>
-                <SelectItem value="Moderate">中等 - 包含症狀、病史和相關檢查</SelectItem>
-                <SelectItem value="Comprehensive">詳細 - 完整的臨床背景和檢查史</SelectItem>
-              </SelectContent>
-            </Select>
+            <Label>這個檢查的參數為何？</Label>
+            <p className="text-sm text-gray-600">（請使用者輸入或選無）</p>
+            <Textarea 
+              value={wizardData.clinicalHistory}
+              onChange={(e) => updateWizardData("clinicalHistory", e.target.value)}
+              placeholder="請輸入檢查參數，或留空選擇無"
+              className="min-h-[100px]"
+            />
           </div>
         );
       
