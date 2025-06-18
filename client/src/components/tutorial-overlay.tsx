@@ -86,8 +86,6 @@ export default function TutorialOverlay({ isVisible, onComplete, onSkip }: Tutor
   const [targetElement, setTargetElement] = useState<HTMLElement | null>(null);
 
   const step = tutorialSteps[currentStep];
-  
-  console.log('Tutorial visible:', isVisible, 'Current step:', currentStep, 'Step:', step);
 
   useEffect(() => {
     if (!isVisible) return;
@@ -95,7 +93,6 @@ export default function TutorialOverlay({ isVisible, onComplete, onSkip }: Tutor
     const findElement = () => {
       if (step.targetSelector) {
         const element = document.querySelector(step.targetSelector) as HTMLElement;
-        console.log('Looking for element:', step.targetSelector, 'Found:', !!element);
         setTargetElement(element);
         
         // Scroll element into view
@@ -117,7 +114,6 @@ export default function TutorialOverlay({ isVisible, onComplete, onSkip }: Tutor
   }, [currentStep, isVisible, step.targetSelector]);
 
   const nextStep = () => {
-    console.log('Next step clicked, current step:', currentStep, 'total steps:', tutorialSteps.length);
     if (currentStep < tutorialSteps.length - 1) {
       setCurrentStep(prev => prev + 1);
     } else {
@@ -133,12 +129,10 @@ export default function TutorialOverlay({ isVisible, onComplete, onSkip }: Tutor
 
   const getTooltipPosition = () => {
     if (!targetElement) {
-      console.log('No target element, centering tooltip');
       return { top: "50%", left: "50%", transform: "translate(-50%, -50%)" };
     }
 
     const rect = targetElement.getBoundingClientRect();
-    console.log('Target element rect:', rect);
     const tooltipOffset = 20;
 
     switch (step.position) {
