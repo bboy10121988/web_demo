@@ -252,7 +252,7 @@ export default function MobileDictationPage() {
               <div className={`w-2 h-2 rounded-full mr-2 ${
                 isConnected ? 'bg-green-500' : 'bg-yellow-500'
               }`}></div>
-              {isConnected ? '已連接桌面' : '正在連接...'}
+              請按下錄音鈕開始錄音
             </div>
           </div>
 
@@ -278,7 +278,7 @@ export default function MobileDictationPage() {
                   disabled={transcribeAndGenerateMutation.isPending}
                 >
                   {isRecording ? (
-                    <Send style={{ width: '14rem', height: '14rem' }} />
+                    <span className="text-6xl font-bold">錄音中</span>
                   ) : (
                     <Mic style={{ width: '14rem', height: '14rem' }} />
                   )}
