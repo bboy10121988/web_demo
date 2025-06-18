@@ -18,7 +18,7 @@ export default function VideoTutorial({ isVisible, onComplete, onSkip }: VideoTu
       <Card className="w-[800px] max-w-[90vw] shadow-2xl">
         <CardContent className="p-6">
           <div className="flex items-center justify-between mb-4">
-            <h2 className="text-2xl font-bold text-slate-800">UltraNeuron 使用介紹</h2>
+            <div></div>
             <Button
               variant="ghost"
               size="sm"
@@ -41,10 +41,7 @@ export default function VideoTutorial({ isVisible, onComplete, onSkip }: VideoTu
                 />
               </div>
               
-              <h3 className="text-xl font-semibold text-slate-800">UltraNeuron AI 醫療語音轉譯系統</h3>
-              <p className="text-sm text-slate-600 max-w-lg mx-auto">
-                專為醫療專業人員設計的智能語音轉譯系統，讓您輕鬆完成醫療報告撰寫
-              </p>
+
               
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-left">
                 <div className="bg-white rounded-lg p-4 shadow-sm">
@@ -80,15 +77,7 @@ export default function VideoTutorial({ isVisible, onComplete, onSkip }: VideoTu
                 </div>
               </div>
               
-              <div className="bg-blue-50 rounded-lg p-4">
-                <h4 className="font-medium text-blue-800 mb-2">✨ 特色功能</h4>
-                <div className="text-sm text-blue-700 space-y-1">
-                  <p>• 手機QR碼錄音：掃描右上角QR碼，用手機直接錄音</p>
-                  <p>• 智能模板匹配：AI自動選擇最適合的報告模板</p>
-                  <p>• 自動剪貼簿複製：報告生成後自動複製，方便貼上使用</p>
-                  <p>• 多語言支援：支援純中文、純英文或中英文混合輸入</p>
-                </div>
-              </div>
+
             </div>
           </div>
           
