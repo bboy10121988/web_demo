@@ -466,59 +466,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       // Handle AI selection for Step 2 audio processing
       if (templateId && templateId.toString() === "ai-selection") {
-        // Get all available templates and use AI to select the best one
-        const activeTemplates = await storage.getActivePromptTemplates(userId);
+        // Use the fixed radiology prompt for AI Selection
+        promptTemplate = `Based on input, do the following:
+
+Identify the most likely imaging modality used (e.g., Chest X-ray, Brain CT, Abdomen MRI). If modality is unclear, make the best reasonable assumption based on the wording.
+
+Convert the input into a structured plain-text radiology report with the a title, 4 findings listed in numbers, and a brief impression. No special symbols, bullet points, punctuation marks for emphasis, or formatting styles.`;
         
-        if (activeTemplates.length > 0) {
-          // Use AI to select the most appropriate template
-          const templateDescriptions = activeTemplates.map(t => 
-            `ID ${t.id}: ${t.name} - ${t.content.substring(0, 150)}...`
-          ).join('\n');
-          
-          const selectionPrompt = `Analyze this medical transcription and select the most appropriate template:
-
-Transcription: "${transcription}"
-
-Available Templates:
-${templateDescriptions}
-
-Respond with only the template ID number that best matches the content and medical specialty of the transcription.`;
-
-          try {
-            const selectionResponse = await openai.chat.completions.create({
-              model: "gpt-4o",
-              messages: [
-                { role: "system", content: "You are a medical AI assistant. Analyze the transcription and return only the ID number of the most suitable template." },
-                { role: "user", content: selectionPrompt }
-              ],
-              temperature: 0.1,
-              max_tokens: 10
-            });
-
-            const selectedTemplateId = parseInt(selectionResponse.choices[0].message.content?.trim() || "");
-            
-            if (!isNaN(selectedTemplateId)) {
-              const selectedTemplate = activeTemplates.find(t => t.id === selectedTemplateId);
-              if (selectedTemplate) {
-                promptTemplate = selectedTemplate.content;
-                console.log("Step 2 AI Selection - Selected template:", selectedTemplate.name);
-              } else {
-                // Fallback to first template
-                promptTemplate = activeTemplates[0].content;
-                console.log("Step 2 AI Selection - Fallback to first template:", activeTemplates[0].name);
-              }
-            } else {
-              // Fallback to first template
-              promptTemplate = activeTemplates[0].content;
-              console.log("Step 2 AI Selection - Invalid AI response, fallback to first template:", activeTemplates[0].name);
-            }
-          } catch (selectionError) {
-            console.error("Template selection failed, using first template:", selectionError);
-            promptTemplate = activeTemplates[0].content;
-          }
-        } else {
-          console.log("Step 2 AI Selection - No templates available, using default prompt");
-        }
+        console.log("Step 2 AI Selection - Using fixed radiology prompt");
       } else if (templateResult) {
         promptTemplate = templateResult.content;
       }
@@ -650,59 +605,14 @@ Respond with only the template ID number that best matches the content and medic
       let promptTemplate = "Generate a professional medical report based on this transcription:";
       
       if (templateId === "ai-selection") {
-        // Get all available templates and use AI to select the best one
-        const activeTemplates = await storage.getActivePromptTemplates(userId);
+        // Use the fixed radiology prompt for AI Selection
+        promptTemplate = `Based on input, do the following:
+
+Identify the most likely imaging modality used (e.g., Chest X-ray, Brain CT, Abdomen MRI). If modality is unclear, make the best reasonable assumption based on the wording.
+
+Convert the input into a structured plain-text radiology report with the a title, 4 findings listed in numbers, and a brief impression. No special symbols, bullet points, punctuation marks for emphasis, or formatting styles.`;
         
-        if (activeTemplates.length > 0) {
-          // Use AI to select the most appropriate template
-          const templateDescriptions = activeTemplates.map(t => 
-            `ID ${t.id}: ${t.name} - ${t.content.substring(0, 150)}...`
-          ).join('\n');
-          
-          const selectionPrompt = `Analyze this medical transcription and select the most appropriate template:
-
-Transcription: "${transcription}"
-
-Available Templates:
-${templateDescriptions}
-
-Respond with only the template ID number that best matches the content and medical specialty of the transcription.`;
-
-          try {
-            const selectionResponse = await openai.chat.completions.create({
-              model: "gpt-4o",
-              messages: [
-                { role: "system", content: "You are a medical AI assistant. Analyze the transcription and return only the ID number of the most suitable template." },
-                { role: "user", content: selectionPrompt }
-              ],
-              temperature: 0.1,
-              max_tokens: 10
-            });
-
-            const selectedTemplateId = parseInt(selectionResponse.choices[0].message.content?.trim() || "");
-            
-            if (!isNaN(selectedTemplateId)) {
-              const selectedTemplate = activeTemplates.find(t => t.id === selectedTemplateId);
-              if (selectedTemplate) {
-                promptTemplate = selectedTemplate.content;
-                console.log("Desktop AI Selection - Selected template:", selectedTemplate.name);
-              } else {
-                // Fallback to first template
-                promptTemplate = activeTemplates[0].content;
-                console.log("Desktop AI Selection - Fallback to first template:", activeTemplates[0].name);
-              }
-            } else {
-              // Fallback to first template
-              promptTemplate = activeTemplates[0].content;
-              console.log("Desktop AI Selection - Invalid AI response, fallback to first template:", activeTemplates[0].name);
-            }
-          } catch (selectionError) {
-            console.error("Template selection failed, using first template:", selectionError);
-            promptTemplate = activeTemplates[0].content;
-          }
-        } else {
-          console.log("Desktop AI Selection - No templates available, using default prompt");
-        }
+        console.log("Desktop AI Selection - Using fixed radiology prompt");
       } else if (templateId) {
         const templateIdNumber = parseInt(templateId);
         console.log("Manual Template Selection - Template ID:", templateIdNumber);

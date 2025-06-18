@@ -223,7 +223,7 @@ export default function DictationPage() {
                       <SelectValue placeholder="選擇報告模板" />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="ai-selection">🤖 AI Selection (自動選擇)</SelectItem>
+                      <SelectItem value="ai-selection">🤖 自動選擇</SelectItem>
                       {[...templates].sort((a, b) => a.name.localeCompare(b.name)).map((template) => (
                         <SelectItem key={template.id} value={template.id.toString()}>
                           {template.name}
