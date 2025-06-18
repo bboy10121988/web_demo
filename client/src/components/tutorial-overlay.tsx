@@ -119,6 +119,11 @@ export default function TutorialOverlay({ isVisible, onComplete, onSkip }: Tutor
                   behavior: "smooth"
                 });
               }
+              
+              // Force re-calculate tooltip position after scroll
+              setTimeout(() => {
+                setTargetElement(document.querySelector(step.targetSelector) as HTMLElement);
+              }, 200);
             }, 300);
           }, 200);
         }
@@ -247,7 +252,7 @@ export default function TutorialOverlay({ isVisible, onComplete, onSkip }: Tutor
 
       {/* Tutorial tooltip */}
       <div
-        className="absolute z-10 transition-all duration-500"
+        className="transition-all duration-500"
         style={getTooltipPosition()}
       >
         <Card className="w-80 shadow-2xl border-2 border-blue-200">
