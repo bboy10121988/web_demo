@@ -308,7 +308,9 @@ function PromptWizard({ onComplete, onClose }: PromptWizardProps) {
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="腦部">腦部</SelectItem>
+                <SelectItem value="頭頸部">頭頸部</SelectItem>
                 <SelectItem value="胸部">胸部</SelectItem>
+                <SelectItem value="乳房">乳房</SelectItem>
                 <SelectItem value="腹部與骨盆">腹部與骨盆</SelectItem>
                 <SelectItem value="脊椎">脊椎</SelectItem>
                 <SelectItem value="四肢">四肢</SelectItem>
