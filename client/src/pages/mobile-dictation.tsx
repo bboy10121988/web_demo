@@ -35,7 +35,13 @@ export default function MobileDictationPage() {
     console.log('Mobile URL params:', window.location.search);
     console.log('Mobile session ID:', sessionId);
     console.log('Mobile current URL:', window.location.href);
+    console.log('Mobile initial selectedTemplate:', selectedTemplate);
   }, [sessionId]);
+
+  // Debug template state changes
+  useEffect(() => {
+    console.log('Mobile selectedTemplate state changed to:', selectedTemplate);
+  }, [selectedTemplate]);
   
   useEffect(() => {
     console.log('Mobile WebSocket connection status:', isConnected);
@@ -263,7 +269,24 @@ export default function MobileDictationPage() {
 
         </div>
 
-
+        {/* Template Status */}
+        <div className="mb-4 text-center">
+          <div className="p-3 rounded-lg border">
+            <div className="text-sm text-gray-600 mb-1">模板同步狀態</div>
+            {selectedTemplate ? (
+              <div className="text-green-600 font-medium">
+                ✓ 已同步模板 (ID: {selectedTemplate})
+              </div>
+            ) : (
+              <div className="text-orange-600 font-medium">
+                ⏳ 等待桌面版模板同步...
+              </div>
+            )}
+            <div className="text-xs text-gray-500 mt-1">
+              除錯: selectedTemplate = "{selectedTemplate}"
+            </div>
+          </div>
+        </div>
 
         {/* Recording Controls */}
         <Card>
@@ -277,7 +300,22 @@ export default function MobileDictationPage() {
               
               <div className="flex justify-center">
                 <Button
-                  onClick={isRecording ? handleStopAndSubmit : handleStartRecording}
+                  onClick={() => {
+                    console.log('Mobile button clicked, selectedTemplate:', selectedTemplate);
+                    if (!selectedTemplate) {
+                      toast({
+                        title: "等待模板同步",
+                        description: "請先在桌面版選擇模板，等待同步完成。",
+                        variant: "destructive",
+                      });
+                      return;
+                    }
+                    if (isRecording) {
+                      handleStopAndSubmit();
+                    } else {
+                      handleStartRecording();
+                    }
+                  }}
                   size="lg"
                   className="bg-red-500 hover:bg-red-600 text-white rounded-full w-64 h-64"
                   disabled={transcribeAndGenerateMutation.isPending}
