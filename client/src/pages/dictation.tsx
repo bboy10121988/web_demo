@@ -201,63 +201,107 @@ const PromptWizard = ({ onComplete, onClose }: PromptWizardProps) => {
       case 4:
         return (
           <div className="space-y-4">
-            <Label>發現描述詳細程度</Label>
-            <Select value={wizardData.findingsDetail} onValueChange={(value) => updateWizardData("findingsDetail", value)}>
+            <Label>您希望報告使用什麼語言？單選</Label>
+            <Select value={wizardData.language} onValueChange={(value) => updateWizardData("language", value)}>
               <SelectTrigger>
-                <SelectValue placeholder="選擇發現詳細程度" />
+                <SelectValue placeholder="選擇報告語言" />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="Brief">簡要 - 僅描述重要異常或臨床相關發現</SelectItem>
-                <SelectItem value="Moderate">中等 - 包含一些正常結構和異常</SelectItem>
-                <SelectItem value="Comprehensive">詳細 - 系統性描述所有可見解剖結構</SelectItem>
+                <SelectItem value="中文">中文</SelectItem>
+                <SelectItem value="英文">英文</SelectItem>
+                <SelectItem value="中英文對照">中英文對照</SelectItem>
+                <SelectItem value="其他">其他</SelectItem>
               </SelectContent>
             </Select>
           </div>
         );
-      
       case 5:
         return (
           <div className="space-y-4">
-            <Label>診斷印象風格</Label>
-            <Select value={wizardData.impressionStyle} onValueChange={(value) => updateWizardData("impressionStyle", value)}>
+            <Label>您希望報告的風格或語氣如何？</Label>
+            <Select value={wizardData.reportStyle} onValueChange={(value) => updateWizardData("reportStyle", value)}>
               <SelectTrigger>
-                <SelectValue placeholder="選擇診斷印象風格" />
+                <SelectValue placeholder="選擇報告風格" />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="Diagnosis Only">僅診斷 - 列出診斷不含支持理由</SelectItem>
-                <SelectItem value="Diagnosis with Rationale">診斷含理由 - 包含診斷和支持證據</SelectItem>
-                <SelectItem value="Include Recommendations">含建議 - 添加追蹤或額外影像建議</SelectItem>
+                <SelectItem value="述敘式">述敘式</SelectItem>
+                <SelectItem value="條列式">條列式</SelectItem>
+                <SelectItem value="其他">其他</SelectItem>
               </SelectContent>
             </Select>
           </div>
         );
-      
       case 6:
         return (
           <div className="space-y-4">
-            <Label>結構格式</Label>
-            <Select value={wizardData.structureFormat} onValueChange={(value) => updateWizardData("structureFormat", value)}>
+            <Label>條列式的話，要大約幾個findings？(2-10或跳過)</Label>
+            <Select value={wizardData.findingsCount} onValueChange={(value) => updateWizardData("findingsCount", value)}>
               <SelectTrigger>
-                <SelectValue placeholder="選擇結構格式" />
+                <SelectValue placeholder="選擇findings數量" />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="prose">散文 - 敘述段落格式</SelectItem>
-                <SelectItem value="bulleted">項目符號 - 結構化發現和印象</SelectItem>
-                <SelectItem value="ACR">ACR標準模板格式</SelectItem>
-                <SelectItem value="institutional">機構模板格式</SelectItem>
-                <SelectItem value="custom">自定義模板格式</SelectItem>
+                <SelectItem value="2-3個">2-3個</SelectItem>
+                <SelectItem value="4-5個">4-5個</SelectItem>
+                <SelectItem value="6-7個">6-7個</SelectItem>
+                <SelectItem value="8-10個">8-10個</SelectItem>
+                <SelectItem value="跳過">跳過</SelectItem>
               </SelectContent>
             </Select>
-            {wizardData.structureFormat === "custom" && (
-              <div className="mt-4">
-                <Label>自定義模板類型</Label>
-                <Input
-                  value={wizardData.templateType}
-                  onChange={(e) => updateWizardData("templateType", e.target.value)}
-                  placeholder="描述您的自定義模板格式"
-                />
-              </div>
-            )}
+          </div>
+        );
+      case 7:
+        return (
+          <div className="space-y-4">
+            <Label>您希望findings的內容的詳細程度？單選 (簡明/中等/詳細)</Label>
+            <Select value={wizardData.findingsDetail} onValueChange={(value) => updateWizardData("findingsDetail", value)}>
+              <SelectTrigger>
+                <SelectValue placeholder="選擇詳細程度" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="簡明">簡明</SelectItem>
+                <SelectItem value="中等">中等</SelectItem>
+                <SelectItem value="詳細">詳細</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+        );
+      case 8:
+        return (
+          <div className="space-y-4">
+            <Label>您希望報告包含哪些部份？複選題 (影像參數/病史/findings/impression/其他)</Label>
+            <div className="space-y-2">
+              {["影像參數", "病史", "findings", "impression", "其他"].map((section) => (
+                <div key={section} className="flex items-center space-x-2">
+                  <input
+                    type="checkbox"
+                    id={section}
+                    checked={wizardData.reportSections.includes(section)}
+                    onChange={(e) => {
+                      const currentSections = wizardData.reportSections.split(',').filter(Boolean);
+                      if (e.target.checked) {
+                        updateWizardData("reportSections", [...currentSections, section].join(','));
+                      } else {
+                        updateWizardData("reportSections", currentSections.filter(s => s !== section).join(','));
+                      }
+                    }}
+                    className="rounded border-gray-300"
+                  />
+                  <label htmlFor={section} className="text-sm">{section}</label>
+                </div>
+              ))}
+            </div>
+          </div>
+        );
+      case 9:
+        return (
+          <div className="space-y-4">
+            <Label>您還有其他特殊需求嗎？自行輸入</Label>
+            <Textarea 
+              value={wizardData.specialRequirements}
+              onChange={(e) => updateWizardData("specialRequirements", e.target.value)}
+              placeholder="請輸入任何特殊需求或要求"
+              className="min-h-[100px]"
+            />
           </div>
         );
       
@@ -311,7 +355,7 @@ const PromptWizard = ({ onComplete, onClose }: PromptWizardProps) => {
           onClick={handleNext}
           disabled={!isStepValid() || isGenerating}
         >
-          {currentStep === 6 ? (isGenerating ? "生成中..." : "生成模板") : "下一步"}
+          {currentStep === 9 ? (isGenerating ? "生成中..." : "生成模板") : "下一步"}
         </Button>
       </div>
     </div>
