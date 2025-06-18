@@ -11,6 +11,7 @@ import PromptManagement from "@/components/prompt-management";
 import AbbreviationManagement from "@/components/abbreviation-management";
 import TextInputSection from "@/components/text-input-section";
 import QRCodeGenerator from "@/components/qr-code";
+import TutorialOverlay from "@/components/tutorial-overlay";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -29,10 +30,19 @@ export default function DictationPage() {
   const [reportContent, setReportContent] = useState<any>(null);
   const [isWizardOpen, setIsWizardOpen] = useState(false);
   const [sessionId] = useState(() => Math.random().toString(36).substring(7));
+  const [showTutorial, setShowTutorial] = useState(false);
   const { toast } = useToast();
 
   // WebSocket connection for syncing with mobile
   const { isConnected, onUpdate, sendSync } = useWebSocket(sessionId);
+
+  // Check if user has seen tutorial
+  useEffect(() => {
+    const hasSeenTutorial = localStorage.getItem('ultraneuron-tutorial-seen');
+    if (!hasSeenTutorial) {
+      setShowTutorial(true);
+    }
+  }, []);
 
   useEffect(() => {
     onUpdate((data) => {
@@ -124,6 +134,16 @@ export default function DictationPage() {
     setReportContent(improvedReport);
   };
 
+  const handleTutorialComplete = () => {
+    localStorage.setItem('ultraneuron-tutorial-seen', 'true');
+    setShowTutorial(false);
+  };
+
+  const handleTutorialSkip = () => {
+    localStorage.setItem('ultraneuron-tutorial-seen', 'true');
+    setShowTutorial(false);
+  };
+
   const handleClearContent = () => {
     setTranscription("");
     setReportContent(null);
@@ -159,7 +179,7 @@ export default function DictationPage() {
               <div className="text-gray-200 text-base font-medium">OpenAI Whisper + GPT-4o</div>
             </div>
             
-            <div className="flex flex-col items-center space-y-2">
+            <div className="flex flex-col items-center space-y-2" data-tutorial="qr-code">
               <QRCodeGenerator url={mobileUrl} size={150} />
               <p className="text-gray-200 text-sm font-medium text-center">用你的手機直接進行語音輸入 光速完成報告</p>
             </div>
@@ -185,7 +205,7 @@ export default function DictationPage() {
             {/* Control Panel Row */}
             <div className="mb-6">
               {/* Report Template */}
-              <Card className="hover:shadow-md transition-shadow border-2 border-gray-300">
+              <Card className="hover:shadow-md transition-shadow border-2 border-gray-300" data-tutorial="template-section">
                 <CardContent className="p-6">
                   <div className="mb-4 flex items-center justify-between">
                     <h3 className="text-xl font-extrabold text-slate-800 tracking-tight">步驟1 選擇或建立報告模板</h3>
@@ -305,6 +325,13 @@ export default function DictationPage() {
           </div>
         </div>
       </div>
+
+      {/* Tutorial Overlay */}
+      <TutorialOverlay
+        isVisible={showTutorial}
+        onComplete={handleTutorialComplete}
+        onSkip={handleTutorialSkip}
+      />
     </div>
   );
 }
