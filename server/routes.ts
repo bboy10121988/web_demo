@@ -876,33 +876,38 @@ Please provide a modified template that incorporates the user's instructions whi
   // Wizard prompt generation endpoint
   app.post('/api/generate-wizard-prompt', async (req, res) => {
     try {
-      const { modality, bodyPart, clinicalHistory, findingsDetail, impressionStyle, structureFormat, templateType } = req.body;
+      const { modality, bodyPart, clinicalHistory, language, reportStyle, findingsCount, findingsDetail, reportSections, specialRequirements } = req.body;
 
-      if (!modality || !bodyPart || !clinicalHistory || !findingsDetail || !impressionStyle || !structureFormat) {
-        return res.status(400).json({ message: "All wizard fields are required" });
+      if (!modality || !bodyPart || !language || !reportStyle || !findingsCount || !findingsDetail || !reportSections) {
+        return res.status(400).json({ message: "Required wizard fields are missing" });
       }
 
       const prompt = `Create a medical report prompt template based on these specifications:
 
-Imaging Modality: ${modality}
-Body Part: ${bodyPart}
-Clinical History: ${clinicalHistory}
-Findings Detail Level: ${findingsDetail}
-Impression Style: ${impressionStyle}
-Structure Format: ${structureFormat}
-${templateType ? `Custom Template Type: ${templateType}` : ''}
+1. 影像模態: ${modality}
+2. 檢查部位: ${bodyPart}
+3. 檢查參數: ${clinicalHistory || '未指定'}
+4. 報告語言: ${language}
+5. 報告風格: ${reportStyle}
+6. Findings數量: ${findingsCount}
+7. 詳細程度: ${findingsDetail}
+8. 報告部份: ${reportSections}
+9. 特殊需求: ${specialRequirements || '無'}
 
 Please generate:
-1. A descriptive name for this template (format: "${modality} ${bodyPart} Report Template")
+1. A descriptive name for this template (format: "${modality} ${bodyPart} 報告模板")
 2. A comprehensive prompt template that medical professionals can use to generate consistent, high-quality reports
 
 The prompt should include clear instructions for:
-- How to handle clinical history based on the selected preference
-- The appropriate level of detail for findings
-- The preferred impression style
-- The structural format requirements
+- How to handle the specified imaging modality and body part
+- The appropriate language (${language})
+- The preferred report style (${reportStyle})
+- The number of findings to include (${findingsCount})
+- The level of detail required (${findingsDetail})
+- Which sections to include (${reportSections})
+- Any special requirements (${specialRequirements})
 
-Make the prompt professional, medically accurate, and suitable for AI-assisted report generation.`;
+Make the prompt professional, medically accurate, and suitable for AI-assisted report generation in ${language}.`;
 
       const response = await openai.chat.completions.create({
         model: "gpt-4o", // the newest OpenAI model is "gpt-4o" which was released May 13, 2024. do not change this unless explicitly requested by the user
