@@ -68,7 +68,10 @@ export default function RecordingInterface({
       const formData = new FormData();
       formData.append("audio", audioBlob, filename);
       if (selectedTemplate) {
+        console.log("Recording Interface - Using template ID:", selectedTemplate);
         formData.append("templateId", selectedTemplate.toString());
+      } else {
+        console.log("Recording Interface - No template selected");
       }
       formData.append("patientInfo", JSON.stringify(patientInfo || {}));
       
@@ -147,6 +150,8 @@ export default function RecordingInterface({
 
   const generateReportMutation = useMutation({
     mutationFn: async () => {
+      console.log("Generate Report - Using template ID:", selectedTemplate);
+      console.log("Generate Report - Transcription:", transcription?.substring(0, 100) + "...");
       const response = await apiRequest("POST", "/api/generate-report", {
         transcription,
         templateId: selectedTemplate,

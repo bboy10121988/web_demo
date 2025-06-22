@@ -471,7 +471,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       console.log("Step 2 Template Selection - Raw templateId from body:", req.body.templateId);
       console.log("Step 2 Template Selection - Parsed Template ID:", templateId);
-      console.log("Step 2 Template Selection - Template Result:", templateResult ? templateResult.name : "null");
+      console.log("Step 2 Template Selection - Template Result:", templateResult ? `${templateResult.name} (ID: ${templateResult.id})` : "null");
+      console.log("Step 2 Template Selection - User ID:", userId);
       
       // Use template for Step 2 audio processing
       if (templateResult) {
