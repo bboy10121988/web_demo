@@ -43,6 +43,7 @@ After setting up database, ensure you have all three:
 DATABASE_URL=postgresql://user:password@host:port/database
 OPENAI_API_KEY=sk-your-openai-api-key
 NODE_ENV=production
+SESSION_SECRET=your-random-session-secret-here
 ```
 
 ## After Database Setup

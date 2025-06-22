@@ -8,16 +8,19 @@ import memoize from "memoizee";
 import connectPg from "connect-pg-simple";
 import { storage } from "./storage";
 
-if (!process.env.REPLIT_DOMAINS) {
-  throw new Error("Environment variable REPLIT_DOMAINS not provided");
-}
+// Skip Replit-specific checks for external deployments
+const isReplit = process.env.REPLIT_DOMAINS !== undefined;
 
 const getOidcConfig = memoize(
   async () => {
-    return await client.discovery(
-      new URL(process.env.ISSUER_URL ?? "https://replit.com/oidc"),
-      process.env.REPL_ID!
-    );
+    // Only use Replit OIDC if running on Replit
+    if (isReplit) {
+      return await client.discovery(
+        new URL(process.env.ISSUER_URL ?? "https://replit.com/oidc"),
+        process.env.REPL_ID!
+      );
+    }
+    return null;
   },
   { maxAge: 3600 * 1000 }
 );
@@ -32,7 +35,7 @@ export function getSession() {
     tableName: "sessions",
   });
   return session({
-    secret: process.env.SESSION_SECRET!,
+    secret: process.env.SESSION_SECRET || 'default-secret-for-render', // Fallback for external deployment
     store: sessionStore,
     resave: false,
     saveUninitialized: false,

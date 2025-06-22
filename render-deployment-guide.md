@@ -14,9 +14,11 @@ Set these in Render dashboard:
 DATABASE_URL=postgresql://username:password@host:port/database
 OPENAI_API_KEY=sk-your-openai-api-key
 NODE_ENV=production
+SESSION_SECRET=your-random-session-secret-here
 ```
 
 Note: PORT is automatically set by Render, no need to configure manually.
+Generate SESSION_SECRET with: `openssl rand -hex 32`
 
 ### 3. Database Setup
 - Use Render PostgreSQL or external Neon Database
