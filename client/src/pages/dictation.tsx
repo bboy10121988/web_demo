@@ -478,6 +478,13 @@ export default function DictationPage() {
     }
   }, [templates, selectedTemplate, sessionId, sendSync]);
 
+  // Send initial template to mobile when connection is established
+  useEffect(() => {
+    if (isConnected && selectedTemplate && sessionId) {
+      sendSync({ selectedTemplate }).catch(console.error);
+    }
+  }, [isConnected, selectedTemplate, sessionId, sendSync]);
+
   // Debug log to check the current state
   console.log("Selected template:", selectedTemplate);
   console.log("Templates loaded:", templates?.length || 0);
