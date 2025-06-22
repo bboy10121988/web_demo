@@ -72,11 +72,17 @@ dist/
    - Access your app at the provided URL
 
 ## Database Migration
-After first deployment, run:
+After setting up DATABASE_URL and successful deployment, run:
 ```bash
 npm run db:push
 ```
-This creates all necessary tables.
+This creates all necessary tables: users, prompt_templates, dictations, abbreviations, sessions.
+
+## Troubleshooting
+If you get "DATABASE_URL must be set" error:
+1. Add DATABASE_URL environment variable in Render dashboard
+2. Use Render PostgreSQL or external database connection string
+3. Redeploy the service
 
 ## Features Supported
 - AI medical dictation
