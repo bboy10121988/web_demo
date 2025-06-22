@@ -449,7 +449,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
         }
       }
 
-      const userId = (req as any).user?.id || 'guest';
+      const userId = (req as any).user?.claims?.sub || (req as any).user?.id || 'guest';
+      console.log("Step 2 Template Selection - User ID from session:", userId);
       
       // Get template and abbreviations in parallel with transcription
       const [transcriptionResult, templateResult, userAbbreviations] = await Promise.all([
@@ -471,8 +472,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       console.log("Step 2 Template Selection - Raw templateId from body:", req.body.templateId);
       console.log("Step 2 Template Selection - Parsed Template ID:", templateId);
-      console.log("Step 2 Template Selection - Template Result:", templateResult ? `${templateResult.name} (ID: ${templateResult.id})` : "null");
+      console.log("Step 2 Template Selection - Template Result:", templateResult ? `${templateResult.name} (ID: ${templateResult.id}, Owner: ${templateResult.userId})` : "null");
       console.log("Step 2 Template Selection - User ID:", userId);
+      
+      // Debug: If template not found, try fallback
+      if (templateId && !templateResult) {
+        console.log("Step 2 Template Selection - Trying fallback lookup for template:", templateId);
+        const fallbackTemplate = await storage.getPromptTemplate(parseInt(templateId.toString()));
+        if (fallbackTemplate) {
+          console.log("Step 2 Template Selection - Found fallback template:", fallbackTemplate.name, "Owner:", fallbackTemplate.userId);
+        }
+      }
       
       // Use template for Step 2 audio processing
       if (templateResult) {
@@ -599,7 +609,8 @@ Respond with only the template ID number that best matches the content and medic
         return res.status(400).json({ message: "Transcription text is required" });
       }
 
-      const userId = (req as any).user?.id || 'guest';
+      const userId = (req as any).user?.claims?.sub || (req as any).user?.id || 'guest';
+      console.log("Manual Template Selection - User ID from session:", userId);
       
       // Get user's custom abbreviations
       const userAbbreviations = await storage.getAbbreviations(userId);
@@ -609,12 +620,23 @@ Respond with only the template ID number that best matches the content and medic
       if (templateId) {
         const templateIdNumber = parseInt(templateId);
         console.log("Manual Template Selection - Template ID:", templateIdNumber);
+        console.log("Manual Template Selection - Looking for template with userId:", userId);
         const template = await storage.getPromptTemplate(templateIdNumber, userId);
         if (template) {
-          console.log("Manual Template Selection - Found template:", template.name);
+          console.log("Manual Template Selection - Found template:", template.name, "Owner:", template.userId);
           promptTemplate = template.content;
         } else {
-          console.log("Manual Template Selection - Template not found for ID:", templateIdNumber);
+          console.log("Manual Template Selection - Template not found for ID:", templateIdNumber, "with userId:", userId);
+          // Try to get all user templates for debugging
+          const userTemplates = await storage.getActivePromptTemplates(userId);
+          console.log("Manual Template Selection - Available user templates:", userTemplates.map(t => `${t.id}:${t.name}`));
+          
+          // Try getting template without userId restriction as fallback
+          const fallbackTemplate = await storage.getPromptTemplate(templateIdNumber);
+          if (fallbackTemplate) {
+            console.log("Manual Template Selection - Found fallback template:", fallbackTemplate.name, "Owner:", fallbackTemplate.userId);
+            promptTemplate = fallbackTemplate.content;
+          }
         }
       }
 
