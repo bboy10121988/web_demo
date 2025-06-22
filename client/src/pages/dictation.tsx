@@ -364,7 +364,7 @@ const PromptWizard = ({ onComplete, onClose }: PromptWizardProps) => {
 
 export default function DictationPage() {
   const [currentStep, setCurrentStep] = useState<"recording" | "transcribing" | "generating" | "completed">("recording");
-  const [selectedTemplate, setSelectedTemplate] = useState<string | undefined>(undefined);
+  const [selectedTemplate, setSelectedTemplate] = useState<string>("15");
 
   const [transcription, setTranscription] = useState("");
   const [reportContent, setReportContent] = useState<any>(null);
@@ -458,15 +458,22 @@ export default function DictationPage() {
     refetchInterval: 2000 // Auto-refresh every 2 seconds to sync with template changes
   });
 
-  // Set default template to first available when templates load
+  // Set default template to template 15 (X-ray) if available, otherwise first template
   useEffect(() => {
-    if (templates && templates.length > 0 && !selectedTemplate) {
-      const firstTemplateId = templates[0].id.toString();
-      setSelectedTemplate(firstTemplateId);
+    if (templates && templates.length > 0) {
+      // Check if template 15 exists
+      const template15 = templates.find(t => t.id === 15);
+      const targetTemplate = template15 ? "15" : templates[0].id.toString();
       
-      // Immediately sync to mobile if connected
-      if (sessionId) {
-        sendSync({ selectedTemplate: firstTemplateId }).catch(console.error);
+      // Only update if current selection doesn't exist in templates
+      const currentTemplateExists = templates.find(t => t.id.toString() === selectedTemplate);
+      if (!currentTemplateExists) {
+        setSelectedTemplate(targetTemplate);
+        
+        // Sync to mobile if connected
+        if (sessionId) {
+          sendSync({ selectedTemplate: targetTemplate }).catch(console.error);
+        }
       }
     }
   }, [templates, selectedTemplate, sessionId, sendSync]);

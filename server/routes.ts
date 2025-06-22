@@ -636,6 +636,8 @@ Respond with only the template ID number that best matches the content and medic
           if (fallbackTemplate) {
             console.log("Manual Template Selection - Found fallback template:", fallbackTemplate.name, "Owner:", fallbackTemplate.userId);
             promptTemplate = fallbackTemplate.content;
+          } else {
+            console.log("Manual Template Selection - No fallback template found, using default prompt");
           }
         }
       }
