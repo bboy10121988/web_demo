@@ -23,6 +23,14 @@ SESSION_SECRET=your-random-session-secret-here
 
 Generate SESSION_SECRET with: `openssl rand -hex 32`
 
+Example values:
+```
+DATABASE_URL=postgresql://user:pass@host.render.com/dbname
+OPENAI_API_KEY=sk-proj-abc123...
+NODE_ENV=production
+SESSION_SECRET=a1b2c3d4e5f6g7h8i9j0k1l2m3n4o5p6
+```
+
 ## Authentication System
 
 The app now works with:
