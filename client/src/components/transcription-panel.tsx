@@ -54,14 +54,14 @@ export default function TranscriptionPanel({
         onReportGenerated(data.report);
       }
       toast({
-        title: "Report Regenerated",
-        description: "New report generated from edited transcription.",
+        title: "報告重新生成成功",
+        description: "使用修改後的轉譯內容重新生成報告。",
       });
     },
     onError: (error) => {
       toast({
-        title: "Generation Failed",
-        description: "Failed to regenerate report. Please try again.",
+        title: "生成失敗",
+        description: "重新生成報告失敗，請重試。",
         variant: "destructive",
       });
     },
@@ -69,6 +69,7 @@ export default function TranscriptionPanel({
 
   const handleEdit = () => {
     if (isEditing) {
+      // Update the parent component's transcription state with edited text
       onTranscriptionChange(editedText);
     } else {
       setEditedText(transcription);
@@ -77,11 +78,17 @@ export default function TranscriptionPanel({
   };
 
   const handleAiRegenerate = () => {
+    // If currently editing, save the edited text first
+    if (isEditing) {
+      onTranscriptionChange(editedText);
+    }
+    
+    // Use the current edited text if editing, otherwise use transcription
     const textToUse = isEditing ? editedText : transcription;
     if (!textToUse.trim()) {
       toast({
-        title: "No Content",
-        description: "Please add transcription content first.",
+        title: "沒有內容",
+        description: "請先添加轉譯內容。",
         variant: "destructive",
       });
       return;
@@ -89,13 +96,14 @@ export default function TranscriptionPanel({
     
     if (!selectedTemplate) {
       toast({
-        title: "No Template Selected",
-        description: "Please select a template to regenerate report.",
+        title: "未選擇模板",
+        description: "請選擇模板以重新生成報告。",
         variant: "destructive",
       });
       return;
     }
 
+    console.log("Regenerating report with text:", textToUse);
     regenerateReportMutation.mutate(textToUse);
   };
 
